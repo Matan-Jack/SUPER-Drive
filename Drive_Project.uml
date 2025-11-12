@@ -1,0 +1,36 @@
+@startuml
+top to bottom direction
+class App {
+    +run()
+}
+class ICommand <<interface>> {
+    +exec()
+}
+class AddCommand {
+    #save()
+}
+class GetCommand {
+    #display()
+    #get() : file
+}
+class SearchCommand {
+    #display()
+    #search() : vector<string>
+}
+
+class Compressor {
+    +comp() : string
+    +decomp() : string
+}
+
+AddCommand -up-|> ICommand
+GetCommand -up-|> ICommand
+SearchCommand -up-|> ICommand
+App <-right- ICommand
+
+AddCommand .up.> Compressor
+GetCommand .up.> Compressor
+SearchCommand .up.> Compressor
+
+
+@enduml

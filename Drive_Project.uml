@@ -1,3 +1,4 @@
+# use https://editor.plantuml.com to create new diagrams
 @startuml
 top to bottom direction
 class App {

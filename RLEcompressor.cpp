@@ -1,0 +1,38 @@
+
+#include "RLEcompressor.h"
+#include <string>
+
+using namespace std; 
+
+string RLEcompressor::compress(const string& input) {
+    // If the text is empty I Would like to return an empty string so that AddCommand function would know
+    // not to do nothing and let the App wait to the next input (even that it's not the right amount of argument for AddCommand 
+    // the app doesnt stop or throw exeption- but continue)
+    if (input.empty()) {
+        return "";
+    }
+    // The compress string we built
+    string comp;
+    char current = input[0];
+    // A counter for how many identical chars are there in a sequence 
+    int count = 1;
+    for (size_t i = 1; i < input.size(); ++i) {
+        // If the text in the place i is the same as current (the last char I was check) then the counter need to grow by 1
+        if (input[i] == current) {
+            ++count;
+        // If the chars are different- I would finish the current sequence and put it in the compress text+ restart the counter and current
+        } else {
+            // Add the counter as a string to the text
+            comp += to_string(count);
+            comp += current;
+            current = input[i];
+            count = 1;
+        }
+    }
+    // Add the last one 
+    comp += to_string(count);
+    comp += current;
+    //return the compress text
+    return comp;
+}
+

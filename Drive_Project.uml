@@ -31,8 +31,8 @@ GetCommand -up-|> ICommand
 SearchCommand -up-|> ICommand
 App <-right- ICommand
 
-AddCommand .up.> ICompressor
-GetCommand .up.> ICompressor
-SearchCommand .up.> ICompressor
+AddCommand .down.> ICompressor
+GetCommand .down.> ICompressor
+SearchCommand .down.> ICompressor
 RLECompressor -left-|> ICompressor
 @enduml

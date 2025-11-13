@@ -1,6 +1,6 @@
 #ifndef RLECOMPRESSOR_H
 #define RLECOMPRESSOR_H
-#include "Icompressor.h"
+#include "ICompressor.h"
 
 // A class that implements the Icompressor interface- as a method(RLE) to compress text
 class RLECompressor : public ICompressor {

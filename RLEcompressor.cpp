@@ -36,3 +36,28 @@ string RLEcompressor::compress(const string& input) {
     return comp;
 }
 
+string RLEcompressor::decompress(const string& compressedText) {
+    // The text I should get after decompress
+    string text;
+    size_t i = 0;
+    // while I'm still in the range I want to continue and decompress the text.
+    while (i < compressedText.size()) {
+        // I want to generate the number at the compress text (the number appears as a char)
+        int count = 0;
+        // while I'm at the range and I see a char between '0' and '9' I want to move digit by digit and build the number.
+        // (the reason I'm subtracting from compressedText[i] a '0' is because Because the ASCII value of compressedText[i]
+        // subtracting to the ASCII value of '0' will give me the value of compressedText[i] itself as an integer.
+        // The multiplication of count by 10 is intended to build a number that is not a single digit.
+        while (i < compressedText.size() &&
+               (compressedText[i] >= '0' && compressedText[i] <= '9')) {
+            count = count * 10 + (compressedText[i] - '0');
+            ++i;
+        }
+        // Now we made to a char that is'nt a digit- but we know that this character is repeated 'count' times.
+        char ch = compressedText[i];
+        ++i;
+        // We add 'count' time the letter 'ch' to the text
+        text.append(count, ch);
+    }
+    return text;
+}

@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.14)
-project(RLE_Tests)
+project(MyProject)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -10,23 +10,26 @@ FetchContent_Declare(
   googletest
   URL https://github.com/google/googletest/archive/refs/heads/main.zip
 )
-# Prevent GoogleTest from overriding our compiler/linker settings
 set(gtest_force_shared_crt ON CACHE BOOL "" FORCE)
 FetchContent_MakeAvailable(googletest)
 
 enable_testing()
 
+# === Collect all source files in src/ ===
+file(GLOB SRC_FILES "src/*.cpp")
+
+# === Collect all test files in tests/ ===
+file(GLOB TEST_FILES "tests/*.cpp")
+
+# === Exclude main.cpp if it exists in src/ ===
+list(FILTER SRC_FILES EXCLUDE REGEX ".*main.cpp")
+
 # === Create test executable ===
-add_executable(rle_tests
-    RLECompressor.cpp
-    tests/test_RLE.cpp
-)
+add_executable(all_tests ${SRC_FILES} ${TEST_FILES})
 
-# === Link with gtest and pthread ===
-target_link_libraries(rle_tests
-    GTest::gtest_main
-)
+# === Link with gtest ===
+target_link_libraries(all_tests GTest::gtest_main)
 
-# === Tell CTest to discover tests ===
+# === Discover tests ===
 include(GoogleTest)
-gtest_discover_tests(rle_tests)
+gtest_discover_tests(all_tests)

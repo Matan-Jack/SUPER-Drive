@@ -1,5 +1,5 @@
 #include <gtest/gtest.h>
-#include "../RLECompressor.h"
+#include "../src/RLECompressor.h"
 #include <vector>
 
 using namespace std;
@@ -17,7 +17,7 @@ vector<pair<string, string>> RLEchecks {
 TEST(RLECompressorTests, Compress) {
     RLECompressor c;
     
-
+    // Check for all the list of strings
     for (auto [input, expected] : RLEchecks) {
         EXPECT_EQ(c.compress(input), expected);
     }
@@ -26,6 +26,7 @@ TEST(RLECompressorTests, Compress) {
 TEST(RLECompressorTests, Decompress) {
     RLECompressor c;
 
+    // Check for all the list of strings    
     for (auto [expected, input] : RLEchecks) {
         EXPECT_EQ(c.decompress(input), expected);
     }
@@ -33,12 +34,16 @@ TEST(RLECompressorTests, Decompress) {
 
 TEST(RLECompressorTests, Restore) {
     RLECompressor c;
+
+    // Check if the compression can restore data
     string str = "AAABBAAC", compressedStr = c.compress(str);
     EXPECT_EQ(str, c.decompress(compressedStr));
 }
 
 TEST(RLECompressorTests, OneLetter) {
     RLECompressor c;
+
+    // One letter Check
     string one = "w", many = "wwwwwwwwwwwwwww";
     EXPECT_EQ("1w", c.compress(one));
     EXPECT_EQ("15w", c.compress(many));

@@ -3,7 +3,7 @@
 #include <string>
 
 // A class that wiil use it as an interface
-class Icompressor{
+class ICompressor{
     // We will define the public methods so that the AddCommand, GetCommand and SearchCommand functions don't 
     // have to extend any class of compression (classes that will implement Iccompressor).
     // We are starting with RLE compression now, but we may use other compressions later,

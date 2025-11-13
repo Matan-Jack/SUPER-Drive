@@ -1,10 +1,10 @@
 
-#include "RLEcompressor.h"
+#include "RLECompressor.h"
 #include <string>
 
 using namespace std; 
 
-string RLEcompressor::compress(const string& input) {
+string RLECompressor::compress(const string& input) {
     // If the text is empty I Would like to return an empty string so that AddCommand function would know
     // not to do nothing and let the App wait to the next input (even that it's not the right amount of argument for AddCommand 
     // the app doesnt stop or throw exeption- but continue)
@@ -36,7 +36,7 @@ string RLEcompressor::compress(const string& input) {
     return comp;
 }
 
-string RLEcompressor::decompress(const string& compressedText) {
+string RLECompressor::decompress(const string& compressedText) {
     // The text I should get after decompress
     string text;
     size_t i = 0;

@@ -1,10 +1,9 @@
-#ifndef RLECompressor
-#define RLECompressor
+#ifndef RLECOMPRESSOR_H
+#define RLECOMPRESSOR_H
 #include "Icompressor.h"
-#include <string>
 
 // A class that implements the Icompressor interface- as a method(RLE) to compress text
-class RLEcompressor : public Icompressor {
+class RLECompressor : public ICompressor {
     public:
         std::string compress(const std::string& text) override;
         std::string decompress(const std::string& compressedText) override;

@@ -19,19 +19,20 @@ class SearchCommand {
     #search() : vector<string>
 }
 
-class Compressor {
-    +comp() : string
-    +decomp() : string
+class ICompressor <<interface>> {
+    +compress() : string
+    +decompress() : string
 }
+
+class RLECompressor {}
 
 AddCommand -up-|> ICommand
 GetCommand -up-|> ICommand
 SearchCommand -up-|> ICommand
 App <-right- ICommand
 
-AddCommand .up.> Compressor
-GetCommand .up.> Compressor
-SearchCommand .up.> Compressor
-
-
+AddCommand .down.> ICompressor
+GetCommand .down.> ICompressor
+SearchCommand .down.> ICompressor
+RLECompressor -left-|> ICompressor
 @enduml

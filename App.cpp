@@ -37,7 +37,7 @@ void App::run() {
         ICommand* cmd = nullptr;
         // Find the command in the map
         // Unknown command, return to the beginning of the loop (ignore and wait for next input)
-        if (mCommand.count(name) && cmd = mCommands.find(name)->second){
+        if (mCommand.count(name) && cmd = mCommands[name]){
             // Prepare arguments vector: everything except the first token (the command name)
             tokens.pop_front();
             // Execute the command, letting the command itself validate the arguments

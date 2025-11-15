@@ -5,7 +5,7 @@
 #include <iostream>  
 using namespace std;
 App::App(const map<string, ICommand*>& commands)
-    : m_commands(commands)
+    : mCommands(commands)
 {
 }
 
@@ -34,12 +34,12 @@ void App::run() {
         }
         // First token is the command name
         const string& name = tokens[0];
-        ICommand* cmd = nullptr;
-        // Find the command in the map
-        // Unknown command, return to the beginning of the loop (ignore and wait for next input)
-        if (mCommand.count(name) && cmd = mCommands[name]){
+        // Unknown command, return to the beginning of the loop (ignore and wait for next input) - does'nt entered the if
+        if (mCommands.count(name)){
+            // Find the command in the map
+            ICommand* cmd = mCommands[name];
             // Prepare arguments vector: everything except the first token (the command name)
-            tokens.pop_front();
+            tokens.erase(tokens.begin());
             // Execute the command, letting the command itself validate the arguments
             cmd->execute(tokens);
         }

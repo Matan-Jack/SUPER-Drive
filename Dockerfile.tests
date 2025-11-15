@@ -1,0 +1,22 @@
+# ----------------------------
+# Stage: Build + Run Tests
+# ----------------------------
+FROM ubuntu:22.04
+
+# Install build tools
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    build-essential \
+    cmake \
+    && rm -rf /var/lib/apt/lists/*
+
+# Set work directory
+WORKDIR /project
+
+# Copy project
+COPY . .
+
+# Build tests
+RUN mkdir -p build && cd build && cmake .. && make
+
+# Default command: run all tests
+CMD ["./build/all_tests"]

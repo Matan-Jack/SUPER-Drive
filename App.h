@@ -2,8 +2,6 @@
 #define APP_H
 
 #include <map>
-#include <string>
-#include <vector>
 #include "ICommand.h"
 
 class App {
@@ -14,8 +12,8 @@ class App {
         void run();
     private:
         // Mapping from command names to command objects
-        std::map<std::string, ICommand*> m_commands;
+        std::map<std::string, ICommand*> mCommands;
         // Helper function: splits a line into whitespace separated tokens
-        std::vector<std::string> token(const std::string& command) const;
+        std::vector<std::string> getToken(const std::string& command) const;
 };
 #endif

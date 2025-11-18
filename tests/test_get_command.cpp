@@ -9,7 +9,11 @@ using namespace std;
 
 class GetCommandTests : public BaseCommandTests {
 protected:
-    GetCommand cmd;
+    GetCommand* cmd;
+
+public:
+    void SetUp() override { cmd = new GetCommand(comp); }
+    void TearDown() override { delete cmd; }
 };
 
 /*-----------------------------------------
@@ -24,11 +28,11 @@ TEST_F(GetCommandTests, BasicOutput) {
     file << content;
     vector<string> args = {fileName};
     testing::internal::CaptureStdout();
-    EXPECT_NO_THROW(cmd.execute(args));
+    EXPECT_NO_THROW(cmd->execute(args));
     string output = testing::internal::GetCapturedStdout();
     EXPECT_EQ(output, content);
     file.close();
-    remove(filePath);
+    filesystem::remove(filePath);
 }
 
 /*-----------------------------------------
@@ -40,7 +44,7 @@ TEST_F(GetCommandTests, FileNotExist) {
     ASSERT_FALSE(filesystem::exists(filePath));
     vector<string> args = {fileName};
     testing::internal::CaptureStdout();
-    EXPECT_NO_THROW(cmd.execute(args));
+    EXPECT_NO_THROW(cmd->execute(args));
     string output = testing::internal::GetCapturedStdout();
     EXPECT_EQ(output, "");
 }

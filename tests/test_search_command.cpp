@@ -1,5 +1,6 @@
 #include "BaseCommandTests.h"
 #include "../src/SearchCommand.h"
+#include <fstream>
 
 using namespace std;
 
@@ -8,16 +9,19 @@ using namespace std;
 ----------------------------------------------------------*/
 class SearchCommandTests : public BaseCommandTests {
 protected:
-    SearchCommand cmd;
+    SearchCommand* cmd;
 
-    void createFiles(const vector<:pair<string, string>>& files) {
+public:
+    void SetUp() override { cmd = new SearchCommand(comp); }
+    void TearDown() override { delete cmd; }
 
+    void createFiles(const vector<pair<string, string>>& files) {
         for (const auto& [name, content] : files) {
-            string fullPath = dirPath + '/' + name;
+            string fullPath = dirPath + "/" + name;
 
             ofstream out(fullPath);
             if (!out.is_open()) {
-                throw runtime_error("Failed to create file: " + fullPath.string());
+                throw runtime_error("Failed to create file: " + fullPath);
             }
 
             out << content;
@@ -25,15 +29,19 @@ protected:
     }
 
     void cleanupFiles() {
-        if (filesystem::exists(dirPath)) {
+        // convert dirPath (string) to filesystem::path on the fly
+        filesystem::path p(dirPath);
+
+        if (filesystem::exists(p)) {
             error_code ec;
-            filesystem::remove_all(dirPath, ec);
+            filesystem::remove_all(p, ec);
 
             if (ec) {
-                throw runtime_error("Failed to clean directory: " + dirPath.string());
+                throw runtime_error("Failed to clean directory: " + dirPath);
             }
         }
     }
+
 };
 
 TEST_F(SearchCommandTests, CheckOutput) {
@@ -44,13 +52,13 @@ TEST_F(SearchCommandTests, CheckOutput) {
     });
 
     testing::internal::CaptureStdout();
-    EXPECT_NO_THROW(cmd.execute({"AAA"}));
+    EXPECT_NO_THROW(cmd->execute({"AAA"}));
     string output = testing::internal::GetCapturedStdout();
     string content = "a.txt\nc.txt\n";
     EXPECT_EQ(output, content);
 
     testing::internal::CaptureStdout();
-    EXPECT_NO_THROW(cmd.execute({"BB"}));
+    EXPECT_NO_THROW(cmd->execute({"BB"}));
     output = testing::internal::GetCapturedStdout();
     content = "b.txt\nc.txt\n";
     EXPECT_EQ(output, content);
@@ -60,13 +68,13 @@ TEST_F(SearchCommandTests, CheckOutput) {
 
 TEST_F(SearchCommandTests, PatternNotFound) {
     createFiles({
-        {"a.txt", "AAAA"},
-        {"b.txt", "AABB"},
-        {"c.txt", "CCCBAAABB"}
+        {"a.txt", "hello world"},
+        {"b.log", "some log data"},
+        {"nested/c.txt", "inside nested folder"}
     });
-   
+    
     testing::internal::CaptureStdout();
-    EXPECT_NO_THROW(cmd.execute({"BBB"}));
+    EXPECT_NO_THROW(cmd->execute({"BBB"}));
     string output = testing::internal::GetCapturedStdout();
     EXPECT_EQ(output, "");
 

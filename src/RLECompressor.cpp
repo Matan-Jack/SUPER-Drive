@@ -11,7 +11,7 @@ string RLECompressor::compress(const string& input) {
         int count = 1;
         char curr = input[i];
         // While the text in the place i+1 is the same as curr (the last char I was check) then the counter need to grow by 1
-        while(i < n-1 && count < 128 && curr == input[i+1]) {
+        while(i < n-1 && count < 127 && curr == input[i+1]) {
             count++;
             i++;
         }

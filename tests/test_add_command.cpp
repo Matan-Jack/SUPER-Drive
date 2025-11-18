@@ -1,5 +1,5 @@
 #include "../src/AddCommand.h"
-#include "BaseCommandTests.cpp"
+#include "BaseCommandTests.h"
 #include <fstream>
 
 using namespace std;
@@ -7,7 +7,11 @@ using namespace std;
 
 class AddCommandTests : public BaseCommandTests {
 protected:
-    AddCommand cmd;
+    AddCommand* cmd;
+
+public:
+    void SetUp() override { cmd = new AddCommand(comp); }
+    void TearDown() override { delete cmd; }
 };
 
 /*-----------------------------------------
@@ -18,11 +22,12 @@ TEST_F(AddCommandTests, FileExistsAfterExecution) {
     string content = "AAAAAAAAAAAAA";
     vector<string> args = {fileName, content};
 
-    EXPECT_NO_THROW(cmd.execute(args));
+    EXPECT_NO_THROW(cmd->execute(args));
 
     string filePath = dirPath + "/" + fileName;
 
     EXPECT_TRUE(filesystem::exists(filePath));
+    filesystem::remove(filePath);
 }
 
 /*-----------------------------------------
@@ -33,7 +38,7 @@ TEST_F(AddCommandTests, FileContentIsCorrect) {
     string content = "Thats the connnnnntent!";
     vector<string> args = {fileName, content};
 
-    EXPECT_NO_THROW(cmd.execute(args));
+    EXPECT_NO_THROW(cmd->execute(args));
 
     string filePath = dirPath + "/" + fileName;
 
@@ -44,6 +49,7 @@ TEST_F(AddCommandTests, FileContentIsCorrect) {
     getline(file, line);
 
     EXPECT_EQ(comp.decompress(line), content);
+    filesystem::remove(filePath);
 }
 
 /*-----------------------------------------
@@ -55,11 +61,11 @@ TEST_F(AddCommandTests, InvalidInputDoesNotCreateFile) {
 
     // No args
     vector<string> args = {};
-    EXPECT_NO_THROW(cmd.execute(args));
+    EXPECT_NO_THROW(cmd->execute(args));
     EXPECT_FALSE(filesystem::exists(filePath));
 
     // Only filename
     args = {fileName};
-    EXPECT_NO_THROW(cmd.execute(args));
+    EXPECT_NO_THROW(cmd->execute(args));
     EXPECT_FALSE(filesystem::exists(filePath));
 }

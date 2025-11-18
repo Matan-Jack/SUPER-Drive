@@ -1,6 +1,4 @@
-#ifndef DUMMYCOMPRESSOR_H
-#define DUMMYCOMPRESSOR_H
-
+#pragma once
 #include "../src/ICompressor.h"
 
 using namespace std;
@@ -11,6 +9,7 @@ using namespace std;
  That class defined all in the header
 */
 class DummyCompressor: public ICompressor {
+    public:
     string compress(const string& txt) override {
         return txt;
     }
@@ -19,4 +18,3 @@ class DummyCompressor: public ICompressor {
     }
 };
 
-#endif

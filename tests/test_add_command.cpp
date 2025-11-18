@@ -1,76 +1,65 @@
-#include <gtest/gtest.h>
 #include "../src/AddCommand.h"
-#include "DummyCompressor.h"
-#include <cstdlib>
-#include <cstdio>
-
+#include "BaseCommandTests.cpp"
+#include <fstream>
 
 using namespace std;
 
-const char* myVar = "MY_VAR"; // Change it later after 
-DummyCompressor c;
-AddCommand cmd(c);
 
-TEST(AddCommandTests, FileExist) {
-    // Exactue the command
-    string fileName = "exist.txt", content = "AAAAAAAAAAAAA";
+class AddCommandTests : public BaseCommandTests {
+protected:
+    AddCommand cmd;
+};
+
+/*-----------------------------------------
+   Test: File should be created
+------------------------------------------*/
+TEST_F(AddCommandTests, FileExistsAfterExecution) {
+    string fileName = "exist.txt";
+    string content = "AAAAAAAAAAAAA";
     vector<string> args = {fileName, content};
-    cmd.exacute(args);
 
-    // Get the location of the directory
-    string dirPath(getenv(myVar));
-    // Check if the file exist there
-    string filePath = dirPath + '/' + fileName, line;
-    bool exist = filesystem::exists(filePath);
-    EXPECT_TRUE(exist);
+    EXPECT_NO_THROW(cmd.execute(args));
 
-    // Clean the directory
-    if (exist)  {
-        int status = remove(filePath);
-        if (status) cerr << "faild to clear the file" << endl;
-    }
+    string filePath = dirPath + "/" + fileName;
+
+    EXPECT_TRUE(filesystem::exists(filePath));
 }
 
-TEST(AddCommandTests, Output) {
-    string fileName = "myFile.txt", content = "Thats the connnnnntent!";
+/*-----------------------------------------
+   Test: Content should match
+------------------------------------------*/
+TEST_F(AddCommandTests, FileContentIsCorrect) {
+    string fileName = "myFile.txt";
+    string content = "Thats the connnnnntent!";
     vector<string> args = {fileName, content};
-    cmd.exacute(args);
 
-    // Get the path to directory
-    string dirPath(getenv(myVar));
-    string filePath = dirPath + '/' + fileName, line;
-    // Read the content of the file
+    EXPECT_NO_THROW(cmd.execute(args));
+
+    string filePath = dirPath + "/" + fileName;
+
+    ASSERT_TRUE(filesystem::exists(filePath));
+
+    string line;
     ifstream file(filePath);
     getline(file, line);
-    EXPECT_EQ(c.decompress(line), content);
 
-    // Clean the Directory
-    file.close();
-    int status = remove(filePath);
-    if (status) cerr << "faild to clear the file" << endl;
+    EXPECT_EQ(comp.decompress(line), content);
 }
 
-TEST(AddCommandTests, InvalidInput) {
-    // Get the path to directory and create the name of the file
-    string dirPath(getenv(myVar));
-    string fileName = "dont_appear.txt", filePath = dirPath + "/" + fileName;
+/*-----------------------------------------
+   Test: Invalid args should not create file
+------------------------------------------*/
+TEST_F(AddCommandTests, InvalidInputDoesNotCreateFile) {
+    string fileName = "dont_appear.txt";
+    string filePath = dirPath + "/" + fileName;
 
-    // Run with no args
+    // No args
     vector<string> args = {};
-    cmd.exacute(args);
-    bool notExist = !(filesystem::exists(filePath));
-    EXPECT_TRUE(notExist);
+    EXPECT_NO_THROW(cmd.execute(args));
+    EXPECT_FALSE(filesystem::exists(filePath));
 
-    // Run only with file name
-    args.push_back(fileName);
-    cmd.exacture(args);
-    notExist = !(filesystem::exists(filePath));
-    EXPECT_TRUE(notExist);
+    // Only filename
+    args = {fileName};
+    EXPECT_NO_THROW(cmd.execute(args));
+    EXPECT_FALSE(filesystem::exists(filePath));
 }
-
-/*
-    store that for pther tests
-    testing::internal::CaptureStdout();
-
-    std::string output = testing::internal::GetCapturedStdout();
-*/

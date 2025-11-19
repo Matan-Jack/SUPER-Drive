@@ -9,6 +9,10 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     cmake \
     && rm -rf /var/lib/apt/lists/*
 
+# Set environment variable for the tests
+ENV DRIVE=/tmp/drive
+RUN mkdir -p /tmp/drive
+
 # Set work directory
 WORKDIR /project
 

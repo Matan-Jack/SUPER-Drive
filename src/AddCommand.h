@@ -8,7 +8,8 @@ class AddCommand : public ICommand {
         AddCommand(ICompressor& compressor);
         void execute(const std::vector<std::string>& args) override;
     protected:
-        virtual void add(const std::string& fileName, const std::string& content, const std::string& folder);
+        virtual void add(const std::string& fileName, const std::string& content);
         ICompressor& compressor;
+        std::string path;
 };
 #endif

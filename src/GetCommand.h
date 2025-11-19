@@ -11,5 +11,6 @@ class GetCommand : public ICommand {
         virtual std::string searchName(const std::string& fileName);
         virtual void display(const std::string& content);
         ICompressor& decompressor;
+        std::string path;
 };
 #endif

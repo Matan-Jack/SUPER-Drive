@@ -16,7 +16,7 @@ public:
     void TearDown() override { delete cmd; }
 
     void createFiles(const vector<pair<string, string>>& files) {
-        for (const auto& [name, content] : files) {
+        for (const auto& [name, expectedOutput] : files) {
             string fullPath = dirPath + "/" + name;
 
             ofstream out(fullPath);
@@ -24,7 +24,7 @@ public:
                 throw runtime_error("Failed to create file: " + fullPath);
             }
 
-            out << content;
+            out << expectedOutput;
         }
     }
 
@@ -54,14 +54,14 @@ TEST_F(SearchCommandTests, CheckOutput) {
     testing::internal::CaptureStdout();
     EXPECT_NO_THROW(cmd->execute({"AAA"}));
     string output = testing::internal::GetCapturedStdout();
-    string content = "a.txt\nc.txt\n";
-    EXPECT_EQ(output, content);
+    string expectedOutput = "a.txt c.txt\n";
+    EXPECT_EQ(output, expectedOutput);
 
     testing::internal::CaptureStdout();
     EXPECT_NO_THROW(cmd->execute({"BB"}));
     output = testing::internal::GetCapturedStdout();
-    content = "b.txt\nc.txt\n";
-    EXPECT_EQ(output, content);
+    expectedOutput = "b.txt c.txt\n";
+    EXPECT_EQ(output, expectedOutput);
 
     cleanupFiles();
 }

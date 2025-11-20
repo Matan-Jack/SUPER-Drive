@@ -1,6 +1,3 @@
-# ----------------------------
-# Stage: Build + Run Tests
-# ----------------------------
 FROM ubuntu:22.04
 
 # Install build tools

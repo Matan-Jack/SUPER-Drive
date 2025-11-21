@@ -44,7 +44,9 @@ void AddCommand::execute(const string& args) {
 
     // make sure the contents is saved as a single string, from the second argument (excluding the name of the file) to the end.  
     string content = Utilities::removeLeading(args, fileName);
-
+    if (content.empty()) {
+        return;
+    }
     // Create the file and write the content
     add(fileName,content);
     return;

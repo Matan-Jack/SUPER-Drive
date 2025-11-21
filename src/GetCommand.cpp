@@ -32,7 +32,6 @@ void GetCommand::execute(const string& args) {
     if (args[0] == ' '){
         return;
     }
-
     // If DRIVE was not set properly, do nothing
     if (path.empty()) {
     return;

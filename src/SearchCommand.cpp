@@ -30,9 +30,6 @@ void SearchCommand::execute(const string& args) {
     if (args.empty()) {
         return;
     }
-    if (args[0] == ' '){
-        return;
-    }
     // If DRIVE path is empty, do nothing
     if (path.empty()) {
     return;

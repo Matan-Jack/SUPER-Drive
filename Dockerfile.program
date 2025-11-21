@@ -1,0 +1,23 @@
+FROM ubuntu:22.04
+
+# Install build tools
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    build-essential \
+    && rm -rf /var/lib/apt/lists/*
+
+# Set environment variable for the tests
+#DIRECTORY = /tmp/drive
+ENV DRIVE=/tmp/drive 
+RUN mkdir -p /tmp/drive
+
+# Set work directory
+WORKDIR /project
+
+# Copy project
+COPY src/ ./src/
+
+# Build lib dir
+RUN mkdir lib && g++ src/*.cpp -std=c++17 -o lib/drive
+
+# Default command: run all tests
+CMD ["./lib/drive"]

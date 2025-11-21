@@ -66,7 +66,6 @@ docker build -f Dockerfile.tests -t all_tests .
 ```
 ### Example build: 
 
-<img width="900" height="300" alt="Screenshot 2025-11-21 171227" src="https://github.com/user-attachments/assets/021719c1-d225-4330-be7e-712b7c53d92f" />
 
 ### Run tests:
 ```
@@ -98,6 +97,9 @@ The program itself is built and executed using Dockerfile.program.
 ```
 docker build -f Dockerfile.program -t drive .
 ```
+### Example build: 
+<img width="900" height="300" alt="Screenshot 2025-11-21 171227" src="https://github.com/user-attachments/assets/021719c1-d225-4330-be7e-712b7c53d92f" />
+
 ### Run the program (interactive):
 ```
 docker run -it drive 

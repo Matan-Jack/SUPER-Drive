@@ -60,3 +60,16 @@ Drive_Server/
 ├── Drive_Project.uml
 └── README.md              # (this file)
 ```
+
+## Running Tests with Docker
+
+The project includes a dedicated Dockerfile to compile and run all GoogleTests.
+
+### Build tests:
+```
+docker build -f Dockerfile.tests -t all_tests .
+```
+### Run tests:
+```
+docker run --rm all_tests
+```

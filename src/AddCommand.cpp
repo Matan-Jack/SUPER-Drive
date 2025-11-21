@@ -19,9 +19,7 @@ AddCommand::AddCommand(ICompressor& compressor)
     // Convert char* path into a filesystem::path object to access its methods later 
     fs::path p(envPath);
     // Save the directory path as a string for later use 
-    path = p.string();    
-    
-
+    path = p.string();
 }
 
 // Executes the 'add' command: compress content and write it to a file

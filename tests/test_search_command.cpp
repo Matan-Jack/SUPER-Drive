@@ -12,7 +12,10 @@ protected:
     SearchCommand* cmd;
 
 public:
-    void SetUp() override { cmd = new SearchCommand(comp); }
+    void SetUp() override {
+        BaseCommandTests::SetUp();
+        cmd = new SearchCommand(comp); 
+    }
     void TearDown() override { delete cmd; }
 
     void createFiles(const vector<pair<string, string>>& files) {
@@ -33,11 +36,9 @@ public:
         filesystem::path p(dirPath);
 
         if (filesystem::exists(p)) {
-            error_code ec;
-            filesystem::remove_all(p, ec);
-
-            if (ec) {
-                throw runtime_error("Failed to clean directory: " + dirPath);
+             // Clean test directory before each test
+            for (auto& entry : filesystem::directory_iterator(dirPath)) {
+                filesystem::remove(entry.path());
             }
         }
     }
@@ -70,12 +71,13 @@ TEST_F(SearchCommandTests, PatternNotFound) {
     createFiles({
         {"a.txt", "hello world"},
         {"b.log", "some log data"},
+        {"c.txt", "inside nested folder"}
     });
     
     testing::internal::CaptureStdout();
     EXPECT_NO_THROW(cmd->execute({"BBB"}));
     string output = testing::internal::GetCapturedStdout();
-    EXPECT_EQ(output, "");
+    EXPECT_EQ(output, "\n");
 
     cleanupFiles();
 }

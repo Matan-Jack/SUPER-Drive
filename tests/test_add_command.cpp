@@ -1,6 +1,7 @@
 #include "../src/AddCommand.h"
 #include "BaseCommandTests.h"
 #include <fstream>
+#include <iostream>
 
 using namespace std;
 
@@ -10,8 +11,11 @@ protected:
     AddCommand* cmd;
 
 public:
-    void SetUp() override { cmd = new AddCommand(comp); }
-    void TearDown() override { delete cmd; }
+    void SetUp() override {
+        BaseCommandTests::SetUp();
+        cmd = new AddCommand(comp); 
+    }
+    void TearDown() override {delete cmd; }
 };
 
 /*-----------------------------------------

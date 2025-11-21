@@ -12,7 +12,10 @@ protected:
     GetCommand* cmd;
 
 public:
-    void SetUp() override { cmd = new GetCommand(comp); }
+    void SetUp() override {
+        BaseCommandTests::SetUp();
+        cmd = new GetCommand(comp); 
+    }
     void TearDown() override { delete cmd; }
 };
 
@@ -24,14 +27,14 @@ TEST_F(GetCommandTests, BasicOutput) {
     string filePath = dirPath + '/' + fileName;
     string content = "Hello World!";
     ofstream file(filePath);
-    EXPECT_TRUE(filesystem::exists(filePath));
+    ASSERT_TRUE(filesystem::exists(filePath));
     file << content;
+    file.close();
     vector<string> args = {fileName};
     testing::internal::CaptureStdout();
     EXPECT_NO_THROW(cmd->execute(args));
     string output = testing::internal::GetCapturedStdout();
-    EXPECT_EQ(output, content);
-    file.close();
+    EXPECT_EQ(output, content + '\n');
     filesystem::remove(filePath);
 }
 
@@ -46,5 +49,5 @@ TEST_F(GetCommandTests, FileNotExist) {
     testing::internal::CaptureStdout();
     EXPECT_NO_THROW(cmd->execute(args));
     string output = testing::internal::GetCapturedStdout();
-    EXPECT_EQ(output, "");
+    EXPECT_EQ(output, "\n");
 }

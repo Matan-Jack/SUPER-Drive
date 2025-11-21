@@ -138,7 +138,7 @@ Run:
 ./DriveServer
 ```
 ## Key Components
-## Commands
+### Commands
 
 AddCommand – writes compressed content into a file
 
@@ -146,7 +146,7 @@ GetCommand – returns decompressed file content
 
 SearchCommand – searches all files under DRIVE for a substring
 
-## Compression
+### Compression
 
 RLECompressor – simple Run-Length Encoding compressor
 

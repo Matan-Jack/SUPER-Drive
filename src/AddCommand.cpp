@@ -1,6 +1,7 @@
 #include "AddCommand.h"
 #include <fstream>
 #include <filesystem>
+#include "Utilities.h"
 
 using namespace std;
 namespace fs = std::filesystem; 
@@ -36,13 +37,12 @@ void AddCommand::execute(const vector<string>& args) {
     }
     // Extract file name and raw content from arguments
     string fileName = args[0];
-    string content = args[1];
 
-    // Compress the content using the provided compressor
-    string compressedContent = compressor.compress(content);
+    // make sure the contents is saved as a single string, from the second argument (excluding the name of the file) to the end.  
+    string content = Utilities::join(vector<string>(args.begin() + 1, args.end()));
 
-    // Create the file and write the compressed content
-    add(fileName,compressedContent);
+    // Create the file and write the content
+    add(fileName,content);
     return;
  }
 
@@ -51,6 +51,10 @@ void AddCommand::execute(const vector<string>& args) {
 
     // Build full file path from base path + fileName
     fs::path full = fs::path(path) / fileName;
+    // check to see if file already exists, if yes do nothing. 
+    if (fs::exists(full)) {
+        return;
+    }
     // Convert filesystem::path to std::string for ofstream
     string fullPath = full.string();
     // Open the file for writing (overwrites existing file)
@@ -59,8 +63,11 @@ void AddCommand::execute(const vector<string>& args) {
     if (!outputFile) {
         return;
     }
+    // Compress the content using the provided compressor
+    string compressedContent = compressor.compress(content);
+
     // Write the compressed content into the file
-    outputFile << content;
+    outputFile << compressedContent;
     // Close the file 
     outputFile.close();
     return;

@@ -65,5 +65,4 @@ void GetCommand::execute(const vector<string>& args) {
  // Prints the file's content to stdout
 void GetCommand::display(const string& content){
     cout<< content<< endl;
-
 }

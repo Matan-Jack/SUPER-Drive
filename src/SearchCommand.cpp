@@ -3,6 +3,7 @@
 #include <iostream>
 #include <string>
 #include <filesystem>
+#include "Utilities.h"
 
 using namespace std; 
 namespace fs = std::filesystem;
@@ -21,7 +22,6 @@ SearchCommand::SearchCommand(ICompressor& decompressor)
     fs::path p(envPath);
     // Store directory path as a string
     path = p.string();    
-
 }
 
 // Executes the 'search' command: receives search text, finds files, displays them
@@ -35,9 +35,8 @@ void SearchCommand::execute(const vector<string>& args) {
     if (path.empty()) {
     return;
     }
-
-    // Extract the substring to search inside the decompressed contents
-    string content = args[0];
+    // Extract the substring to search inside the decompressed contents, using the join method to turn it into a single string. 
+    string content = Utilities::join(args);
 
     // Perform search on all files and get vector of matching file names
     vector<string> names = searchContent(content);
@@ -138,6 +137,10 @@ bool SearchCommand::isSubstring(const string& str, const string& substring){
 // Displays all matching file names, one per line
 void SearchCommand::display(vector<string> fileNames){
     for (size_t i = 0; i < fileNames.size(); ++i) {
-    cout << fileNames[i] << endl;
+    cout << fileNames[i];
+        if(i+1 < fileNames.size()){
+            cout<< " ";
+        }
     }
+    cout << endl;
 }

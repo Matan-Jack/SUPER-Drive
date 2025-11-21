@@ -123,7 +123,7 @@ notes.txt
 > get file1.txt
 HelloWorld
 ```
-<img width="1194" height="210" alt="image" src="https://github.com/user-attachments/assets/c9f86ef7-7c7e-47ac-9c4c-18e6db6ec92b" />
+<img width="658" height="205" alt="Screenshot 2025-11-21 172542" src="https://github.com/user-attachments/assets/c33d1c06-f040-4fd7-8675-800484009bd5" />
 
 ## Environment Variable: DRIVE
 

@@ -21,7 +21,7 @@ The application uses a pluggable compressor (ICompressor interface), supports mu
 Docker support is included for compiling and running both the program and the tests in an isolated environment.
 
 ## Project Structure
-'''
+```
 Drive_Server/
 │
 ├── .vscode/                # VSCode configuration (tasks, launch settings)
@@ -59,4 +59,4 @@ Drive_Server/
 ├── Dockerfile.tests       # Dockerfile for compiling & running tests
 ├── Drive_Project.uml
 └── README.md              # (this file)
-'''
+```

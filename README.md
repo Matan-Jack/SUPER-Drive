@@ -24,11 +24,6 @@ Docker support is included for compiling and running both the program and the te
 ```
 Drive_Server/
 │
-├── .vscode/                # VSCode configuration (tasks, launch settings)
-│   ├── launch.json
-│   ├── settings.json
-│   └── tasks.json
-│
 ├── src/                    # Source code (CPP + headers)
 │   ├── AddCommand.cpp
 │   ├── AddCommand.h

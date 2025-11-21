@@ -64,6 +64,10 @@ The project includes a dedicated Dockerfile to compile and run all GoogleTests.
 ```
 docker build -f Dockerfile.tests -t all_tests .
 ```
+### Example build: 
+
+<img width="1000" height="400" alt="Screenshot 2025-11-21 172947" src="https://github.com/user-attachments/assets/4e590ce5-9159-408f-bc72-d524d3c73d2d" />
+
 ### Run tests:
 ```
 docker run --rm all_tests
@@ -84,6 +88,7 @@ docker run --rm all_tests
 [==========] 5 tests ran.
 [  PASSED  ] All tests passed!
 ```
+<img width="395" height="494" alt="Screenshot 2025-11-21 170921" src="https://github.com/user-attachments/assets/2c386a00-ea99-415b-b033-40f29fe27662" />
 
 ## Running the Program with Docker
 
@@ -93,6 +98,9 @@ The program itself is built and executed using Dockerfile.program.
 ```
 docker build -f Dockerfile.program -t drive .
 ```
+### Example build: 
+<img width="700" height="400" alt="Screenshot 2025-11-21 171945" src="https://github.com/user-attachments/assets/41ea8656-cbb9-45a7-969a-07848f5ba77e" />
+
 ### Run the program (interactive):
 ```
 docker run -it drive 
@@ -116,6 +124,8 @@ notes.txt
 > get file1.txt
 HelloWorld
 ```
+<img width="658" height="205" alt="Screenshot 2025-11-21 172542" src="https://github.com/user-attachments/assets/c33d1c06-f040-4fd7-8675-800484009bd5" />
+
 ## Environment Variable: DRIVE
 
 The application uses an environment variable DRIVE to determine the directory where files are stored.

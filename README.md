@@ -87,7 +87,7 @@ docker run --rm all_tests
 [==========] 5 tests ran.
 [  PASSED  ] All tests passed!
 ```
-<img width="595" height="694" alt="Screenshot 2025-11-21 170921" src="https://github.com/user-attachments/assets/2c386a00-ea99-415b-b033-40f29fe27662" />
+<img width="395" height="494" alt="Screenshot 2025-11-21 170921" src="https://github.com/user-attachments/assets/2c386a00-ea99-415b-b033-40f29fe27662" />
 
 ## Running the Program with Docker
 

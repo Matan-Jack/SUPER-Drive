@@ -66,6 +66,7 @@ docker build -f Dockerfile.tests -t all_tests .
 ```
 ### Example build: 
 
+<img width="1000" height="400" alt="Screenshot 2025-11-21 172947" src="https://github.com/user-attachments/assets/4e590ce5-9159-408f-bc72-d524d3c73d2d" />
 
 ### Run tests:
 ```

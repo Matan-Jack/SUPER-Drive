@@ -24,7 +24,7 @@ public:
 TEST_F(AddCommandTests, FileExistsAfterExecution) {
     string fileName = "exist.txt";
     string content = "AAAAAAAAAAAAA";
-    vector<string> args = {fileName, content};
+    string args = fileName + " " + content;
 
     EXPECT_NO_THROW(cmd->execute(args));
 
@@ -40,7 +40,7 @@ TEST_F(AddCommandTests, FileExistsAfterExecution) {
 TEST_F(AddCommandTests, FileContentIsCorrect) {
     string fileName = "myFile.txt";
     string content = "Thats the connnnnntent!";
-    vector<string> args = {fileName, content};
+    string args = fileName + " " + content;
 
     EXPECT_NO_THROW(cmd->execute(args));
 
@@ -64,12 +64,12 @@ TEST_F(AddCommandTests, InvalidInputDoesNotCreateFile) {
     string filePath = dirPath + "/" + fileName;
 
     // No args
-    vector<string> args = {};
+    string args = "";
     EXPECT_NO_THROW(cmd->execute(args));
     EXPECT_FALSE(filesystem::exists(filePath));
 
     // Only filename
-    args = {fileName};
+    args = fileName;
     EXPECT_NO_THROW(cmd->execute(args));
     EXPECT_FALSE(filesystem::exists(filePath));
 }

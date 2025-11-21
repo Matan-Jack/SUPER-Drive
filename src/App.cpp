@@ -1,6 +1,5 @@
-#include "App.h"
-// For std::istringstream
-#include <sstream>  
+#include "App.h" 
+#include "Utilities.h"
 // For std::getline, std::cin
 #include <iostream>  
 using namespace std;
@@ -9,25 +8,13 @@ App::App(const map<string, ICommand*>& commands)
 {
 }
 
-// Split a string into whitespace separated tokens
-vector<string> App::getToken(const string& command) const {
-    vector<string> tokens;
-    //Creates a stream from the string- allows me to read it word by word as if it were regular input.
-    istringstream iss(command);
-    string t;
-    while (iss >> t) {
-        tokens.push_back(t);
-    }
-    return tokens;
-}
-
 void App::run() {
     string command;
     while (true) {
         // Read an entire line from standard input
         getline(cin, command);
         // Convert the line into tokens
-        vector<string> tokens = getToken(command);
+        vector<string> tokens = Utilities::getToken(command);
         // Ignore empty input and return to the beginning of the loop
         if (tokens.empty()) {
             continue; 
@@ -38,10 +25,10 @@ void App::run() {
         if (mCommands.count(name)){
             // Find the command in the map
             ICommand* cmd = mCommands[name];
-            // Prepare arguments vector: everything except the first token (the command name)
-            tokens.erase(tokens.begin());
+            // Prepare arguments string: everything except the first token (the command name)
+            string params = Utilities::removeLeading(command, name);
             // Execute the command, letting the command itself validate the arguments
-            cmd->execute(tokens);
+            cmd->execute(params);
         }
     }
 }

@@ -64,6 +64,10 @@ The project includes a dedicated Dockerfile to compile and run all GoogleTests.
 ```
 docker build -f Dockerfile.tests -t all_tests .
 ```
+### Example build: 
+
+<img width="900" height="300" alt="Screenshot 2025-11-21 171227" src="https://github.com/user-attachments/assets/021719c1-d225-4330-be7e-712b7c53d92f" />
+
 ### Run tests:
 ```
 docker run --rm all_tests

@@ -68,3 +68,20 @@ docker build -f Dockerfile.tests -t all_tests .
 ```
 docker run --rm all_tests
 ```
+### Example output: 
+```
+[==========] Running 5 tests from 1 test suite.
+[ RUN      ] SearchCommandTests.CheckOutput
+[       OK ] SearchCommandTests.CheckOutput (2 ms)
+[ RUN      ] SearchCommandTests.PatternNotFound
+[       OK ] SearchCommandTests.PatternNotFound (1 ms)
+[ RUN      ] AddCommandTests.BasicAdd
+[       OK ] AddCommandTests.BasicAdd (1 ms)
+[ RUN      ] GetCommandTests.GetExisting
+[       OK ] GetCommandTests.GetExisting (1 ms)
+[ RUN      ] RLETests.BasicRLE
+[       OK ] RLETests.BasicRLE (1 ms)
+[==========] 5 tests ran.
+[  PASSED  ] All tests passed!
+```
+

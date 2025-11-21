@@ -4,7 +4,6 @@ skinparam backgroundColor #lightblue
 top to bottom direction
 class App #royalblue {
     +run()
-    -getToken()
 }
 class ICommand <<interface>> #lightgreen{
     +exec()
@@ -34,6 +33,11 @@ class ICompressor <<interface>> #coral{
 }
 
 class RLECompressor #tomato{}
+
+class Utilities #lightgrey {
+    +getToken : vector<string>
+    +removeLeading : string
+}
 
 AddCommand -up-|> ICommand
 GetCommand -up-|> ICommand

@@ -115,6 +115,53 @@ notes.txt
 
 > get file1.txt
 HelloWorld
-
 ```
+## Environment Variable: DRIVE
 
+The application uses an environment variable DRIVE to determine the directory where files are stored.
+
+Inside the Dockerfiles this variable is automatically set:
+```
+ENV DRIVE=/tmp/drive
+```
+If running locally (outside Docker):
+```
+export DRIVE=/home/user/drive
+```
+## Compiling Locally:
+If you want to compile locally:
+```
+g++ -std=c++17 src/*.cpp -o DriveServer
+```
+Run: 
+```
+./DriveServer
+```
+## Key Components
+## Commands
+
+AddCommand – writes compressed content into a file
+
+GetCommand – returns decompressed file content
+
+SearchCommand – searches all files under DRIVE for a substring
+
+## Compression
+
+RLECompressor – simple Run-Length Encoding compressor
+
+ICompressor – interface-based design makes the system extensible
+
+## Summary
+
+This project provides:
+
+A modular C++ file-server system
+
+Clean OOP architecture using commands
+
+Fully dockerized build and test environment
+
+Comprehensive GoogleTest suite
+
+Clear documentation and reproducible execution steps

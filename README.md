@@ -98,3 +98,23 @@ docker build -f Dockerfile.program -t drive .
 docker run -it drive 
 ```
 the -it flag allows interactive input from the terminal.
+
+### Example Program Execution
+Run:
+```
+docker run -it drive 
+```
+Example session: 
+```
+> add file1.txt HelloWorld
+
+> add notes.txt AABBCCDD
+
+> search AA
+notes.txt
+
+> get file1.txt
+HelloWorld
+
+```
+

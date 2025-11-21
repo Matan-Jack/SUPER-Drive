@@ -28,6 +28,9 @@ void AddCommand::execute(const string& args) {
     if (args.empty()) {
         return;
     }
+    if (args[0]== ' '){
+        return;
+    }
     vector<string> tokens = Utilities::getToken(args); 
     // Command requires at least two arguments: file name + content
     if (tokens.size() < 2) {

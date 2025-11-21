@@ -5,7 +5,7 @@ That's the uml of the project so far
 
 ![umlScreenshoot](https://github.com/user-attachments/assets/692a0a17-382c-4d8b-bc14-a7da26c7728a)
 
-📌 Overview
+## Overview
 
 Drive Server is a C++ application that simulates a simple file server.
 It supports the following operations:
@@ -20,7 +20,8 @@ The application uses a pluggable compressor (ICompressor interface), supports mu
 
 Docker support is included for compiling and running both the program and the tests in an isolated environment.
 
-📁 Project Structure
+## Project Structure
+
 Drive_Server/
 │
 ├── .vscode/                # VSCode configuration (tasks, launch settings)

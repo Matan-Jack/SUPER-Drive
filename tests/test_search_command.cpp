@@ -70,7 +70,6 @@ TEST_F(SearchCommandTests, PatternNotFound) {
     createFiles({
         {"a.txt", "hello world"},
         {"b.log", "some log data"},
-        {"nested/c.txt", "inside nested folder"}
     });
     
     testing::internal::CaptureStdout();

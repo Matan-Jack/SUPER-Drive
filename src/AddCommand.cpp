@@ -25,10 +25,14 @@ AddCommand::AddCommand(ICompressor& compressor)
 }
 
 // Executes the 'add' command: compress content and write it to a file
-void AddCommand::execute(const vector<string>& args) {
-
+void AddCommand::execute(const string& args) {
+    //check if string is empty, meaning not enough arguments.
+    if (args.empty()) {
+        return;
+    }
+    vector<string> tokens = Utilities::getToken(args); 
     // Command requires at least two arguments: file name + content
-    if (args.size() < 2) {
+    if (tokens.size() < 2) {
         return;
     }
     // If DRIVE was not set yet, do nothing
@@ -36,10 +40,10 @@ void AddCommand::execute(const vector<string>& args) {
     return;
     }
     // Extract file name and raw content from arguments
-    string fileName = args[0];
+    string fileName = tokens[0];
 
     // make sure the contents is saved as a single string, from the second argument (excluding the name of the file) to the end.  
-    string content = Utilities::join(vector<string>(args.begin() + 1, args.end()));
+    string content = Utilities::removeLeading(args, fileName);
 
     // Create the file and write the content
     add(fileName,content);
@@ -57,7 +61,7 @@ void AddCommand::execute(const vector<string>& args) {
     }
     // Convert filesystem::path to std::string for ofstream
     string fullPath = full.string();
-    // Open the file for writing (overwrites existing file)
+    // Open the file for writing
     ofstream outputFile(fullPath);
     // If the file could not be created or opened, stop
     if (!outputFile) {

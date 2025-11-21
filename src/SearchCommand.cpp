@@ -4,6 +4,7 @@
 #include <string>
 #include <filesystem>
 #include "Utilities.h"
+#include <algorithm>
 
 using namespace std; 
 namespace fs = std::filesystem;
@@ -25,21 +26,20 @@ SearchCommand::SearchCommand(ICompressor& decompressor)
 }
 
 // Executes the 'search' command: receives search text, finds files, displays them
-void SearchCommand::execute(const vector<string>& args) {
-
-    // Command must have at least one argument: the text to search for
-    if (args.size() < 1) {
+void SearchCommand::execute(const string& args) {
+    if (args.empty()) {
+        return;
+    }
+    if (args[0] == ' '){
         return;
     }
     // If DRIVE path is empty, do nothing
     if (path.empty()) {
     return;
     }
-    // Extract the substring to search inside the decompressed contents, using the join method to turn it into a single string. 
-    string content = Utilities::join(args);
 
     // Perform search on all files and get vector of matching file names
-    vector<string> names = searchContent(content);
+    vector<string> names = searchContent(args);
     // Display matching file names
     display(names);
     return;
@@ -96,6 +96,7 @@ vector<string> SearchCommand::searchContent(const string& content){
         // Advance iterator to the next file
         fileIterator++;
     }
+    sort(results.begin(), results.end());
     // Return list of matching file names
     return results;
 

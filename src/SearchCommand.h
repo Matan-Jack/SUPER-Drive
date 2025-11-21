@@ -6,7 +6,7 @@
 class SearchCommand : public ICommand {
     public:
         SearchCommand(ICompressor& decompressor);
-        void execute(const std::vector<std::string>& args) override;
+        void execute(const std::string& args) override;
     protected:
         virtual std::vector<std::string> searchContent(const std::string& content);
         virtual bool isSubstring(const std::string& str, const std::string& substring); 

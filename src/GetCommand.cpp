@@ -24,19 +24,21 @@ GetCommand::GetCommand(ICompressor& decompressor)
 }
 
 // Executes the 'get' command: receives a file name, reads it, decompresses it, prints it
-void GetCommand::execute(const vector<string>& args) {
-    // Requires at least one argument (file name)
-    if (args.size() < 1) {
+void GetCommand::execute(const string& args) {
+
+    if (args.empty()) {
+        return;
+    } 
+    if (args[0] == ' '){
         return;
     }
+
     // If DRIVE was not set properly, do nothing
     if (path.empty()) {
     return;
     }
-    // Extract the requested file name
-    string fileName = args[0];
     // Read + decompress the file contents
-    string content = searchName(fileName);
+    string content = searchName(args);
     // Print the result to stdout
     display(content);
     return;
@@ -64,5 +66,5 @@ void GetCommand::execute(const vector<string>& args) {
 
  // Prints the file's content to stdout
 void GetCommand::display(const string& content){
-    cout<< content<< endl;
+    cout<< content << endl;
 }

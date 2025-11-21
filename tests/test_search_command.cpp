@@ -53,13 +53,13 @@ TEST_F(SearchCommandTests, CheckOutput) {
     });
 
     testing::internal::CaptureStdout();
-    EXPECT_NO_THROW(cmd->execute({"AAA"}));
+    EXPECT_NO_THROW(cmd->execute("AAA"));
     string output = testing::internal::GetCapturedStdout();
     string expectedOutput = "a.txt c.txt\n";
     EXPECT_EQ(output, expectedOutput);
 
     testing::internal::CaptureStdout();
-    EXPECT_NO_THROW(cmd->execute({"BB"}));
+    EXPECT_NO_THROW(cmd->execute("BB"));
     output = testing::internal::GetCapturedStdout();
     expectedOutput = "b.txt c.txt\n";
     EXPECT_EQ(output, expectedOutput);
@@ -75,7 +75,7 @@ TEST_F(SearchCommandTests, PatternNotFound) {
     });
     
     testing::internal::CaptureStdout();
-    EXPECT_NO_THROW(cmd->execute({"BBB"}));
+    EXPECT_NO_THROW(cmd->execute("BBB"));
     string output = testing::internal::GetCapturedStdout();
     EXPECT_EQ(output, "\n");
 

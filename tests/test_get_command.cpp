@@ -30,7 +30,7 @@ TEST_F(GetCommandTests, BasicOutput) {
     ASSERT_TRUE(filesystem::exists(filePath));
     file << content;
     file.close();
-    vector<string> args = {fileName};
+    string args = fileName;
     testing::internal::CaptureStdout();
     EXPECT_NO_THROW(cmd->execute(args));
     string output = testing::internal::GetCapturedStdout();
@@ -45,7 +45,7 @@ TEST_F(GetCommandTests, FileNotExist) {
     string fileName = "not_exist.txt";
     string filePath = dirPath + '/' + fileName;
     ASSERT_FALSE(filesystem::exists(filePath));
-    vector<string> args = {fileName};
+    string args = fileName;
     testing::internal::CaptureStdout();
     EXPECT_NO_THROW(cmd->execute(args));
     string output = testing::internal::GetCapturedStdout();

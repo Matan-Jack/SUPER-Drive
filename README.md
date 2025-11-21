@@ -98,7 +98,7 @@ The program itself is built and executed using Dockerfile.program.
 docker build -f Dockerfile.program -t drive .
 ```
 ### Example build: 
-<img width="900" height="300" alt="Screenshot 2025-11-21 171227" src="https://github.com/user-attachments/assets/021719c1-d225-4330-be7e-712b7c53d92f" />
+<img width="1000" height="400" alt="Screenshot 2025-11-21 171945" src="https://github.com/user-attachments/assets/41ea8656-cbb9-45a7-969a-07848f5ba77e" />
 
 ### Run the program (interactive):
 ```

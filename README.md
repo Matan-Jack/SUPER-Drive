@@ -123,6 +123,8 @@ notes.txt
 > get file1.txt
 HelloWorld
 ```
+<img width="1194" height="210" alt="image" src="https://github.com/user-attachments/assets/c9f86ef7-7c7e-47ac-9c4c-18e6db6ec92b" />
+
 ## Environment Variable: DRIVE
 
 The application uses an environment variable DRIVE to determine the directory where files are stored.

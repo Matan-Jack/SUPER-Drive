@@ -4,3 +4,57 @@ Google Drive server project for Full-Stack Course
 That's the uml of the project so far
 
 ![umlScreenshoot](https://github.com/user-attachments/assets/692a0a17-382c-4d8b-bc14-a7da26c7728a)
+
+📌 Overview
+
+Drive Server is a C++ application that simulates a simple file server.
+It supports the following operations:
+
+Adding files (with compression)
+
+Getting files back (with decompression)
+
+Searching for substrings inside all stored files
+
+The application uses a pluggable compressor (ICompressor interface), supports multiple commands, and includes a complete suite of unit tests using GoogleTest.
+
+Docker support is included for compiling and running both the program and the tests in an isolated environment.
+
+📁 Project Structure
+Drive_Server/
+│
+├── .vscode/                # VSCode configuration (tasks, launch settings)
+│   ├── launch.json
+│   ├── settings.json
+│   └── tasks.json
+│
+├── src/                    # Source code (CPP + headers)
+│   ├── AddCommand.cpp
+│   ├── AddCommand.h
+│   ├── App.cpp
+│   ├── App.h
+│   ├── GetCommand.cpp
+│   ├── GetCommand.h
+│   ├── ICompressor.h
+│   ├── ICommad.h
+│   ├── main.cpp
+│   ├── RLECompressor.cpp
+│   ├── RLECompressor.h
+│   ├── SearchCommand.cpp
+│   ├── SearchCommand.h
+│   ├── Utilities.cpp
+│   └── Utilities.h
+│
+├── tests/                 # GoogleTest test suite
+│   ├── BaseCommandTests.h
+│   ├── DummyCompressor.h
+│   ├── test_add_command.cpp
+│   ├── test_get_command.cpp
+│   ├── test_RLE.cpp
+│   └── test_search_command.cpp
+│
+├── CMakeLists.txt
+├── Dockerfile.program     # Dockerfile for running the actual program
+├── Dockerfile.tests       # Dockerfile for compiling & running tests
+├── Drive_Project.uml
+└── README.md              # (this file)

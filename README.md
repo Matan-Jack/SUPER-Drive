@@ -152,16 +152,4 @@ RLECompressor – simple Run-Length Encoding compressor
 
 ICompressor – interface-based design makes the system extensible
 
-## Summary
 
-This project provides:
-
-A modular C++ file-server system
-
-Clean OOP architecture using commands
-
-Fully dockerized build and test environment
-
-Comprehensive GoogleTest suite
-
-Clear documentation and reproducible execution steps

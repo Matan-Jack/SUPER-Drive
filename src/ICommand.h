@@ -5,6 +5,6 @@
 
 class ICommand{
     public:
-        virtual void execute(const std::vector<std::string>& args) = 0;
+        virtual void execute(const std::string& params) = 0;
 };
 #endif

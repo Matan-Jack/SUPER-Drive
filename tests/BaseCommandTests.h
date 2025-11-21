@@ -9,12 +9,12 @@ class BaseCommandTests : public ::testing::Test {
 protected:
     DummyCompressor comp;
     string dirPath;
-
+public:
     void SetUp() override {
         // Ensure env var exists
         const char* env = getenv(MY_VAR);
         ASSERT_NE(env, nullptr) << "Environment variable MY_VAR is not set!";
-        dirPath = string(env);  
+        dirPath = string(env);
 
         // Clean test directory before each test
         for (auto& entry : filesystem::directory_iterator(dirPath)) {

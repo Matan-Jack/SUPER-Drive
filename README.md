@@ -85,3 +85,16 @@ docker run --rm all_tests
 [  PASSED  ] All tests passed!
 ```
 
+## Running the Program with Docker
+
+The program itself is built and executed using Dockerfile.program.
+
+### Build the program:
+```
+docker build -f Dockerfile.program -t drive .
+```
+### Run the program (interactive):
+```
+docker run -it drive 
+```
+the -it flag allows interactive input from the terminal.

@@ -13,7 +13,5 @@ class App {
     private:
         // Mapping from command names to command objects
         std::map<std::string, ICommand*> mCommands;
-        // Helper function: splits a line into whitespace separated tokens
-        std::vector<std::string> getToken(const std::string& command) const;
 };
 #endif

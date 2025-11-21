@@ -3,17 +3,6 @@
 #include <sstream> 
 using namespace std;
 
-string Utilities::join(const vector<string>& vec) {
-    string result;
-    for (size_t i = 0; i < vec.size(); i++) {
-        result += vec[i];
-        if (i + 1 < vec.size()) {
-            result += " ";
-        }
-    }
-
-    return result;
-}
 
 // Split a string into whitespace separated tokens
 vector<string> Utilities::getToken(const string& command){

@@ -34,7 +34,7 @@ void GetCommand::execute(const string& args) {
     }
     // If DRIVE was not set properly, do nothing
     if (path.empty()) {
-    return;
+        return;
     }
     // Read + decompress the file contents
     string content = searchName(args);
@@ -53,7 +53,7 @@ void GetCommand::execute(const string& args) {
     // Try to open the file
     if (!file) {
     //If file does not exist or cannot be opened then return empty string    
-    return "";
+        return "";
     }
     string content;
     // Read entire file into 'content' 

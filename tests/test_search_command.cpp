@@ -108,3 +108,57 @@ TEST_F(SearchCommandTests, PatternNotFound) {
     cleanupFiles();
 }
 
+/*-----------------------------------------
+   Test: Partial matches
+------------------------------------------*/
+TEST_F(SearchCommandTests, PartialMatchPattern) {
+    /*
+        This test ensures SearchCommand only matches exact substrings
+        and does not perform fuzzy/partial matching.
+    */
+
+    createFiles({
+        {"a.txt", "abcdef"},
+        {"b.txt", "abc def"},
+        {"c.txt", "ab cdef"},   // That content does not contain "abc"
+        {"d.txt", "zzzabczzz"}
+    });
+
+    // Catch stdout
+    testing::internal::CaptureStdout();
+    EXPECT_NO_THROW(cmd->execute("abc"));
+    // Get output and free release stdout
+    string output = testing::internal::GetCapturedStdout();
+
+    string expected = "a.txt b.txt d.txt\n";
+
+    EXPECT_EQ(output, expected);
+
+    cleanupFiles();
+}
+
+/*-----------------------------------------
+   Test: Empty pattern is invalid input
+------------------------------------------*/
+TEST_F(SearchCommandTests, EmptyPatternInvalidInput) {
+    /*
+        This test checks that an empty pattern is treated as invalid input.
+        The command should print nothing
+    */
+
+    createFiles({
+        {"a.txt", "abc"},
+        {"b.txt", "xyz"},
+        {"c.txt", "something"}
+    });
+
+    // Catch stdout
+    testing::internal::CaptureStdout();
+    EXPECT_NO_THROW(cmd->execute(""));
+    // Get the output and release stdout
+    string output = testing::internal::GetCapturedStdout();
+
+    EXPECT_EQ(output, "");
+
+    cleanupFiles();
+}

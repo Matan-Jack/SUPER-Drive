@@ -52,6 +52,34 @@ TEST_F(GetCommandTests, BasicOutput) {
     filesystem::remove(filePath);
 }
 
+TEST_F(GetCommandTests, PrintsContentWithSpaces) {
+    /*
+    This test ensures that GetCommand prints content containing spaces
+    exactly as stored.
+    */
+    string fileName = "spaces.txt";
+    string filePath = dirPath + '/' + fileName;
+    string content = "Hello    World!   Time     to      party    &*^%#^7$";
+
+    // Write the content to the file
+    ofstream file(filePath);
+    ASSERT_TRUE(filesystem::exists(filePath));
+    file << content;
+    file.close();
+
+    // Catch the stdout output
+    testing::internal::CaptureStdout();
+    // Run the command
+    EXPECT_NO_THROW(cmd->execute(fileName));
+    // Get the output and free stdout
+    string output = testing::internal::GetCapturedStdout();
+    // Check if output match the content
+    EXPECT_EQ(output, content + '\n');
+
+    // Remove the file
+    filesystem::remove(filePath);
+}
+
 /*-----------------------------------------
    Test: Should print nothing
 ------------------------------------------*/

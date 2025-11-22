@@ -93,3 +93,67 @@ TEST_F(AddCommandTests, InvalidInputDoesNotCreateFile) {
     EXPECT_NO_THROW(cmd->execute(args));
     EXPECT_FALSE(filesystem::exists(filePath));
 }
+
+/*-----------------------------------------
+   Test: Whitespace inside content works
+------------------------------------------*/
+TEST_F(AddCommandTests, ContentWithSpacesPreserved) {
+    /*
+        This test ensures that content containing spaces is handled correctly
+        and not broken by argument parsing inside AddCommand.
+        Using content with spaces inside and check if it store it right
+    */
+
+    string fileName = "spaces.txt";
+    string content = "Hello    world  with      multiple spaces!";
+    string args = fileName + " " + content;
+
+    EXPECT_NO_THROW(cmd->execute(args));
+
+    string filePath = dirPath + "/" + fileName;
+    ASSERT_TRUE(filesystem::exists(filePath));
+
+    string line;
+    ifstream file(filePath);
+    getline(file, line);
+
+    EXPECT_EQ(comp.decompress(line), content);
+
+    filesystem::remove(filePath);
+}
+
+/*-----------------------------------------
+   Test: Multiple files added in a row
+------------------------------------------*/
+TEST_F(AddCommandTests, MultipleFilesCreatedCorrectly) {
+    /*
+        This test adds multiple files in sequence and checks that
+        each file exists and contains the correct (decompressed) content.
+    */
+
+    vector<pair<string, string>> files = {{"a.txt", "AAA"},
+                                        {"b.txt", "BBB"}, 
+                                        {"c.txt", "CCC"}, 
+                                        {"d.txt", "DDD"}};
+
+    // Add all files
+    for (auto& [name, content] : files) {
+        string args = name + " " + content;
+        EXPECT_NO_THROW(cmd->execute(args));
+    }
+
+    // Verify each file exists and has correct content
+    for (auto& [name, content] : files) {
+        string filePath = dirPath + "/" + name;
+
+        ASSERT_TRUE(filesystem::exists(filePath));
+
+        ifstream f(filePath);
+        string line;
+        getline(f, line);
+
+        EXPECT_EQ(comp.decompress(line), content);
+
+        filesystem::remove(filePath);
+    }
+}

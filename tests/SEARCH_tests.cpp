@@ -64,7 +64,6 @@ TEST_F(BaseCommandTests, SearchNoResults) {
 
     string res = cmd.execute("xyz");
 
-    EXPECT_EQ(res, "404 Not Found\n");
     EXPECT_EQ(res, "200 Ok\n\n");
 
 }
@@ -157,6 +156,5 @@ TEST_F(BaseCommandTests, SearchCaseSensitive_NoMatch) {
     string res = cmd.execute("hello"); // lowercase
 
     EXPECT_EQ(res, "200 Ok\n\n");
-    EXPECT_EQ(res, "404 Not Found\n");
 
 }

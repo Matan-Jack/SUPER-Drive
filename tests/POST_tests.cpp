@@ -29,121 +29,110 @@ static string readFile(const string& path) {
 TEST_F(BaseCommandTests, PostCreatesNewFile) {
     POSTCommand cmd(comp, dirPath);
 
-    string res = cmd.execute("POST f1 hi");
+    string res = cmd.execute("f1 hi");
 
     EXPECT_EQ(res, "201 Created");
     EXPECT_TRUE(filesystem::exists(dirPath + "/f1"));
     EXPECT_EQ(readFile(dirPath + "/f1"), "hi");
 }
 
-/*
- * 2. Mixed-case command
- */
-TEST_F(BaseCommandTests, PostMixedCase) {
-    POSTCommand cmd(comp, dirPath);
-
-    string res = cmd.execute("pOsT fileX abc");
-
-    EXPECT_EQ(res, "201 Created");
-    EXPECT_TRUE(filesystem::exists(dirPath + "/fileX"));
-    EXPECT_EQ(readFile(dirPath + "/fileX"), "abc");
-}
 
 /*
- * 3. POST with multiple words in content
+ * 2. POST with multiple words in content
  */
 TEST_F(BaseCommandTests, PostMultiWordContent) {
     POSTCommand cmd(comp, dirPath);
 
-    string res = cmd.execute("POST story once upon a time");
+    string res = cmd.execute("story once upon a time");
 
     EXPECT_EQ(res, "201 Created");
     EXPECT_EQ(readFile(dirPath + "/story"), "once upon a time");
 }
 
 /*
- * 4. POST with special characters
+ * 3. POST with special characters
  */
 TEST_F(BaseCommandTests, PostSpecialCharacters) {
     POSTCommand cmd(comp, dirPath);
 
-    string res = cmd.execute("POST weird @#$%^&*()_+=-[]{}");
+    string res = cmd.execute("weird @#$%^&*()_+=-[]{}");
 
     EXPECT_EQ(res, "201 Created");
     EXPECT_EQ(readFile(dirPath + "/weird"), "@#$%^&*()_+=-[]{}");
 }
 
 /*
- * 5. POST with multiple spaces
+ * 4. POST with multiple spaces
  */
 TEST_F(BaseCommandTests, PostWithExtraSpaces) {
     POSTCommand cmd(comp, dirPath);
 
-    string res = cmd.execute("POST f1       hello   there");
+    string res = cmd.execute("f1       hello   there");
 
     EXPECT_EQ(res, "201 Created");
     EXPECT_EQ(readFile(dirPath + "/f1"), "      hello   there");
 }
 
 /*
- * 6. POST with content consisting only of spaces (" ")
+ * 5. POST with content consisting only of spaces (" ")
  */
 TEST_F(BaseCommandTests, PostContentSingleSpace) {
     POSTCommand cmd(comp, dirPath);
 
-    string res = cmd.execute("POST f1  "); // content = " "
+    string res = cmd.execute("f1  "); // content = " "
 
     EXPECT_EQ(res, "201 Created");
     EXPECT_EQ(readFile(dirPath + "/f1"), " ");
 }
 
 /*
- * 7. POST with multiple spaces as content
+ * 6. POST with multiple spaces as content
  */
 TEST_F(BaseCommandTests, PostContentManySpaces) {
     POSTCommand cmd(comp, dirPath);
 
-    string res = cmd.execute("POST f1         "); // content = "        "
+    string res = cmd.execute("f1         "); // content = "        "
 
     EXPECT_EQ(res, "201 Created");
     EXPECT_EQ(readFile(dirPath + "/f1"), "        ");
 }
 
-/*
- * 8. Missing filename -> 400
- */
-TEST_F(BaseCommandTests, PostMissingFilename) {
-    POSTCommand cmd(comp, dirPath);
-
-    string res = cmd.execute("POST");
-
-    EXPECT_EQ(res, "400 Bad Request");
-}
 
 /*
- * 9. POST with only spaces
+ * 7. POST with only spaces
  */
 TEST_F(BaseCommandTests, PostOnlySpaces) {
     POSTCommand cmd(comp, dirPath);
 
-    string res = cmd.execute("POST     ");
+    string res = cmd.execute("     ");
 
     EXPECT_EQ(res, "400 Bad Request");
 }
 
 /*
- * 10. Missing content -> 400
+ * 8. File Name starts with a space 
+ */
+TEST_F(BaseCommandTests, FileNameStartsWithSpace) {
+    POSTCommand cmd(comp, dirPath);
+
+    string res = cmd.execute(" f1 hi");
+
+    EXPECT_EQ(res, "400 Bad Request");
+}
+
+/*
+ * 9. Missing content -> 400
  */
 TEST_F(BaseCommandTests, PostMissingContent) {
     POSTCommand cmd(comp, dirPath);
 
-    string res = cmd.execute("POST f1");
+    string res = cmd.execute("f1");
 
     EXPECT_EQ(res, "400 Bad Request");
 }
 
 /*
- * 11. POST with no arguments at all
+ * 10. POST with no arguments at all
  */
 TEST_F(BaseCommandTests, PostEmptyCommand) {
     POSTCommand cmd(comp, dirPath);
@@ -154,39 +143,39 @@ TEST_F(BaseCommandTests, PostEmptyCommand) {
 }
 
 /*
- * 12. POST file that already exists -> 400
+ * 11. POST file that already exists -> 400
  */
 TEST_F(BaseCommandTests, PostFileAlreadyExists) {
     // create file first
     ofstream(dirPath + "/f1") << "old";
 
     POSTCommand cmd(comp, dirPath);
-    string res = cmd.execute("POST f1 new content");
+    string res = cmd.execute("f1 new content");
 
     EXPECT_EQ(res, "404 Not Found");
 }
 
 
 /*
- * 13. Minimum valid content ("a")
+ * 12. Minimum valid content ("a")
  */
 TEST_F(BaseCommandTests, PostSingleCharContent) {
     POSTCommand cmd(comp, dirPath);
 
-    string res = cmd.execute("POST f1 a");
+    string res = cmd.execute("f1 a");
 
     EXPECT_EQ(res, "201 Created");
     EXPECT_EQ(readFile(dirPath + "/f1"), "a");
 }
 
 /*
- * 14. Post huge content (sanity)
+ * 13. Post huge content (sanity)
  */
 TEST_F(BaseCommandTests, PostLargeContent) {
     POSTCommand cmd(comp, dirPath);
 
     string big = string(2000, 'x');  // 2000 chars
-    string cmdStr = "POST file " + big;
+    string cmdStr = "file " + big;
 
     string res = cmd.execute(cmdStr);
 

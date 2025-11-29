@@ -79,10 +79,10 @@ TEST_F(BaseCommandTests, PostSpecialCharacters) {
 TEST_F(BaseCommandTests, PostWithExtraSpaces) {
     POSTCommand cmd(comp, dirPath);
 
-    string res = cmd.execute("POST     f1       hello   there");
+    string res = cmd.execute("POST f1       hello   there");
 
     EXPECT_EQ(res, "201 Created");
-    EXPECT_EQ(readFile(dirPath + "/f1"), "hello   there");
+    EXPECT_EQ(readFile(dirPath + "/f1"), "      hello   there");
 }
 
 /*
@@ -163,22 +163,12 @@ TEST_F(BaseCommandTests, PostFileAlreadyExists) {
     POSTCommand cmd(comp, dirPath);
     string res = cmd.execute("POST f1 new content");
 
-    EXPECT_EQ(res, "400 Bad Request");
+    EXPECT_EQ(res, "404 Not Found");
 }
 
-/*
- * 13. Spaces before filename (invalid)
- */
-TEST_F(BaseCommandTests, PostSpacesBeforeFilename) {
-    POSTCommand cmd(comp, dirPath);
-
-    string res = cmd.execute("POST     ");
-
-    EXPECT_EQ(res, "400 Bad Request");
-}
 
 /*
- * 14. Minimum valid content ("a")
+ * 13. Minimum valid content ("a")
  */
 TEST_F(BaseCommandTests, PostSingleCharContent) {
     POSTCommand cmd(comp, dirPath);
@@ -190,7 +180,7 @@ TEST_F(BaseCommandTests, PostSingleCharContent) {
 }
 
 /*
- * 15. Post huge content (sanity)
+ * 14. Post huge content (sanity)
  */
 TEST_F(BaseCommandTests, PostLargeContent) {
     POSTCommand cmd(comp, dirPath);

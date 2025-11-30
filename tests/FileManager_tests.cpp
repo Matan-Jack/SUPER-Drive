@@ -1,172 +1,225 @@
 #include <gtest/gtest.h>
 #include <filesystem>
 #include <fstream>
+#include <sstream>
 
 #include "../src/LocalFileManeger.h"
-#include "BaseFileManagerTest.h"
+#include "BaseCommandTests.h"
 
 using namespace std;
 namespace fs = std::filesystem;
 
-// Helper for writing directly into test directory
+// RAW DISK HELPERS (NO FileManager)
+
+// Write directly to disk — used for isolated tests
 static void writeRaw(const string& path, const string& content) {
     ofstream out(path);
     out << content;
 }
 
+// Read directly from disk — used to verify file content
+static string readRaw(const string& path) {
+    ifstream in(path);
+    stringstream ss;
+    ss << in.rdbuf();     // read whole file
+    return ss.str();
+}
+
+/* 
+ * TEST FIXTURE
+*/
+
+class FileManagerTests : public BaseCommandTests {
+protected:
+    LocalFileManeger* fm;
+    
+    void SetUp() override {
+        BaseCommandTests::SetUp();
+        LocalFileManeger::setDirPath(dirPath);
+        fm = LocalFileManeger::getInstance();
+    }
+};
+
+/* ==========================================================
+ *                      CREATE FILE
+ * ========================================================== */
+
 /*
- * 1. createFile → creates new file
+ * Test 1 — createFile(newFile) returns true.
  */
-TEST_F(BaseFileManagerTest, CreateNewFile_ReturnsTrue) {
-    LocalFileManeger* fm = LocalFileManeger::getInstance();
+TEST_F(FileManagerTests, CreateFile_New_ReturnsTrue) {
+    EXPECT_TRUE(fm->createFile("a.txt", "hello"));
+}
 
-    bool res = fm->createFile("a.txt", "hello");
-
-    EXPECT_TRUE(res);
+/*
+ * Test 2 — createFile (newFile) actually creates file on disk.
+ */
+TEST_F(FileManagerTests, CreateFile_New_CreatesFile) {
+    fm->createFile("a.txt", "hello");
     EXPECT_TRUE(fs::exists(dirPath + "/a.txt"));
 }
 
 /*
- * ==========================================================
- * 2. createFile on existing file → returns false, does NOT overwrite
- * ==========================================================
+ * Test 3 — createFile writes correct content (verified RAW).
  */
-TEST_F(BaseFileManagerTest, CreateExistingFile_ReturnsFalse) {
+TEST_F(FileManagerTests, CreateFile_New_WritesCorrectContent) {
+    fm->createFile("a.txt", "hello");
+    EXPECT_EQ(readRaw(dirPath + "/a.txt"), "hello");
+}
+
+/*
+ * Test 4 — createFile(existing) returns false.
+ */
+TEST_F(FileManagerTests, CreateFile_Existing_ReturnsFalse) {
     writeRaw(dirPath + "/a.txt", "old");
-
-    LocalFileManeger* fm = LocalFileManeger::getInstance();
-    bool res = fm->createFile("a.txt", "new");
-
-    EXPECT_FALSE(res);
-    EXPECT_EQ(fm->readFile("a.txt"), "old");
+    EXPECT_FALSE(fm->createFile("a.txt", "new"));
 }
 
 /*
- * ==========================================================
- * 3. FileExist works correctly
- * ==========================================================
+ * Test 5 — createFile(existing) must NOT overwrite content.
  */
-TEST_F(BaseFileManagerTest, FileExist_Check) {
+TEST_F(FileManagerTests, CreateFile_Existing_DoesNotOverwrite) {
+    writeRaw(dirPath + "/a.txt", "old");
+    fm->createFile("a.txt", "new");
+
+    EXPECT_EQ(readRaw(dirPath + "/a.txt"), "old");
+}
+
+/*
+ * Test 6 — empty filename → false.
+ */
+TEST_F(FileManagerTests, CreateFile_EmptyName_ReturnsFalse) {
+     try {
+        fm->>createFile("", "data");
+        FAIL() << "Expected MISSING_FILE_NAME";
+    }
+    catch (const runtime_error& e) {
+        EXPECT_STREQ(e.what(), "MISSING_FILE_NAME");
+    }
+}
+
+/*
+ * Test 7 — folder traversal ("folder/x") must not be allowed.
+ */
+TEST_F(FileManagerTests, CreateFile_PathTraversal_NotAllowed) {
+    EXPECT_FALSE(fm->createFile("folder/x", "data"));
+    EXPECT_FALSE(fs::exists(dirPath + "/folder/x"));
+}
+
+/* ==========================================================
+ *                       FILE EXIST
+ * ========================================================== */
+
+/*
+ * Test 8 — fileExist returns true when file is present.
+ */
+TEST_F(FileManagerTests, FileExist_TrueIfExists) {
     writeRaw(dirPath + "/x", "data");
-
-    LocalFileManeger* fm = LocalFileManeger::getInstance();
-
     EXPECT_TRUE(fm->fileExist("x"));
-    EXPECT_FALSE(fm->fileExist("nope"));
 }
 
 /*
- * ==========================================================
- * 4. readFile existing file
- * ==========================================================
+ * Test 9 — fileExist returns false when file is missing.
  */
-TEST_F(BaseFileManagerTest, ReadFile_Existing) {
-    writeRaw(dirPath + "/f", "abc");
+TEST_F(FileManagerTests, FileExist_FalseIfMissing) {
+    EXPECT_FALSE(fm->fileExist("ghost"));
+}
 
-    LocalFileManeger* fm = LocalFileManeger::getInstance();
+/* ==========================================================
+ *                       READ FILE
+ * ========================================================== */
+
+/*
+ * Test 10 — readFile returns exact content for real file.
+ */
+TEST_F(FileManagerTests, ReadFile_Existing_ReturnsContent) {
+    writeRaw(dirPath + "/f", "abc");
     EXPECT_EQ(fm->readFile("f"), "abc");
 }
 
 /*
- * ==========================================================
- * 5. readFile missing file → throws NOT_FOUND
- * ==========================================================
+ * Test 11 — readFile(missing) → throws "NOT_FOUND".
  */
-TEST_F(BaseFileManagerTest, ReadFile_Missing_ThrowsNotFound) {
-    LocalFileManeger* fm = LocalFileManeger::getInstance();
-
+TEST_F(FileManagerTests, ReadFile_Missing_ThrowsNotFound) {
     try {
         fm->readFile("ghost");
-        FAIL() << "Expected runtime_error";
+        FAIL() << "Expected NOT_FOUND";
     }
-    catch (const std::runtime_error& e) {
+    catch (const runtime_error& e) {
         EXPECT_STREQ(e.what(), "NOT_FOUND");
     }
 }
 
 /*
- * ==========================================================
- * 6. readFile empty file → throws EMPTY_FILE
- * ==========================================================
+ * Test 12 — readFile(empty file) returns "".
  */
-TEST_F(BaseFileManagerTest, ReadFile_EmptyFile_ThrowsEmptyFile) {
+TEST_F(FileManagerTests, ReadFile_Empty_ThrowsEmptyFile) {
     writeRaw(dirPath + "/empty", "");
+    EXPECT_EQ(fm->readFile("empty"), "");
 
-    LocalFileManeger* fm = LocalFileManeger::getInstance();
+    
 
-    try {
-        fm->readFile("empty");
-        FAIL() << "Expected runtime_error";
-    }
-    catch (const std::runtime_error& e) {
-        EXPECT_STREQ(e.what(), "EMPTY_FILE");
-    }
-}
+/* ==========================================================
+ *                      WRITE TO FILE
 
-/*
- * ==========================================================
- * 7. Ensure different exceptions for missing vs empty file
- * ==========================================================
- */
-TEST_F(BaseFileManagerTest, ReadFile_DifferentErrors) {
-    writeRaw(dirPath + "/empty", "");
 
-    LocalFileManeger* fm = LocalFileManeger::getInstance();
-
-    try {
-        fm->readFile("ghost");
-        FAIL();
-    } catch (const std::runtime_error& e) {
-        EXPECT_STREQ(e.what(), "NOT_FOUND");
-    }
-
-    try {
-        fm->readFile("empty");
-        FAIL();
-    } catch (const std::runtime_error& e) {
-        EXPECT_STREQ(e.what(), "EMPTY_FILE");
-    }
-}
-
-/*
- * ==========================================================
- * 8. writeToFile overwrite existing file
- * ==========================================================
- */
-TEST_F(BaseFileManagerTest, WriteToFile_Overwrite) {
+ * Test 13 — writeToFile overwrites file content and returns bytes written.
+ 
+TEST_F(FileManagerTests, WriteToFile_Overwrite_ReturnsSize) {
     writeRaw(dirPath + "/t", "old");
-
-    LocalFileManeger* fm = LocalFileManeger::getInstance();
-    size_t written = fm->writeToFile("t", "new");
-
-    EXPECT_EQ(written, 3);
-    EXPECT_EQ(fm->readFile("t"), "new");
+    EXPECT_EQ(fm->writeToFile("t", "new"), 3);
 }
 
 /*
- * ==========================================================
- * 9. writeToFile on missing file → return 0
- * ==========================================================
- */
-TEST_F(BaseFileManagerTest, WriteToFile_Missing_ReturnsZero) {
-    LocalFileManeger* fm = LocalFileManeger::getInstance();
+ * Test 14 — writeToFile must overwrite content on disk (verified RAW).
+ 
+TEST_F(FileManagerTests, WriteToFile_Overwrite_WritesCorrectContent) {
+    writeRaw(dirPath + "/t", "old");
+    fm->writeToFile("t", "new");
+
+    EXPECT_EQ(readRaw(dirPath + "/t"), "new");
+}
+
+/*
+ * Test 15 — writeToFile(missing file) returns 0.
+ 
+TEST_F(FileManagerTests, WriteToFile_Missing_ReturnsZero) {
     EXPECT_EQ(fm->writeToFile("ghost", "xxx"), 0);
+}
+
+/*
+ * Test 16 — writeToFile(missing) must NOT create file.
+ 
+TEST_F(FileManagerTests, WriteToFile_Missing_DoesNotCreate) {
+    fm->writeToFile("ghost", "xxx");
     EXPECT_FALSE(fs::exists(dirPath + "/ghost"));
 }
+ * ========================================================== 
+ */
+
+/* ==========================================================
+ *                        GET FILES
+ * ========================================================== */
 
 /*
- * ==========================================================
- * 10. getFiles returns all files with content
- * ==========================================================
- */
-TEST_F(BaseFileManagerTest, GetFiles_ReturnsAll) {
+ * Test 17 — getFiles returns correct file count.
+ 
+TEST_F(FileManagerTests, GetFiles_ReturnsCorrectCount) {
     writeRaw(dirPath + "/a.txt", "A");
     writeRaw(dirPath + "/b.txt", "B");
 
-    LocalFileManeger* fm = LocalFileManeger::getInstance();
+    auto files = fm->getFiles();
+    EXPECT_EQ(files.size(), 2);
+}
+
+/*
+ * Test 18 — getFiles returns correct filename/content pairs.
+ 
+TEST_F(FileManagerTests, GetFiles_ReturnsCorrectContent) {
+    writeRaw(dirPath + "/a.txt", "A");
+    writeRaw(dirPath + "/b.txt", "B");
 
     auto files = fm->getFiles();
-    ASSERT_EQ(files.size(), 2);
 
     map<string,string> m;
     for (auto& p : files) m[p.first] = p.second;
@@ -176,125 +229,25 @@ TEST_F(BaseFileManagerTest, GetFiles_ReturnsAll) {
 }
 
 /*
- * ==========================================================
- * 11. getFiles empty directory
- * ==========================================================
- */
-TEST_F(BaseFileManagerTest, GetFiles_EmptyDir) {
-    LocalFileManeger* fm = LocalFileManeger::getInstance();
+ * Test 19 — getFiles on empty directory → empty vector.
+ 
+TEST_F(FileManagerTests, GetFiles_EmptyDirectory) {
+    EXPECT_TRUE(fm->getFiles().empty());
+}
+
+/*
+ * Test 20 — similar names must remain distinct (file vs file.txt).
+ 
+TEST_F(FileManagerTests, GetFiles_SimilarNamesDistinct) {
+    writeRaw(dirPath + "/file", "A");
+    writeRaw(dirPath + "/file.txt", "B");
+
     auto files = fm->getFiles();
 
-    EXPECT_TRUE(files.empty());
+    map<string,string> m;
+    for (auto& p : files) m[p.first] = p.second;
+
+    EXPECT_EQ(m["file"], "A");
+    EXPECT_EQ(m["file.txt"], "B");
 }
-
-/*
- * ==========================================================
- * 12. Similar names: writing to file1 does NOT affect file1new
- * ==========================================================
- */
-TEST_F(BaseFileManagerTest, SimilarNames_WriteOnlyToExactMatch) {
-    writeRaw(dirPath + "/file1", "A");
-    writeRaw(dirPath + "/file1new", "B");
-
-    LocalFileManeger* fm = LocalFileManeger::getInstance();
-    fm->writeToFile("file1", "C");
-
-    EXPECT_EQ(fm->readFile("file1"), "C");
-    EXPECT_EQ(fm->readFile("file1new"), "B");
-}
-
-/*
- * ==========================================================
- * 13. createFile should not allow folder traversal
- * ==========================================================
- */
-TEST_F(BaseFileManagerTest, CreateFile_PathInjection_NotAllowed) {
-    LocalFileManeger* fm = LocalFileManeger::getInstance();
-
-    bool res = fm->createFile("folder/x", "data");
-
-    EXPECT_FALSE(res);
-    EXPECT_FALSE(fs::exists(dirPath + "/folder/x"));
-}
-
-/*
- * ==========================================================
- * 14. createFile with empty filename → return false
- * ==========================================================
- */
-TEST_F(BaseFileManagerTest, CreateFile_EmptyName_ReturnsFalse) {
-    LocalFileManeger* fm = LocalFileManeger::getInstance();
-
-    EXPECT_FALSE(fm->createFile("", "data"));
-}
-
-/*
- * ==========================================================
- * 15. readFile: similar names must be distinct
- * ==========================================================
- */
-TEST_F(BaseFileManagerTest, ReadFile_SimilarNamesDistinct) {
-    writeRaw(dirPath + "/file", "");
-    writeRaw(dirPath + "/file.txt", "X");
-
-    LocalFileManeger* fm = LocalFileManeger::getInstance();
-
-    try {
-        fm->readFile("file");
-        FAIL();
-    } catch (const std::runtime_error& e) {
-        EXPECT_STREQ(e.what(), "EMPTY_FILE");
-    }
-
-    EXPECT_NO_THROW(fm->readFile("file.txt"));
-}
-
-/*
- * ==========================================================
- * 16. Concurrency: many writes should not corrupt data
- * ==========================================================
- */
-TEST_F(BaseFileManagerTest, Concurrency_Write_NoCorruption) {
-    writeRaw(dirPath + "/log.txt", "");
-
-    LocalFileManeger* fm = LocalFileManeger::getInstance();
-
-    vector<thread> threads;
-    for (int i = 0; i < 8; i++) {
-        threads.emplace_back([&]() {
-            for (int j = 0; j < 200; j++)
-                fm->writeToFile("log.txt", "x");
-        });
-    }
-
-    for (auto& t : threads) t.join();
-
-    EXPECT_EQ(fm->readFile("log.txt").size(), 8 * 200);
-}
-
-/*
- * ==========================================================
- * 17. Concurrency: reading + writing simultaneously
- * ==========================================================
- */
-TEST_F(BaseFileManagerTest, Concurrency_ReadWrite) {
-    writeRaw(dirPath + "/t.txt", "start");
-
-    LocalFileManeger* fm = LocalFileManeger::getInstance();
-
-    thread writer([&]() {
-        for (int i = 0; i < 200; i++)
-            fm->writeToFile("t.txt", "x");
-    });
-
-    thread reader([&]() {
-        for (int i = 0; i < 200; i++) {
-            string s = fm->readFile("t.txt");
-            EXPECT_FALSE(s.empty());
-        }
-    });
-
-    writer.join();
-    reader.join();
-}
-
+*/

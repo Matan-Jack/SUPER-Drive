@@ -1,184 +1,231 @@
 #include <gtest/gtest.h>
-#include <fstream>
-#include <filesystem>
 #include <string>
 
-#include "BaseCommandTests.h"       // Your fixture
-#include "../src/POSTCommand.h"     // Your command class
-#include "../src/ICompressor.h"
+#include "BaseCommandTests.h"       
+#include "../src/POSTCommand.h"     
+#include "MockFileManager.h"        
+#include "MockOutput.h"             
 
-using namespace std;
-
-//
-// Helper: reads the content of a file easily
-//
-static string readFile(const string& path) {
-    ifstream in(path);
-    string content((istreambuf_iterator<char>(in)),
-                    istreambuf_iterator<char>());
-    return content;
-}
-
-//
-// ---------- TESTS ----------
-//
 
 /*
- * 1. Valid POST with simple content
+ * Test 1:
+ * Valid POST command that creates a new file with simple content.
  */
 TEST_F(BaseCommandTests, PostCreatesNewFile) {
-    POSTCommand cmd(comp, dirPath);
+    MockFileManager fm;
+    MockOutput out;
+    POSTCommand cmd(&comp, &fm, &out);
 
-    string res = cmd.execute("f1 hi");
+    cmd.execute("f1 hi");
 
-    EXPECT_EQ(res, "201 Created");
-    EXPECT_TRUE(filesystem::exists(dirPath + "/f1"));
-    EXPECT_EQ(readFile(dirPath + "/f1"), "hi");
+    ASSERT_EQ(out.messages.size(), 1);
+    EXPECT_EQ(out.messages[0], "201 Created");
+
+    EXPECT_TRUE(fm.fileExist("f1"));
+    EXPECT_EQ(fm.readFile("f1"), "hi");
 }
 
 
 /*
- * 2. POST with multiple words in content
+ * Test 2:
+ * POST with multi-word content.
  */
 TEST_F(BaseCommandTests, PostMultiWordContent) {
-    POSTCommand cmd(comp, dirPath);
+    MockFileManager fm;
+    MockOutput out;
+    POSTCommand cmd(&comp, &fm, &out);
 
-    string res = cmd.execute("story once upon a time");
+    cmd.execute("story once upon a time");
 
-    EXPECT_EQ(res, "201 Created");
-    EXPECT_EQ(readFile(dirPath + "/story"), "once upon a time");
+    ASSERT_EQ(out.messages.size(), 1);
+    EXPECT_EQ(out.messages[0], "201 Created");
+    EXPECT_EQ(fm.readFile("story"), "once upon a time");
 }
 
+
 /*
- * 3. POST with special characters
+ * Test 3:
+ * POST with special characters.
  */
 TEST_F(BaseCommandTests, PostSpecialCharacters) {
-    POSTCommand cmd(comp, dirPath);
+    MockFileManager fm;
+    MockOutput out;
+    POSTCommand cmd(&comp, &fm, &out);
 
-    string res = cmd.execute("weird @#$%^&*()_+=-[]{}");
+    cmd.execute("weird @#$%^&*()_+=-[]{}");
 
-    EXPECT_EQ(res, "201 Created");
-    EXPECT_EQ(readFile(dirPath + "/weird"), "@#$%^&*()_+=-[]{}");
+    ASSERT_EQ(out.messages.size(), 1);
+    EXPECT_EQ(out.messages[0], "201 Created");
+    EXPECT_EQ(fm.readFile("weird"), "@#$%^&*()_+=-[]{}");
 }
 
+
 /*
- * 4. POST with multiple spaces
+ * Test 4:
+ * POST with multiple consecutive spaces preserved in content.
  */
 TEST_F(BaseCommandTests, PostWithExtraSpaces) {
-    POSTCommand cmd(comp, dirPath);
+    MockFileManager fm;
+    MockOutput out;
+    POSTCommand cmd(&comp, &fm, &out);
 
-    string res = cmd.execute("f1       hello   there");
+    cmd.execute("f1       hello   there");
 
-    EXPECT_EQ(res, "201 Created");
-    EXPECT_EQ(readFile(dirPath + "/f1"), "      hello   there");
+    ASSERT_EQ(out.messages.size(), 1);
+    EXPECT_EQ(out.messages[0], "201 Created");
+    EXPECT_EQ(fm.readFile("f1"), "      hello   there");
 }
 
+
 /*
- * 5. POST with content consisting only of spaces (" ")
+ * Test 5:
+ * Content containing a single space.
  */
 TEST_F(BaseCommandTests, PostContentSingleSpace) {
-    POSTCommand cmd(comp, dirPath);
+    MockFileManager fm;
+    MockOutput out;
+    POSTCommand cmd(&comp, &fm, &out);
 
-    string res = cmd.execute("f1  "); // content = " "
+    cmd.execute("f1  "); // content = " "
 
-    EXPECT_EQ(res, "201 Created");
-    EXPECT_EQ(readFile(dirPath + "/f1"), " ");
+    ASSERT_EQ(out.messages.size(), 1);
+    EXPECT_EQ(out.messages[0], "201 Created");
+    EXPECT_EQ(fm.readFile("f1"), " ");
 }
 
+
 /*
- * 6. POST with multiple spaces as content
+ * Test 6:
+ * Content containing multiple spaces.
  */
 TEST_F(BaseCommandTests, PostContentManySpaces) {
-    POSTCommand cmd(comp, dirPath);
+    MockFileManager fm;
+    MockOutput out;
+    POSTCommand cmd(&comp, &fm, &out);
 
-    string res = cmd.execute("f1         "); // content = "        "
+    cmd.execute("f1         ");
 
-    EXPECT_EQ(res, "201 Created");
-    EXPECT_EQ(readFile(dirPath + "/f1"), "        ");
+    ASSERT_EQ(out.messages.size(), 1);
+    EXPECT_EQ(out.messages[0], "201 Created");
+    EXPECT_EQ(fm.readFile("f1"), "        ");
 }
 
 
 /*
- * 7. POST with only spaces
+ * Test 7:
+ * Input with only spaces is invalid.
  */
 TEST_F(BaseCommandTests, PostOnlySpaces) {
-    POSTCommand cmd(comp, dirPath);
+    MockFileManager fm;
+    MockOutput out;
+    POSTCommand cmd(&comp, &fm, &out);
 
-    string res = cmd.execute("     ");
+    cmd.execute("     ");
 
-    EXPECT_EQ(res, "400 Bad Request");
+    ASSERT_EQ(out.messages.size(), 1);
+    EXPECT_EQ(out.messages[0], "400 Bad Request");
 }
 
+
 /*
- * 8. File Name starts with a space 
+ * Test 8:
+ * File name starting with a space is invalid.
  */
 TEST_F(BaseCommandTests, FileNameStartsWithSpace) {
-    POSTCommand cmd(comp, dirPath);
+    MockFileManager fm;
+    MockOutput out;
+    POSTCommand cmd(&comp, &fm, &out);
 
-    string res = cmd.execute(" f1 hi");
+    cmd.execute(" f1 hi");
 
-    EXPECT_EQ(res, "400 Bad Request");
+    ASSERT_EQ(out.messages.size(), 1);
+    EXPECT_EQ(out.messages[0], "400 Bad Request");
 }
 
+
 /*
- * 9. Missing content -> 400
+ * Test 9:
+ * Missing content is invalid.
  */
 TEST_F(BaseCommandTests, PostMissingContent) {
-    POSTCommand cmd(comp, dirPath);
+    MockFileManager fm;
+    MockOutput out;
+    POSTCommand cmd(&comp, &fm, &out);
 
-    string res = cmd.execute("f1");
+    cmd.execute("f1");
 
-    EXPECT_EQ(res, "400 Bad Request");
+    ASSERT_EQ(out.messages.size(), 1);
+    EXPECT_EQ(out.messages[0], "400 Bad Request");
 }
 
+
 /*
- * 10. POST with no arguments at all
+ * Test 10:
+ * Empty command string is invalid.
  */
 TEST_F(BaseCommandTests, PostEmptyCommand) {
-    POSTCommand cmd(comp, dirPath);
+    MockFileManager fm;
+    MockOutput out;
+    POSTCommand cmd(&comp, &fm, &out);
 
-    string res = cmd.execute("");
+    cmd.execute("");
 
-    EXPECT_EQ(res, "400 Bad Request");
+    ASSERT_EQ(out.messages.size(), 1);
+    EXPECT_EQ(out.messages[0], "400 Bad Request");
 }
 
+
 /*
- * 11. POST file that already exists -> 400
+ * Test 11:
+ * File already exists → should respond with 404.
  */
 TEST_F(BaseCommandTests, PostFileAlreadyExists) {
-    // create file first
-    ofstream(dirPath + "/f1") << "old";
+    MockFileManager fm;
+    MockOutput out;
 
-    POSTCommand cmd(comp, dirPath);
-    string res = cmd.execute("f1 new content");
+    fm.createFile("f1", "old");
 
-    EXPECT_EQ(res, "404 Not Found");
+    POSTCommand cmd(&comp, &fm, &out);
+    cmd.execute("f1 new content");
+
+    ASSERT_EQ(out.messages.size(), 1);
+    EXPECT_EQ(out.messages[0], "404 Not Found");
 }
 
 
 /*
- * 12. Minimum valid content ("a")
+ * Test 12:
+ * Minimal valid content ("a").
  */
 TEST_F(BaseCommandTests, PostSingleCharContent) {
-    POSTCommand cmd(comp, dirPath);
+    MockFileManager fm;
+    MockOutput out;
 
-    string res = cmd.execute("f1 a");
+    POSTCommand cmd(&comp, &fm, &out);
+    cmd.execute("f1 a");
 
-    EXPECT_EQ(res, "201 Created");
-    EXPECT_EQ(readFile(dirPath + "/f1"), "a");
+    ASSERT_EQ(out.messages.size(), 1);
+    EXPECT_EQ(out.messages[0], "201 Created");
+    EXPECT_EQ(fm.readFile("f1"), "a");
 }
 
+
 /*
- * 13. Post huge content (sanity)
+ * Test 13:
+ * Large 2000-character content should be stored successfully.
  */
 TEST_F(BaseCommandTests, PostLargeContent) {
-    POSTCommand cmd(comp, dirPath);
+    MockFileManager fm;
+    MockOutput out;
 
-    string big = string(2000, 'x');  // 2000 chars
-    string cmdStr = "file " + big;
+    POSTCommand cmd(&comp, &fm, &out);
 
-    string res = cmd.execute(cmdStr);
+    std::string big(2000, 'x');
+    std::string cmdStr = "file " + big;
 
-    EXPECT_EQ(res, "201 Created");
-    EXPECT_EQ(readFile(dirPath + "/file"), big);
+    cmd.execute(cmdStr);
+
+    ASSERT_EQ(out.messages.size(), 1);
+    EXPECT_EQ(out.messages[0], "201 Created");
+    EXPECT_EQ(fm.readFile("file"), big);
 }

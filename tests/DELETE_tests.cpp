@@ -112,7 +112,8 @@ TEST_F(BaseCommandTests, DeleteSimilarFileNamesReverse) {
 }
 
 /*
- * 8. Delete twice → second time returns 404
+ * 8. Delete twice → second time returns 404, if you delete the same file twice, the second time
+ * should not work 
  */
 TEST_F(BaseCommandTests, DeleteTwice) {
     writeFile(dirPath + "/temp", "text");

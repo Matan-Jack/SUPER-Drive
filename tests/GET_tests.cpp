@@ -18,9 +18,9 @@ static void writeFile(const string& path, const string& content) {
 }
 
 /*
- * ----------------------------------------------------
+ * 
  * 1. GET returns content of existing file
- * ----------------------------------------------------
+ * 
  */
 TEST_F(BaseCommandTests, GetExistingFile_ReturnsContent) {
     writeFile(dirPath + "/f1.txt", "hello world");
@@ -32,9 +32,9 @@ TEST_F(BaseCommandTests, GetExistingFile_ReturnsContent) {
 }
 
 /*
- * ----------------------------------------------------
+ * 
  * 2. GET returns 404 if file does not exist
- * ----------------------------------------------------
+ * 
  */
 TEST_F(BaseCommandTests, GetNotExistingFile_Returns404) {
     GETCommand cmd(comp, dirPath);
@@ -44,9 +44,9 @@ TEST_F(BaseCommandTests, GetNotExistingFile_Returns404) {
 }
 
 /*
- * ----------------------------------------------------
+ * 
  * 3. GET handles special characters correctly
- * ----------------------------------------------------
+ * 
  */
 TEST_F(BaseCommandTests, GetSpecialCharacters) {
     writeFile(dirPath + "/f1", "@@@###$$$ !!!");
@@ -59,9 +59,9 @@ TEST_F(BaseCommandTests, GetSpecialCharacters) {
 
 
 /*
- * ----------------------------------------------------
+ * 
  * 4. GET on large file (stress test)
- * ----------------------------------------------------
+ * 
  */
 TEST_F(BaseCommandTests, GetLargeFile) {
     string big(5000, 'x');
@@ -75,9 +75,9 @@ TEST_F(BaseCommandTests, GetLargeFile) {
 
 
 /*
- * ----------------------------------------------------
+ * 
  * 5. GET on filename with spaces
- * ----------------------------------------------------
+ * 
  */
 TEST_F(BaseCommandTests, GetFileNameWithSpaces) {
     writeFile(dirPath + "/myfile", "content");
@@ -89,9 +89,9 @@ TEST_F(BaseCommandTests, GetFileNameWithSpaces) {
 }
 
 /*
- * ----------------------------------------------------
+ * 
  * 6. Directory should be clean because SetUp erased it
- * ----------------------------------------------------
+ * 
  */
 TEST_F(BaseCommandTests, GetDirectoryCleanAtStart) {
     GETCommand cmd(comp, dirPath);
@@ -101,9 +101,9 @@ TEST_F(BaseCommandTests, GetDirectoryCleanAtStart) {
 }
 
 /*
- * ----------------------------------------------------
+ * 
  * 7. GET uses decompressor correctly
- * ----------------------------------------------------
+ * 
  */
 TEST_F(BaseCommandTests, GetUsesDecompressor) {
     // compressor is dummy → compress(x) = x
@@ -115,9 +115,9 @@ TEST_F(BaseCommandTests, GetUsesDecompressor) {
     EXPECT_EQ(res, "200 Ok\n\ncompressedTEXTaaa   aaa");
 }
 /*
- * ----------------------------------------------------
+ * 
  * 8. GET distinguishes between file1 and file1new
- * ----------------------------------------------------
+ * 
  */
 TEST_F(BaseCommandTests, GetSimilarFileNames) {
     // create two files with similar prefix but different content

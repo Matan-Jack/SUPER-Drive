@@ -9,6 +9,8 @@
 using namespace std;
 namespace fs = std::filesystem;
 
+LocalFileManeger* LocalFileManeger::instance = nullptr;
+
 void LocalFileManeger::setDirPath(string path) {
     instance = new LocalFileManeger(path);
 }
@@ -93,4 +95,12 @@ vector<pair<string, string>> LocalFileManeger::getFiles() {
         files.push_back({filename, content});
     }
     return files;
+}
+bool LocalFileManeger::removeFile(string name) {
+    // Lock the mutex with unique_lock for writers
+    unique_lock<shared_mutex> lock(mtx);
+
+    // Remove the file
+    fs::path fullPath = dirPath / name;
+    return fs::remove(fullPath);
 }

@@ -17,4 +17,6 @@ class IFileManeger {
     virtual size_t writeToFile(string name, string content) = 0;
     // Retrieves a list of files and thier content.
     virtual vector<pair<string, string>> getFiles() = 0;
+    // Delete file
+    virtual bool removeFile(string name) = 0;
 };

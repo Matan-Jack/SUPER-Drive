@@ -24,6 +24,9 @@ SimpleExecutioner::~SimpleExecutioner() {
         lock_guard<mutex> lock(threadMtx);
         joinAll();
     }
+    // Join the threads that might left
+    // For debugging use id to identify
+    for (auto& [id, thread] : threadsMap) if (thread.joinable()) thread.join();
 }
 
 void SimpleExecutioner::joinAll() {

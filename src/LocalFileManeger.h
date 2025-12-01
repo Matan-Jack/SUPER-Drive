@@ -7,12 +7,11 @@
 using namespace std; 
 namespace fs = std::filesystem;
 class LocalFileManeger final : public IFileManeger {
-protected:
+private:
     fs::path dirPath;
     shared_mutex mtx;
-public:
     static LocalFileManeger* instance;
-
+public:
     // Make sure there is only one file maneger
     LocalFileManeger(const LocalFileManeger&) = delete;
     LocalFileManeger& operator=(const LocalFileManeger&) = delete;

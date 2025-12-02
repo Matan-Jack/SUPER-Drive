@@ -1,102 +1,30 @@
 #include "SearchCommand.h"
-#include <fstream>
-#include <iostream>
-#include <string>
-#include <filesystem>
 #include "Utilities.h"
 #include <algorithm>
 
 using namespace std; 
-namespace fs = std::filesystem;
 
 // Constructor: initializes decompressor and loads the DRIVE environment variable
-SearchCommand::SearchCommand(ICompressor& decompressor)
-    : decompressor(decompressor)       
-{
-    // Get the base directory path from the environment variable DRIVE
-    const char* envPath = getenv("DRIVE");
-    // If DRIVE is not defined, leave path empty and exit constructor
-    if (envPath == nullptr) {
-        return;
-    }
-    // Convert string to filesystem path object to access it's attributes later on.
-    fs::path p(envPath);
-    // Store directory path as a string
-    path = p.string();    
-}
+SearchCommand::SearchCommand(ICompressor* comp, IOutputDevice* od, IFileManeger* fm)
+    : FileHandleCommand(comp, od, fm) {}
 
 // Executes the 'search' command: receives search text, finds files, displays them
-void SearchCommand::execute(const string& args) {
-    if (args.empty()) {
-        return;
-    }
-    // If DRIVE path is empty, do nothing
-    if (path.empty()) {
-    return;
+void SearchCommand::execute(const string& arg) {
+    if (arg.empty()) {
+        outputDevice->send(BAD_REQ);
     }
 
-    // Perform search on all files and get vector of matching file names
-    vector<string> names = searchContent(args);
-    // Display matching file names
-    display(names);
-    return;
-}
-
-// Searches inside all files under DRIVE folder and returns a list of matches
-vector<string> SearchCommand::searchContent(const string& content){
-
-    // Create a local vector to store matching file names
-    vector<string> results;
-
-    // If path is invalid, return empty results
-    if (path.empty()) {
-        return results;
-    }
-
-    // Iterator pointing to the first file in the directory
-    fs::directory_iterator fileIterator(path);
-    // End iterator representing "no more files"
-    fs::directory_iterator end;
-
-    // Loop through all files in the directory
-    while (fileIterator!=end){
-
-        // Get current directory entry (file or folder)
-        fs::directory_entry curFile = *fileIterator;
-        // Process only regular files, skip directories
-        if (curFile.is_regular_file()){
-
-            // Extract the full filesystem path of the file
-            fs::path filePath = curFile.path();
-            // Extract only the file name (without leading path)
-            string fileName = filePath.filename().string();
-            // Convert full path to string for ifstream
-            string fullPath = filePath.string();
-            // Try to open the file
-            ifstream file(fullPath);
-            // If cannot open, skip this file and continue with next
-            if(!file){
-               fileIterator++;
-               continue;
-            }
-            // Read the entire compressed contents of the file
-            string compressed;
-            getline(file, compressed, '\0');
-            // Decompress text inside the file
-            string decompressed = decompressor.decompress(compressed);
-
-            // Check whether substring appears in the decompressed content
-            if (isSubstring(decompressed, content)) {
-                    results.push_back(fileName);
-            }
+    response res = {OK_STATUS, ""};
+    vector<pair<string, string>> files = fileManeger->getFiles();
+    for (auto& [name, content] : files) {
+        string decompContent = compressor->decompress(content);
+        if (isSubstring(decompContent, arg)) {
+            res.msg += name;
+            res.msg += ' ';
         }
-        // Advance iterator to the next file
-        fileIterator++;
     }
-    sort(results.begin(), results.end());
-    // Return list of matching file names
-    return results;
-
+    if (res.msg.size()) res.msg.pop_back();
+    outputDevice->send(res.toString());
 }
 
 // Helper function: returns true if 'substring' appears inside 'str'
@@ -130,15 +58,4 @@ bool SearchCommand::isSubstring(const string& str, const string& substring){
     }
     //else return false 
     return false;
-}
-
-// Displays all matching file names, one per line
-void SearchCommand::display(vector<string> fileNames){
-    for (size_t i = 0; i < fileNames.size(); ++i) {
-    cout << fileNames[i];
-        if(i+1 < fileNames.size()){
-            cout<< " ";
-        }
-    }
-    cout << endl;
 }

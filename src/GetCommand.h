@@ -1,16 +1,10 @@
 #ifndef GETCOMMAND_H
 #define GETCOMMAND_H
-#include "ICompressor.h"
-#include "ICommand.h"
+#include "FileHandleCommand.h"
 
-class GetCommand : public ICommand {
+class GetCommand : public FileHandleCommand {
     public:
-        GetCommand(ICompressor& decompressor);
+        GetCommand(ICompressor* comp, IOutputDevice* od, IFileManeger* fm);
         void execute(const std::string& args) override;
-    protected:
-        virtual std::string searchName(const std::string& fileName);
-        virtual void display(const std::string& content);
-        ICompressor& decompressor;
-        std::string path;
 };
 #endif

@@ -11,6 +11,7 @@ namespace fs = std::filesystem;
 
 LocalFileManeger* LocalFileManeger::instance = nullptr;
 
+// FIXME: make methoed safe
 void LocalFileManeger::setDirPath(string path) {
     // Warning! Do not set the dirpath if someone store the old instance pointer. Make sure you use that function safly.
     if (instance) delete instance;
@@ -26,14 +27,14 @@ bool LocalFileManeger::createFile(string name, string content = "") {
 
     // Check file
     fs::path fullPath = dirPath / name;
-    if (!is_regular_file(fullPath)) throw invalid_argument("LocalFileManeger: No such file: " + name);
+    if (is_regular_file(fullPath)) return false;
     // Open the file
     ofstream file(fullPath, ios::out);
     if (!file.is_open()) throw runtime_error("LocalFileManeger: Faild to open file: " + name);
 
     // Write the content to the file
     if (!content.empty()) file << content;
-    return true; // No need to check return type
+    return true;
 }
 bool LocalFileManeger::fileExist(string name) {
     // Lock the mutex with shared_lock for readers

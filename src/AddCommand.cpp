@@ -4,7 +4,9 @@
 #include "Utilities.h"
 
 using namespace std;
-namespace fs = std::filesystem; 
+namespace fs = std::filesystem;
+
+#define OK_CREATE "201 Created"
 
 // Constructor: the constructor of FileHandleCommand
 AddCommand::AddCommand(ICompressor* comp, IOutputDevice* od, IFileManeger* fm)
@@ -22,9 +24,13 @@ void AddCommand::execute(const string& arg) {
         fileManeger->createFile(fileName, compressor->compress(content));
     } catch (invalid_argument ia) {
         // Add for debugging
-        // cerr << ia.what();
+        // cout << ia.what();
         outputDevice->send(BAD_REQ);
         return;
+    } catch (runtime_error err) {
+        // Add for debugging
+        // cerr << err.what();
+        outputDevice->send(SERVER_ERROR);
     }
-    outputDevice->send("201 Created");
+    outputDevice->send(OK_CREATE);
 }

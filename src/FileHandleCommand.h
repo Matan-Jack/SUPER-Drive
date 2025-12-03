@@ -10,6 +10,7 @@ using namespace std;
 #define BAD_REQ "400 Bad Request"
 #define NOT_FOUND "404 Not Found"
 #define OK_STATUS "200 Ok"
+#define SERVER_ERROR "500 Internal Server Error"
 
 class FileHandleCommand : public ICommand {
     protected:

@@ -12,9 +12,9 @@ namespace fs = std::filesystem;
 LocalFileManeger* LocalFileManeger::instance = nullptr;
 
 void LocalFileManeger::setDirPath(string path) {
-    // Warning! Do not set the dirpath if someone store the old instance pointer. Make sure you use that function safly.
-    if (instance) delete instance;
-    instance = new LocalFileManeger(path);
+    // Warning! That function isnt thread-safe. Only main thread should use it.
+    if (!instance) instance = new LocalFileManeger(path);
+    else instance->dirPath = fs::path(path);
 }
 LocalFileManeger* LocalFileManeger::getInstance() {
     return instance; // Return pointer to the single instance

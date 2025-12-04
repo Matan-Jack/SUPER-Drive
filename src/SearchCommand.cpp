@@ -1,65 +1,68 @@
 #include "SearchCommand.h"
-#include <fstream>
-#include <iostream>
-#include <string>
-#include <filesystem>
-#include "Utilities.h"
 #include <algorithm>
 
 using namespace std; 
-namespace fs = std::filesystem;
 
-// Constructor: initializes decompressor and loads the DRIVE environment variable
+// Constructor: the constructor of FileHandleCommand
 SearchCommand::SearchCommand(ICompressor* comp, IOutputDevice* od, IFileManeger* fm)
     : FileHandleCommand(comp, od, fm) {}
 
-// Executes the 'search' command: receives search text, finds files, displays them
+// Executes the 'search' command: receives search text, finds files, send the list
 void SearchCommand::execute(const string& arg) {
+    // Check if the argument (search text) is empty
     if (arg.empty()) {
+        // If empty, send a bad request response and return
         outputDevice->send(BAD_REQ);
         return;
     }
+    // Retrieve all files from the file manager
     vector<pair<string, string>> files = fileManeger->getFiles();
     response res = {OK_STATUS, ""};
+    // Iterate through each file
     for (auto& [name, content] : files) {
+        // Decompress the content of the current file
         string decompContent = compressor->decompress(content);
+        // Check if the search argument is a substring of the decompressed content
         if (isSubstring(decompContent, arg)) {
+            // If it is, append the file name to the response message
             res.msg += name;
             res.msg += ' ';
         }
     }
+    // If there are file names in the response message, remove the trailing space
     if (res.msg.size()) res.msg.pop_back();
+    // Send the final response to the output device
     outputDevice->send(res.toString());
 }
 // Helper function: returns true if 'substring' appears inside 'str'
 bool SearchCommand::isSubstring(const string& str, const string& substring){
-    // empty word is a substring of every string 
+    // An empty substring is considered a substring of every string
     if (substring.empty()) {
         return true;
     }
     size_t subSize= substring.size();
     size_t strSize = str.size();
-    // can never be a substring if longer 
+    // If the substring is longer than the main string, it cannot be a substring
     if (subSize > strSize) {
         return false;
     }
-    // Check for each possible starting point of the substring if it matches 
+    // Iterate through the main string to find a potential starting point for the substring
     for (size_t i = 0; i <= strSize -subSize; i++) {
-        //Set a variable to true 
+        // Assume a match until a character mismatch is found
         bool match = true;
-        //run on every character in substring 
+        // Compare characters from the current position 'i' in 'str' with 'substring'
         for (size_t j = 0; j < substring.size(); j++) {
-            //if the jth character from the start of the substring is different signal false
+            // If characters do not match, set match to false and break the inner loop
             if (str[i + j] != substring[j]) {
                 match = false;
                 break; 
             }
         } 
-        // if we found a math return true 
+        // If a full match is found for the substring, return true
         if (match) {
             return true;
         }
     }
-    //else return false 
+    // If no match is found after checking all possible starting points, return false
     return false;
 }

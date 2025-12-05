@@ -4,11 +4,9 @@
 #include <unistd.h>   
 #include <cstdlib>
 #include "TcpServer.h"  
-#include "IExecutioner.h"
 #include "SimpleExecutioner.h"
 #include "SocketInput.h"
 #include "SocketOutput.h"
-#include "App.h"
 #include "ICommand.h"
 #include "AddCommand.h"
 #include "GetCommand.h"
@@ -16,7 +14,6 @@
 #include "DeleteCommand.h"
 #include "RLECompressor.h"
 #include "LocalFileManeger.h"  
-#include "IFileManeger.h"   
 using namespace std;
 int main(int argc, char* argv[]) {
     // The server expects exactly one argument: the port number.

@@ -2,6 +2,7 @@
 #include <string>    
 #include <map>    
 #include <unistd.h>   
+#include <cstdlib>
 #include "TcpServer.h"  
 #include "IExecutioner.h"
 #include "SimpleExecutioner.h"
@@ -14,6 +15,8 @@
 #include "SearchCommand.h"
 #include "DeleteCommand.h"
 #include "RLECompressor.h"
+#include "LocalFileManeger.h"  
+#include "IFileManeger.h"   
 using namespace std;
 int main(int argc, char* argv[]) {
     // The server expects exactly one argument: the port number.
@@ -27,6 +30,13 @@ int main(int argc, char* argv[]) {
     if (port <= 0) {
         return 1;
     }
+    // The folder from an environment variable.
+    const char* driveEnv = getenv("DRIVE");
+    if (!driveEnv) {
+        return 1;
+    } 
+    string basePath = driveEnv;
+    LocalFileManeger::setDirPath(basePath);
     // Create an executor that will run each client handler in a separate thread.
     SimpleExecutioner executor;
     // Define the client handler as a lambda function.
@@ -34,13 +44,15 @@ int main(int argc, char* argv[]) {
     auto handler = [](int clientSock) {
         // Create one compressor instance shared by all commands
         RLECompressor compressor;
+        // singleton
+        IFileManeger* fileManager = LocalFileManeger::getInstance();
         // Wrap the client socket with our input and output device classes.
         SocketInput  input(clientSock);   // Reads lines from the socket
         SocketOutput output(clientSock);  // Sends lines to the socket
-        AddCommand* POST = new AddCommand(compressor);
-        GetCommand* GET = new GetCommand(compressor);
-        SearchCommand* SEARCH = new SearchCommand(compressor);
-        DeleteCommand* DELETE = new DeleteCommand(compressor);
+        AddCommand* POST = new AddCommand(&compressor, &output, fileManager);
+        GetCommand* GET = new GetCommand(&compressor, &output, fileManager);
+        SearchCommand* SEARCH = new SearchCommand(&compressor, &output, fileManager);
+        DeleteCommand* DELETE = new DeleteCommand(&compressor, &output, fileManager);
         // Create a map from command names (UPPERCASE strings) to ICommand*.
         map<string, ICommand*> commands;
         // insert the command into the map
@@ -70,7 +82,6 @@ int main(int argc, char* argv[]) {
     }
     // Start the server loop.
     server.run();
-
     // Normally, we will never reach this line,
     // but we return 0 to indicate success.
     return 0;

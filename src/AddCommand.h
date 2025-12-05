@@ -1,15 +1,10 @@
 #ifndef ADDCOMMAND_H
 #define ADDCOMMAND_H
-#include "ICompressor.h"
-#include "ICommand.h"
+#include "FileHandleCommand.h"
 
-class AddCommand : public ICommand {
+class AddCommand : public FileHandleCommand {
     public:
-        AddCommand(ICompressor& compressor);
+        AddCommand(ICompressor* comp, IOutputDevice* od, IFileManeger* fm);
         void execute(const std::string& args) override;
-    protected:
-        virtual void add(const std::string& fileName, const std::string& content);
-        ICompressor& compressor;
-        std::string path;
 };
 #endif

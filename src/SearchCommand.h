@@ -1,17 +1,12 @@
 #ifndef SEARCHCOMMAND_H
 #define SEARCHCOMMAND_H
-#include "ICompressor.h"
-#include "ICommand.h"
+#include "FileHandleCommand.h"
 
-class SearchCommand : public ICommand {
+class SearchCommand : public FileHandleCommand {
     public:
-        SearchCommand(ICompressor& decompressor);
+        SearchCommand(ICompressor* comp, IOutputDevice* od, IFileManeger* fm);
         void execute(const std::string& args) override;
     protected:
-        virtual std::vector<std::string> searchContent(const std::string& content);
         virtual bool isSubstring(const std::string& str, const std::string& substring); 
-        virtual void display(std::vector<std::string> fileNames);
-        ICompressor& decompressor;
-        std::string path;
 };
 #endif

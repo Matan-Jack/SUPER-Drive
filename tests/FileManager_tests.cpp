@@ -200,14 +200,14 @@ TEST_F(FileManagerTests, WriteToFile_Missing_ThrowsInvalidArgument) {
     }
 }
 
-/*
- * Test 16 — writeToFile(missing) must NOT create file.
+
+ // * Test 16 — writeToFile(missing) must NOT create file.
  
 TEST_F(FileManagerTests, WriteToFile_Missing_DoesNotCreate) {
     fm->writeToFile("ghost", "xxx");
     EXPECT_FALSE(fs::exists(dirPath + "/ghost"));
 }
- */
+
 
 /* ==========================================================
  *                        GET FILES

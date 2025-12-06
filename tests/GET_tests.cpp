@@ -6,11 +6,13 @@
 #include "MockFileManager.h"
 #include "mockOutput.h"
 
+class GetCommandTests : public BaseCommandTests {};
+
 /*
  * Test 1:
  * GET should print the content of an existing file.
  */
-TEST_F(BaseCommandTests, GetExistingFile_ReturnsContent) {
+TEST_F(GetCommandTests, GetExistingFile_ReturnsContent) {
     MockFileManager mockFM;
     MockOutput mockOut;
 
@@ -27,7 +29,7 @@ TEST_F(BaseCommandTests, GetExistingFile_ReturnsContent) {
  * Test 2:
  * GET on a file that does NOT exist must print 404.
  */
-TEST_F(BaseCommandTests, GetNotExistingFile_Returns404) {
+TEST_F(GetCommandTests, GetNotExistingFile_Returns404) {
     MockFileManager mockFM;
     MockOutput mockOut;
 
@@ -41,7 +43,7 @@ TEST_F(BaseCommandTests, GetNotExistingFile_Returns404) {
  * Test 3:
  * GET must return special characters exactly as stored.
  */
-TEST_F(BaseCommandTests, GetSpecialCharacters) {
+TEST_F(GetCommandTests, GetSpecialCharacters) {
     MockFileManager mockFM;
     MockOutput mockOut;
 
@@ -57,7 +59,7 @@ TEST_F(BaseCommandTests, GetSpecialCharacters) {
  * Test 4:
  * GET on a large file (stress test).
  */
-TEST_F(BaseCommandTests, GetLargeFile) {
+TEST_F(GetCommandTests, GetLargeFile) {
     MockFileManager mockFM;
     MockOutput mockOut;
 
@@ -74,7 +76,7 @@ TEST_F(BaseCommandTests, GetLargeFile) {
  * Test 5:
  * GET with an empty filename is a bad request.
  */
-TEST_F(BaseCommandTests, GetEmptyFileName_BadRequest) {
+TEST_F(GetCommandTests, GetEmptyFileName_BadRequest) {
     MockFileManager mockFM;
     MockOutput mockOut;
 
@@ -88,7 +90,7 @@ TEST_F(BaseCommandTests, GetEmptyFileName_BadRequest) {
  * Test 6:
  * When no file was created, GET should always return 404.
  */
-TEST_F(BaseCommandTests, GetDirectoryCleanAtStart) {
+TEST_F(GetCommandTests, GetDirectoryCleanAtStart) {
     MockFileManager mockFM;
     MockOutput mockOut;
 
@@ -102,7 +104,7 @@ TEST_F(BaseCommandTests, GetDirectoryCleanAtStart) {
  * Test 7:
  * GET must use the decompressor (DummyCompressor returns same string).
  */
-TEST_F(BaseCommandTests, GetUsesDecompressor) {
+TEST_F(GetCommandTests, GetUsesDecompressor) {
     MockFileManager mockFM;
     MockOutput mockOut;
 
@@ -118,7 +120,7 @@ TEST_F(BaseCommandTests, GetUsesDecompressor) {
  * Test 8:
  * GET must distinguish between similar file names like file1 and file1new.
  */
-TEST_F(BaseCommandTests, GetSimilarFileNames) {
+TEST_F(GetCommandTests, GetSimilarFileNames) {
     MockFileManager mockFM;
     MockOutput mockOut;
 
@@ -143,7 +145,7 @@ TEST_F(BaseCommandTests, GetSimilarFileNames) {
  * Test 9:
  * GET with a filename starting with a space is a bad request.
  */
-TEST_F(BaseCommandTests, GetFileNameWithLeadingSpace_BadRequest) {
+TEST_F(GetCommandTests, GetFileNameWithLeadingSpace_BadRequest) {
     MockFileManager mockFM;
     MockOutput mockOut;
 

@@ -5,10 +5,12 @@
 #include "MockFileManager.h"
 #include "mockOutput.h"
 
+class DeleteCommandTests : public BaseCommandTests {};
+
 /*
  * 1. Delete existing file → 204 No Content
  */
-TEST_F(BaseCommandTests, DeleteExistingFile_Returns204) {
+TEST_F(DeleteCommandTests, DeleteExistingFile_Returns204) {
     MockFileManager mockFM;
     MockOutput mockOut;
     mockFM.createFile("f1", "hello");
@@ -23,7 +25,7 @@ TEST_F(BaseCommandTests, DeleteExistingFile_Returns204) {
 /*
  * 2. Delete non-existing file → 404 Not Found
  */
-TEST_F(BaseCommandTests, DeleteNonExistingFile_Returns404) {
+TEST_F(DeleteCommandTests, DeleteNonExistingFile_Returns404) {
     MockFileManager mockFM;
     MockOutput mockOut;
     DeleteCommand cmd(&comp, &mockOut, &mockFM);
@@ -36,7 +38,7 @@ TEST_F(BaseCommandTests, DeleteNonExistingFile_Returns404) {
 /*
  * 3. empty file name → 400 Bad Request
  */
-TEST_F(BaseCommandTests, DeleteEmptyFileName_BadRequest) {
+TEST_F(DeleteCommandTests, DeleteEmptyFileName_BadRequest) {
     MockFileManager mockFM;
     MockOutput mockOut;
     DeleteCommand cmd(&comp, &mockOut, &mockFM);
@@ -49,7 +51,7 @@ TEST_F(BaseCommandTests, DeleteEmptyFileName_BadRequest) {
 /*
  * 4. Filename with spaces -> 400 Bad Request
  */
-TEST_F(BaseCommandTests, DeleteFileNameWithSpaces_BadRequest) {
+TEST_F(DeleteCommandTests, DeleteFileNameWithSpaces_BadRequest) {
     MockFileManager mockFM;
     MockOutput mockOut;
     DeleteCommand cmd(&comp, &mockOut, &mockFM);
@@ -62,7 +64,7 @@ TEST_F(BaseCommandTests, DeleteFileNameWithSpaces_BadRequest) {
 /*
  * 5. Delete file with special characters
  */
-TEST_F(BaseCommandTests, DeleteFileWithSpecialChars) {
+TEST_F(DeleteCommandTests, DeleteFileWithSpecialChars) {
     MockFileManager mockFM;
     MockOutput mockOut;
     mockFM.createFile("@file!", "@@");
@@ -77,7 +79,7 @@ TEST_F(BaseCommandTests, DeleteFileWithSpecialChars) {
 /*
  * 6. Delete file1 should NOT delete file1new
  */
-TEST_F(BaseCommandTests, DeleteSimilarFileNames) {
+TEST_F(DeleteCommandTests, DeleteSimilarFileNames) {
     MockFileManager mockFM;
     MockOutput mockOut;
     mockFM.createFile("file1", "A");
@@ -95,7 +97,7 @@ TEST_F(BaseCommandTests, DeleteSimilarFileNames) {
  * 7. Delete twice → second time returns 404, if you delete the same file twice, the second time
  * should not work 
  */
-TEST_F(BaseCommandTests, DeleteTwice) {
+TEST_F(DeleteCommandTests, DeleteTwice) {
     MockFileManager mockFM;
     MockOutput mockOut;
     mockFM.createFile("temp", "text");

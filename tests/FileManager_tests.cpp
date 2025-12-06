@@ -68,11 +68,16 @@ TEST_F(FileManagerTests, CreateFile_New_WritesCorrectContent) {
 }
 
 /*
- * Test 4 — createFile(existing) returns false.
+ * Test 4 — createFile(existing) throws invalid_argument.
  */
-TEST_F(FileManagerTests, CreateFile_Existing_ReturnsFalse) {
+TEST_F(FileManagerTests, CreateFile_Existing_ThrowsException) {
     writeRaw(dirPath + "/a.txt", "old");
-    EXPECT_FALSE(fm->createFile("a.txt", "new"));
+    try {
+        fm->createFile("a.txt", "new");
+        FAIL() << "Expected invalid_argument for existing file";
+    } catch (const std::invalid_argument& e) {
+        EXPECT_STREQ(e.what(), "file already exists");
+    }
 }
 
 /*

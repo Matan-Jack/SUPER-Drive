@@ -3,10 +3,10 @@
 #include <sys/socket.h>  
 #include <arpa/inet.h>  
 #include <unistd.h>     
-#include "SocketInput.h"
-#include "SocketOutput.h"
-#include "CLIInput.h"
-#include "CLIOutput.h"
+#include "../src/SocketInput.h"
+#include "../src/SocketOutput.h"
+#include "../src/CLIInput.h"
+#include "../src/CLIOutput.h"
 using namespace std;
 int main(int argc, char* argv[]) {
     // Client expects: program <server_ip> <port>

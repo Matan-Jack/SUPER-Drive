@@ -12,43 +12,44 @@ private:
     unordered_map<string, string> m_files;
 
 public:
-    // create new file - signature changed to pass-by-value
+    // create new file 
     bool createFile(string name, string content) override {
-        if (name.empty()) {
-            return false;
+        if (name.empty()) throw invalid_argument("File name can't be empty");
+
+        if (m_files.count(name)) {
+            return false; // File already exists
         }
-        // Use emplace for efficiency and to make the intent clear.
-        // It avoids creating a temporary pair and only constructs in place.
-        auto [it, inserted] = m_files.emplace(std::move(name), std::move(content));
-        return inserted;
+        m_files[name] = content;
+        return true;
     }
 
-    // check existence - signature changed to pass-by-value
+    // check existence 
     bool fileExist(string name) override {
         return m_files.count(name);
     }
 
-    // read - signature changed to pass-by-value
+    // read 
     string readFile(string name) override {
+        if (name.empty()) throw invalid_argument("File name can't be empty");
+
         try {
             // If the file exists, return its content.
-            // If the content is an empty string, an empty string will be returned, as requested.
             return m_files.at(name);
         } catch (const out_of_range& e) {
             // If the file does not exist, .at() throws, and we convert it to the expected exception.
-            throw runtime_error("NOT_FOUND");
+            throw invalid_argument("No such file: " + name);
         }
     }
 
     // write (overwrite) - signature changed to pass-by-value
     size_t writeToFile(string name, string content) override {
-        auto it = m_files.find(name);
-        if (it == m_files.end()) {
-            return 0;
+        if (name.empty()) throw invalid_argument("File name can't be empty");
+
+        if (!m_files.count(name)) { // Throws if file doesn't exist, like the real one.
+            throw invalid_argument("No such file: " + name);
         }
-        const auto content_size = content.size();
-        it->second = std::move(content);
-        return content_size;
+        m_files[name] += content; // Appends content
+        return content.size();
     }
 
     // list all files
@@ -63,4 +64,10 @@ public:
 
     // helper for tests
     void clear() { m_files.clear(); }
+
+    bool removeFile(string name) override {
+        if (!m_files.count(name)) return false;
+        m_files.erase(name);
+        return true;
+    }
 };

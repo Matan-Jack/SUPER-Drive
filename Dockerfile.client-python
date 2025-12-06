@@ -1,0 +1,12 @@
+# Use a lightweight Python base image
+FROM python:3.9-slim
+
+# Set the working directory inside the container
+WORKDIR /app
+
+# Copy the Python client script into the container
+COPY src/client.py .
+
+# The command to run when the container starts.
+# It connects to the 'server' service on port 8080.
+CMD ["python", "-u", "./client.py", "server", "8080"]

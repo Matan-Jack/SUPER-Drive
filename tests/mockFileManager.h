@@ -31,12 +31,11 @@ public:
     // read - signature changed to pass-by-value
     string readFile(string name) override {
         try {
-            const string& content = m_files.at(name);
-            if (content.empty()) {
-                throw runtime_error("EMPTY_FILE");
-            }
-            return content;
+            // If the file exists, return its content.
+            // If the content is an empty string, an empty string will be returned, as requested.
+            return m_files.at(name);
         } catch (const out_of_range& e) {
+            // If the file does not exist, .at() throws, and we convert it to the expected exception.
             throw runtime_error("NOT_FOUND");
         }
     }

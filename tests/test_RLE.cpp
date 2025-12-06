@@ -7,10 +7,12 @@ class RLECompressorTests : public ::testing::Test {
 protected:
     RLECompressor c;
 
+    // The function s create a string from vector of chars, help to create strings in the RLE compression format
     static string s(initializer_list<unsigned char> bytes) {
         return string(reinterpret_cast<const char*>(bytes.begin()), bytes.size());
     }
 
+    // Vector of pairs, strings and thier compressed version using the s function
     vector<pair<string, string>> RLEchecks = {
         {"A", s({1, 'A'})},
         {"AAAAA", s({5, 'A'})},
@@ -41,23 +43,28 @@ protected:
 /*---------------------------------------------------
     Tests
 ----------------------------------------------------*/
+
+// Check for all sampels if the compression works fine
 TEST_F(RLECompressorTests, Compress) {
     for (auto& [input, expected] : RLEchecks) {
         EXPECT_EQ(c.compress(input), expected);
     }
 }
 
+// Check for all sampels if decompression works fine
 TEST_F(RLECompressorTests, Decompress) {
     for (auto& [expected, input] : RLEchecks) {
         EXPECT_EQ(c.decompress(input), expected);
     }
 }
 
+// Check if compress and decompress are cancelled each other, every compressed string can be restored
 TEST_F(RLECompressorTests, Restore) {
     string str = "AAABBAAC";
     EXPECT_EQ(str, c.decompress(c.compress(str)));
 }
 
+// Check if the compression work fine on empty string
 TEST_F(RLECompressorTests, EmptyString) {
     EXPECT_EQ("", c.compress(""));
 }

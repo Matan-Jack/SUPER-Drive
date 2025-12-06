@@ -1,15 +1,22 @@
 #pragma once
-#include <gtest/gtest.h>         // For TEST_F, ASSERT_*, EXPECT_*
-#include <filesystem>            // For file operations
-#include <cstdlib>               // For getenv()
-#include "DummyCompressor.h"     // DummyCompressor used in tests
+#include <gtest/gtest.h>
+#include <filesystem>
+#include <cstdlib>
+#include "DummyCompressor.h"
 
+// The env variable for the program
 static const char* MY_VAR = "DRIVE";
+
+/*
+BaseCommandTests is abstract class for all commands tests, his SetUp function clean the directory
+and get the compressor and the path to the directory. Its also asserting the env variable exist
+*/
 class BaseCommandTests : public ::testing::Test {
 protected:
     DummyCompressor comp;
     string dirPath;
 public:
+    // SetUp is function from Test class in gtest, its able the test to init things before running the tests.
     void SetUp() override {
         // Ensure env var exists
         const char* env = getenv(MY_VAR);

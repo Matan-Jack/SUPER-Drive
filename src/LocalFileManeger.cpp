@@ -27,7 +27,9 @@ bool LocalFileManeger::createFile(string name, string content = "") {
 
     // Check file
     fs::path fullPath = dirPath / name;
-    if (is_regular_file(fullPath)) return false;
+    if (is_regular_file(fullPath)){
+         throw invalid_argument("LocalFileManeger: File already exists");
+    }
     // Open the file
     ofstream file(fullPath, ios::out);
     if (!file.is_open()) throw runtime_error("LocalFileManeger: Faild to open file: " + name);

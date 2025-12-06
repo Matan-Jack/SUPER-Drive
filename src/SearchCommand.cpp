@@ -22,8 +22,8 @@ void SearchCommand::execute(const string& arg) {
     for (auto& [name, content] : files) {
         // Decompress the content of the current file
         string decompContent = compressor->decompress(content);
-        // Check if the search argument is a substring of the decompressed content
-        if (isSubstring(decompContent, arg)) {
+        // Check if the search argument is a substring of the file's name OR its decompressed content
+        if (isSubstring(name, arg) || isSubstring(decompContent, arg)) {
             // If it is, append the file name to the response message
             res.msg += name;
             res.msg += ' ';
@@ -37,8 +37,8 @@ void SearchCommand::execute(const string& arg) {
 // Helper function: returns true if 'substring' appears inside 'str'
 bool SearchCommand::isSubstring(const string& str, const string& substring){
     // An empty substring is considered a substring of every string
-    if (substring.empty()) {
-        return true;
+    if (substring.empty() || str.empty()) {
+        return false;
     }
     size_t subSize= substring.size();
     size_t strSize = str.size();

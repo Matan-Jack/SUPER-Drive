@@ -16,11 +16,10 @@ public:
     bool createFile(string name, string content) override {
         if (name.empty()) throw invalid_argument("File name can't be empty");
 
-        if (m_files.count(name)) {
-            return false; // File already exists
-        }
-        m_files[name] = content;
-        return true;
+        // Use emplace to attempt insertion and get a result back.
+        auto [it, inserted] = m_files.emplace(name, content);
+        if (!inserted) throw invalid_argument("file already exists");
+        return inserted;
     }
 
     // check existence 

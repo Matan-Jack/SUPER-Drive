@@ -50,6 +50,8 @@ TEST_F(IOTests, SendAndReceive_MessageIsTransmittedCorrectly) {
     // Assert
     ASSERT_TRUE(sent_ok);
     ASSERT_TRUE(received_ok);
+    // The test verifies that the message received is identical to the one sent,
+    // proving that the I/O layer correctly added and removed the newline delimiter.
     EXPECT_EQ(sent_message, received_message);
 }
 

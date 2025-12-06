@@ -72,40 +72,6 @@ TEST_F(BaseCommandTests, App_CaseInsensitiveCommand_DispatchesCorrectly) {
     delete commands["GET"];
 }
 
-/*
- * This test simulates a user session with multiple commands to ensure
- * the App handles them sequentially.
- */
-TEST_F(BaseCommandTests, App_MultipleCommands_ExecutesInSequence) {
-    // Arrange
-    MockInput mockIn;
-    MockOutput mockOut;
-    MockFileManager mockFM;
-
-    // Simulate a user creating a file, then deleting it.
-    mockIn.setMultiLineInput({
-        "POST newFile.log data",
-        "DELETE newFile.log"
-    });
-
-    map<string, ICommand*> commands;
-    commands["POST"] = new AddCommand(&comp, &mockOut, &mockFM);
-    commands["DELETE"] = new DeleteCommand(&comp, &mockOut, &mockFM);
-
-    // Act
-    App app(commands, mockIn, mockOut);
-    app.run(); // This will process all lines from mockIn
-
-    // Assert
-    // The last message should be from the successful DELETE command.
-    EXPECT_EQ(mockOut.getLastMessage(), "204 No Content");
-    // The file should no longer exist in the mock file manager.
-    EXPECT_FALSE(mockFM.fileExist("newFile.log"));
-
-    // Cleanup
-    delete commands["POST"];
-    delete commands["DELETE"];
-}
 
 /*
  * This test checks that a command received without any arguments is

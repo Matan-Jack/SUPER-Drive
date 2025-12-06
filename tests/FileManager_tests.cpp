@@ -201,8 +201,8 @@ TEST_F(FileManagerTests, WriteToFile_Missing_DoesNotCreate) {
  *                        GET FILES
  * ========================================================== */
 
-/*
- * Test 17 — getFiles returns correct file count.
+
+ // Test 17 — getFiles returns correct file count.
  
 TEST_F(FileManagerTests, GetFiles_ReturnsCorrectCount) {
     writeRaw(dirPath + "/a.txt", "A");
@@ -212,8 +212,8 @@ TEST_F(FileManagerTests, GetFiles_ReturnsCorrectCount) {
     EXPECT_EQ(files.size(), 2);
 }
 
-/*
- * Test 18 — getFiles returns correct filename/content pairs.
+
+// Test 18 — getFiles returns correct filename/content pairs.
  
 TEST_F(FileManagerTests, GetFiles_ReturnsCorrectContent) {
     writeRaw(dirPath + "/a.txt", "A");
@@ -228,15 +228,15 @@ TEST_F(FileManagerTests, GetFiles_ReturnsCorrectContent) {
     EXPECT_EQ(m["b.txt"], "B");
 }
 
-/*
- * Test 19 — getFiles on empty directory → empty vector.
+
+// Test 19 — getFiles on empty directory → empty vector.
  
 TEST_F(FileManagerTests, GetFiles_EmptyDirectory) {
     EXPECT_TRUE(fm->getFiles().empty());
 }
 
-/*
- * Test 20 — similar names must remain distinct (file vs file.txt).
+
+ // Test 20 — similar names must remain distinct (file vs file.txt).
  
 TEST_F(FileManagerTests, GetFiles_SimilarNamesDistinct) {
     writeRaw(dirPath + "/file", "A");
@@ -250,4 +250,3 @@ TEST_F(FileManagerTests, GetFiles_SimilarNamesDistinct) {
     EXPECT_EQ(m["file"], "A");
     EXPECT_EQ(m["file.txt"], "B");
 }
-*/

@@ -13,11 +13,13 @@
 
 using namespace std;
 
+class AppTests : public BaseCommandTests {};
+
 /*
  * This test verifies that the App class, which is the core command dispatcher,
  * correctly handles an unknown command.
  */
-TEST_F(BaseCommandTests, App_UnknownCommand_Returns400) {
+TEST_F(AppTests, App_UnknownCommand_Returns400) {
     // Arrange
     MockInput mockIn;
     MockOutput mockOut;
@@ -45,7 +47,7 @@ TEST_F(BaseCommandTests, App_UnknownCommand_Returns400) {
  * This test verifies that the App class correctly handles case-insensitive
  * command names, as required. "gEt" should be treated the same as "GET".
  */
-TEST_F(BaseCommandTests, App_CaseInsensitiveCommand_DispatchesCorrectly) {
+TEST_F(AppTests, App_CaseInsensitiveCommand_DispatchesCorrectly) {
     // Arrange
     MockInput mockIn;
     MockOutput mockOut;
@@ -77,7 +79,7 @@ TEST_F(BaseCommandTests, App_CaseInsensitiveCommand_DispatchesCorrectly) {
  * This test checks that a command received without any arguments is
  * correctly dispatched, and the command itself handles the error.
  */
-TEST_F(BaseCommandTests, App_CommandWithNoArguments_IsHandledByCommand) {
+TEST_F(AppTests, App_CommandWithNoArguments_IsHandledByCommand) {
     // Arrange
     MockInput mockIn;
     MockOutput mockOut;

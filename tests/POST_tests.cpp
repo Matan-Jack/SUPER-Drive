@@ -6,11 +6,13 @@
 #include "MockFileManager.h"
 #include "mockOutput.h"
 
+class PostCommandTests : public BaseCommandTests {};
+
 /*
  * Test 1:
  * Valid POST command that creates a new file with simple content.
  */
-TEST_F(BaseCommandTests, PostCreatesNewFile) {
+TEST_F(PostCommandTests, PostCreatesNewFile) {
     MockFileManager mockFM;
     MockOutput mockOut;
     AddCommand cmd(&comp, &mockOut, &mockFM);
@@ -27,7 +29,7 @@ TEST_F(BaseCommandTests, PostCreatesNewFile) {
  * Test 2:
  * POST with multi-word content.
  */
-TEST_F(BaseCommandTests, PostMultiWordContent) {
+TEST_F(PostCommandTests, PostMultiWordContent) {
     MockFileManager mockFM;
     MockOutput mockOut;
     AddCommand cmd(&comp, &mockOut, &mockFM);
@@ -42,7 +44,7 @@ TEST_F(BaseCommandTests, PostMultiWordContent) {
  * Test 3:
  * POST with special characters.
  */
-TEST_F(BaseCommandTests, PostSpecialCharacters) {
+TEST_F(PostCommandTests, PostSpecialCharacters) {
     MockFileManager mockFM;
     MockOutput mockOut;
     AddCommand cmd(&comp, &mockOut, &mockFM);
@@ -57,7 +59,7 @@ TEST_F(BaseCommandTests, PostSpecialCharacters) {
  * Test 4:
  * POST with multiple consecutive spaces preserved in content.
  */
-TEST_F(BaseCommandTests, PostWithExtraSpaces) {
+TEST_F(PostCommandTests, PostWithExtraSpaces) {
     MockFileManager mockFM;
     MockOutput mockOut;
     AddCommand cmd(&comp, &mockOut, &mockFM);
@@ -72,7 +74,7 @@ TEST_F(BaseCommandTests, PostWithExtraSpaces) {
  * Test 5:
  * Content containing a single space.
  */
-TEST_F(BaseCommandTests, PostContentSingleSpace) {
+TEST_F(PostCommandTests, PostContentSingleSpace) {
     MockFileManager mockFM;
     MockOutput mockOut;
     AddCommand cmd(&comp, &mockOut, &mockFM);
@@ -87,7 +89,7 @@ TEST_F(BaseCommandTests, PostContentSingleSpace) {
  * Test 6:
  * Content containing multiple spaces.
  */
-TEST_F(BaseCommandTests, PostContentManySpaces) {
+TEST_F(PostCommandTests, PostContentManySpaces) {
     MockFileManager mockFM;
     MockOutput mockOut;
     AddCommand cmd(&comp, &mockOut, &mockFM);
@@ -102,7 +104,7 @@ TEST_F(BaseCommandTests, PostContentManySpaces) {
  * Test 7:
  * Input with only spaces is invalid.
  */
-TEST_F(BaseCommandTests, PostOnlySpaces) {
+TEST_F(PostCommandTests, PostOnlySpaces) {
     MockFileManager mockFM;
     MockOutput mockOut;
     AddCommand cmd(&comp, &mockOut, &mockFM);
@@ -116,7 +118,7 @@ TEST_F(BaseCommandTests, PostOnlySpaces) {
  * Test 8:
  * File name starting with a space is invalid.
  */
-TEST_F(BaseCommandTests, FileNameStartsWithSpace) {
+TEST_F(PostCommandTests, FileNameStartsWithSpace) {
     MockFileManager mockFM;
     MockOutput mockOut;
     AddCommand cmd(&comp, &mockOut, &mockFM);
@@ -130,7 +132,7 @@ TEST_F(BaseCommandTests, FileNameStartsWithSpace) {
  * Test 9:
  * Missing content is invalid.
  */
-TEST_F(BaseCommandTests, PostMissingContent) {
+TEST_F(PostCommandTests, PostMissingContent) {
     MockFileManager mockFM;
     MockOutput mockOut;
     AddCommand cmd(&comp, &mockOut, &mockFM);
@@ -144,7 +146,7 @@ TEST_F(BaseCommandTests, PostMissingContent) {
  * Test 10:
  * Empty command string is invalid.
  */
-TEST_F(BaseCommandTests, PostEmptyCommand) {
+TEST_F(PostCommandTests, PostEmptyCommand) {
     MockFileManager mockFM;
     MockOutput mockOut;
     AddCommand cmd(&comp, &mockOut, &mockFM);
@@ -158,7 +160,7 @@ TEST_F(BaseCommandTests, PostEmptyCommand) {
  * Test 11:
  * File already exists → should respond with 404 Not Found.
  */
-TEST_F(BaseCommandTests, PostFileAlreadyExists) {
+TEST_F(PostCommandTests, PostFileAlreadyExists) {
     MockFileManager mockFM;
     MockOutput mockOut;
 
@@ -174,7 +176,7 @@ TEST_F(BaseCommandTests, PostFileAlreadyExists) {
  * Test 12:
  * Minimal valid content ("a").
  */
-TEST_F(BaseCommandTests, PostSingleCharContent) {
+TEST_F(PostCommandTests, PostSingleCharContent) {
     MockFileManager mockFM;
     MockOutput mockOut;
 
@@ -189,7 +191,7 @@ TEST_F(BaseCommandTests, PostSingleCharContent) {
  * Test 13:
  * Large 2000-character content should be stored successfully.
  */
-TEST_F(BaseCommandTests, PostLargeContent) {
+TEST_F(PostCommandTests, PostLargeContent) {
     MockFileManager mockFM;
     MockOutput mockOut;
 

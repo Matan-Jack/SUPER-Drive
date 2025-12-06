@@ -6,10 +6,12 @@
 #include "MockFileManager.h"
 #include "mockOutput.h"
 
+class SearchCommandTests : public BaseCommandTests {};
+
 /*
  * 1. Search finds file by content
  */
-TEST_F(BaseCommandTests, SearchFindsByContent) {
+TEST_F(SearchCommandTests, SearchFindsByContent) {
     MockFileManager mockFM;
     MockOutput mockOut;
     mockFM.createFile("f1", "hello world");
@@ -23,7 +25,7 @@ TEST_F(BaseCommandTests, SearchFindsByContent) {
 /*
  * 2. Search finds file by filename (new requirement!)
  */
-TEST_F(BaseCommandTests, SearchFindsByFileName) {
+TEST_F(SearchCommandTests, SearchFindsByFileName) {
     MockFileManager mockFM;
     MockOutput mockOut;
     mockFM.createFile("notes_123", "abcdef");
@@ -37,7 +39,7 @@ TEST_F(BaseCommandTests, SearchFindsByFileName) {
 /*
  * 3. Search returns multiple results (sorted)
  */
-TEST_F(BaseCommandTests, SearchMultipleResults) {
+TEST_F(SearchCommandTests, SearchMultipleResults) {
     MockFileManager mockFM;
     MockOutput mockOut;
     mockFM.createFile("a", "hello");
@@ -59,7 +61,7 @@ TEST_F(BaseCommandTests, SearchMultipleResults) {
 /*
  * 4. Search returns empty result list correctly
  */
-TEST_F(BaseCommandTests, SearchNoResults) {
+TEST_F(SearchCommandTests, SearchNoResults) {
     MockFileManager mockFM;
     MockOutput mockOut;
     mockFM.createFile("f1", "aaa");
@@ -73,7 +75,7 @@ TEST_F(BaseCommandTests, SearchNoResults) {
 /*
  * 5. Partial filename match
  */
-TEST_F(BaseCommandTests, SearchPartialFileName) {
+TEST_F(SearchCommandTests, SearchPartialFileName) {
     MockFileManager mockFM;
     MockOutput mockOut;
     mockFM.createFile("myanalysis", "nothing");
@@ -87,7 +89,7 @@ TEST_F(BaseCommandTests, SearchPartialFileName) {
 /*
  * 7. Search substring with spaces
  */
-TEST_F(BaseCommandTests, SearchSubstringWithSpaces) {
+TEST_F(SearchCommandTests, SearchSubstringWithSpaces) {
     MockFileManager mockFM;
     MockOutput mockOut;
     mockFM.createFile("story", "hello world");
@@ -101,7 +103,7 @@ TEST_F(BaseCommandTests, SearchSubstringWithSpaces) {
 /*
  * 8. Search for empty substring is a bad request
  */
-TEST_F(BaseCommandTests, SearchEmptySubstring_BadRequest) {
+TEST_F(SearchCommandTests, SearchEmptySubstring_BadRequest) {
     MockFileManager mockFM;
     MockOutput mockOut;
     SearchCommand cmd(&comp, &mockOut, &mockFM);
@@ -114,7 +116,7 @@ TEST_F(BaseCommandTests, SearchEmptySubstring_BadRequest) {
 /*
  * 9. Search only space
  */
-TEST_F(BaseCommandTests, SearchSubstringSpace) {
+TEST_F(SearchCommandTests, SearchSubstringSpace) {
     MockFileManager mockFM;
     MockOutput mockOut;
     mockFM.createFile("story", "hello world");

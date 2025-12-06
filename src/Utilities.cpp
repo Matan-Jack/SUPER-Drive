@@ -27,3 +27,13 @@ string Utilities::removeLeading(const string& command, const string& name) {
     return result;
 }
 
+string Utilities::cutFirstWord(string& str) {
+    istringstream iss(str);
+    string first;
+    iss >> first;
+    std::getline(iss, str);
+    int spaces = 1, i = 0;
+    if (!str.empty() && ' ' == str[0]) str.erase(0, 1);
+    return first;
+}
+

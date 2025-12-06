@@ -1,55 +1,67 @@
 #pragma once
 #include "IFileManeger.h"
 #include <unordered_map>
+#include <string>
+#include <vector>
 #include <stdexcept>
+#include <utility>
 
 using namespace std;
 class MockFileManager : public IFileManeger {
 private:
-    unordered_map<string, string> files;
+    unordered_map<string, string> m_files;
 
 public:
-    // create new file
+    // create new file - signature changed to pass-by-value
     bool createFile(string name, string content) override {
-        if (name.empty()) return false;
-        if (files.count(name)) return false;
-        files[name] = content;
-        return true;
+        if (name.empty()) {
+            return false;
+        }
+        // Use emplace for efficiency and to make the intent clear.
+        // It avoids creating a temporary pair and only constructs in place.
+        auto [it, inserted] = m_files.emplace(std::move(name), std::move(content));
+        return inserted;
     }
 
-    // check existence
-    bool fileExist(std::string name) override {
-        return files.count(name);
+    // check existence - signature changed to pass-by-value
+    bool fileExist(string name) override {
+        return m_files.count(name);
     }
 
-    // read
+    // read - signature changed to pass-by-value
     string readFile(string name) override {
-        if (!files.count(name))
+        try {
+            const string& content = m_files.at(name);
+            if (content.empty()) {
+                throw runtime_error("EMPTY_FILE");
+            }
+            return content;
+        } catch (const out_of_range& e) {
             throw runtime_error("NOT_FOUND");
-
-        string content = files[name];
-        if (content.empty())
-            throw runtime_error("EMPTY_FILE");
-
-        return content;
+        }
     }
 
-    // write (overwrite)
+    // write (overwrite) - signature changed to pass-by-value
     size_t writeToFile(string name, string content) override {
-        if (!files.count(name))
+        auto it = m_files.find(name);
+        if (it == m_files.end()) {
             return 0;
-        files[name] = content;
-        return content.size();
+        }
+        const auto content_size = content.size();
+        it->second = std::move(content);
+        return content_size;
     }
 
     // list all files
     vector<pair<string, string>> getFiles() override {
         vector<pair<string, string>> v;
-        for (auto& p : files)
-            v.push_back({p.first, p.second});
+        v.reserve(m_files.size()); // Pre-allocate memory
+        for (const auto& p : m_files) {
+            v.push_back(p);
+        }
         return v;
     }
 
     // helper for tests
-    void clear() { files.clear(); }
+    void clear() { m_files.clear(); }
 };

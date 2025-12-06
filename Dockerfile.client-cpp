@@ -5,7 +5,7 @@ FROM gcc:11.2.0
 WORKDIR /app
 
 # Copy the client source code
-COPY src/mainClient.cpp .
+COPY clients/mainClient.cpp .
 COPY src/SocketInput.cpp .
 COPY src/SocketInput.h .
 COPY src/SocketOutput.cpp .

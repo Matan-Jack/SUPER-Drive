@@ -13,20 +13,7 @@ COPY src/ ./src/
 # - -std=c++17 enables C++17 features.
 # - -pthread is required for std::thread.
 # - -o DriveServer creates the executable.
-RUN g++ -std=c++17 -pthread -o DriveServer \
-    src/mainServer.cpp \
-    src/App.cpp \
-    src/Utilities.cpp \
-    src/LocalFileManeger.cpp \
-    src/RLECompressor.cpp \
-    src/SimpleExecutioner.cpp \
-    src/TcpServer.cpp \
-    src/SocketInput.cpp \
-    src/SocketOutput.cpp \
-    src/AddCommand.cpp \
-    src/GetCommand.cpp \
-    src/DeleteCommand.cpp \
-    src/SearchCommand.cpp
+RUN g++ -std=c++17 -pthread -o DriveServer src/*.cpp
 
 # --- Stage 2: Final Stage ---
 # Use a lightweight base image for the final container
@@ -44,7 +31,7 @@ RUN mkdir -p ${DRIVE}
 # Copy the compiled executable from the builder stage
 COPY --from=builder /app/DriveServer .
 
-# Expose port 8080 (you can change this to match your desired port)
+# Expose port 8080 
 EXPOSE 8080
 
 # The command to run when the container starts.

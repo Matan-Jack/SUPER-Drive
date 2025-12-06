@@ -10,7 +10,6 @@ void DeleteCommand::execute(const string& arg) {
         outputDevice->send(BAD_REQ);
         return;
     }
-
     string line = arg, fileName = Utilities::cutFirstWord(line);
     if (line.size()) {
         outputDevice->send(BAD_REQ);

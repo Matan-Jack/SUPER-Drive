@@ -18,8 +18,13 @@ void AddCommand::execute(const string& arg) {
         outputDevice->send(BAD_REQ);
         return;
     }
-    string content = arg;
-    string fileName = Utilities::cutFirstWord(content);
+    // Split the file name and the content
+    string content = arg, fileName = Utilities::cutFirstWord(content);
+    // If no content send bad request
+    if (fileManeger->fileExist(fileName) || content.empty()) {
+        outputDevice->send(BAD_REQ);
+        return;
+    }
     try {
         fileManeger->createFile(fileName, compressor->compress(content));
     } catch (invalid_argument ia) {

@@ -1,6 +1,5 @@
 #include "Utilities.h"
-// For std::istringstream
-#include <sstream> 
+#include <sstream>
 using namespace std;
 
 
@@ -31,9 +30,9 @@ string Utilities::cutFirstWord(string& str) {
     istringstream iss(str);
     string first;
     iss >> first;
-    std::getline(iss, str);
+    if (str.size() == first.size()) str.clear();
+    else str.erase(0, first.size()+1);
     int spaces = 1, i = 0;
-    if (!str.empty() && ' ' == str[0]) str.erase(0, 1);
     return first;
 }
 

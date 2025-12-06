@@ -1,129 +1,113 @@
 #include <gtest/gtest.h>
-#include <filesystem>
-#include <fstream>
 
 #include "BaseCommandTests.h"
-#include "../src/DELETECommand.h"
-
-using namespace std;
-namespace fs = std::filesystem;
-
-// Helper: write file
-static void writeFile(const string& path, const string& content) {
-    ofstream out(path);
-    out << content;
-}
+#include "../src/DeleteCommand.h"
+#include "MockFileManager.h"
+#include "mockOutput.h"
 
 /*
  * 1. Delete existing file → 204 No Content
  */
 TEST_F(BaseCommandTests, DeleteExistingFile_Returns204) {
-    writeFile(dirPath + "/f1", "hello");
+    MockFileManager mockFM;
+    MockOutput mockOut;
+    mockFM.createFile("f1", "hello");
 
-    DELETECommand cmd(comp, dirPath);
-    string res = cmd.execute("f1");
+    DeleteCommand cmd(&comp, &mockOut, &mockFM);
+    cmd.execute("f1");
 
-    EXPECT_EQ(res, "204 No Content");
-    EXPECT_FALSE(fs::exists(dirPath + "/f1"));
+    EXPECT_EQ(mockOut.getLastMessage(), "204 No Content");
+    EXPECT_FALSE(mockFM.fileExist("f1"));
 }
 
 /*
  * 2. Delete non-existing file → 404 Not Found
  */
 TEST_F(BaseCommandTests, DeleteNonExistingFile_Returns404) {
-    DELETECommand cmd(comp, dirPath);
+    MockFileManager mockFM;
+    MockOutput mockOut;
+    DeleteCommand cmd(&comp, &mockOut, &mockFM);
 
-    string res = cmd.execute("ghost");
+    cmd.execute("ghost");
 
-    EXPECT_EQ(res, "404 Not Found");
+    EXPECT_EQ(mockOut.getLastMessage(), "404 Not Found");
 }
 
 /*
  * 3. empty file name → 400 Bad Request
  */
 TEST_F(BaseCommandTests, DeleteEmptyFileName_BadRequest) {
-    DELETECommand cmd(comp, dirPath);
+    MockFileManager mockFM;
+    MockOutput mockOut;
+    DeleteCommand cmd(&comp, &mockOut, &mockFM);
 
-    // delete with empty string = missing argument
-    string res = cmd.execute("");
+    cmd.execute("");
 
-    EXPECT_EQ(res, "400 Bad Request");
+    EXPECT_EQ(mockOut.getLastMessage(), "400 Bad Request");
 }
 
 /*
- * 4. Delete large file
+ * 4. Filename with spaces -> 400 Bad Request
  */
-TEST_F(BaseCommandTests, DeleteLargeFile) {
-    string big(5000, 'x');
-    writeFile(dirPath + "/big", big);
+TEST_F(BaseCommandTests, DeleteFileNameWithSpaces_BadRequest) {
+    MockFileManager mockFM;
+    MockOutput mockOut;
+    DeleteCommand cmd(&comp, &mockOut, &mockFM);
 
-    DELETECommand cmd(comp, dirPath);
-    string res = cmd.execute("big");
+    cmd.execute("my file");
 
-    EXPECT_EQ(res, "204 No Content");
-    EXPECT_FALSE(fs::exists(dirPath + "/big"));
+    EXPECT_EQ(mockOut.getLastMessage(), "400 Bad Request");
 }
-
 
 /*
  * 5. Delete file with special characters
  */
 TEST_F(BaseCommandTests, DeleteFileWithSpecialChars) {
-    writeFile(dirPath + "/@file!", "@@");
+    MockFileManager mockFM;
+    MockOutput mockOut;
+    mockFM.createFile("@file!", "@@");
 
-    DELETECommand cmd(comp, dirPath);
-    string res = cmd.execute("@file!");
+    DeleteCommand cmd(&comp, &mockOut, &mockFM);
+    cmd.execute("@file!");
 
-    EXPECT_EQ(res, "204 No Content");
-    EXPECT_FALSE(fs::exists(dirPath + "/@file!"));
+    EXPECT_EQ(mockOut.getLastMessage(), "204 No Content");
+    EXPECT_FALSE(mockFM.fileExist("@file!"));
 }
-
 
 /*
  * 6. Delete file1 should NOT delete file1new
  */
 TEST_F(BaseCommandTests, DeleteSimilarFileNames) {
-    writeFile(dirPath + "/file1", "A");
-    writeFile(dirPath + "/file1new", "B");
+    MockFileManager mockFM;
+    MockOutput mockOut;
+    mockFM.createFile("file1", "A");
+    mockFM.createFile("file1new", "B");
 
-    DELETECommand cmd(comp, dirPath);
+    DeleteCommand cmd(&comp, &mockOut, &mockFM);
+    cmd.execute("file1");
 
-    string res = cmd.execute("file1");
-    EXPECT_EQ(res, "204 No Content");
-
-    EXPECT_FALSE(fs::exists(dirPath + "/file1"));
-    EXPECT_TRUE(fs::exists(dirPath + "/file1new"));
+    EXPECT_EQ(mockOut.getLastMessage(), "204 No Content");
+    EXPECT_FALSE(mockFM.fileExist("file1"));
+    EXPECT_TRUE(mockFM.fileExist("file1new"));
 }
 
 /*
- * 7. Delete file1new should NOT delete file1
- */
-TEST_F(BaseCommandTests, DeleteSimilarFileNamesReverse) {
-    writeFile(dirPath + "/file1", "A");
-    writeFile(dirPath + "/file1new", "B");
-
-    DELETECommand cmd(comp, dirPath);
-
-    string res = cmd.execute("file1new");
-    EXPECT_EQ(res, "204 No Content");
-
-    EXPECT_FALSE(fs::exists(dirPath + "/file1new"));
-    EXPECT_TRUE(fs::exists(dirPath + "/file1"));
-}
-
-/*
- * 8. Delete twice → second time returns 404, if you delete the same file twice, the second time
+ * 7. Delete twice → second time returns 404, if you delete the same file twice, the second time
  * should not work 
  */
 TEST_F(BaseCommandTests, DeleteTwice) {
-    writeFile(dirPath + "/temp", "text");
+    MockFileManager mockFM;
+    MockOutput mockOut;
+    mockFM.createFile("temp", "text");
 
-    DELETECommand cmd(comp, dirPath);
+    DeleteCommand cmd(&comp, &mockOut, &mockFM);
 
-    string first = cmd.execute("temp");
-    string second = cmd.execute("temp");
+    // First delete
+    cmd.execute("temp");
+    EXPECT_EQ(mockOut.getLastMessage(), "204 No Content");
+    EXPECT_FALSE(mockFM.fileExist("temp"));
 
-    EXPECT_EQ(first, "204 No Content");
-    EXPECT_EQ(second, "404 Not Found");
+    // Second delete
+    cmd.execute("temp");
+    EXPECT_EQ(mockOut.getLastMessage(), "404 Not Found");
 }
-

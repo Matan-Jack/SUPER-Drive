@@ -106,3 +106,30 @@ TEST_F(BaseCommandTests, App_MultipleCommands_ExecutesInSequence) {
     delete commands["POST"];
     delete commands["DELETE"];
 }
+
+/*
+ * This test checks that a command received without any arguments is
+ * correctly dispatched, and the command itself handles the error.
+ */
+TEST_F(BaseCommandTests, App_CommandWithNoArguments_IsHandledByCommand) {
+    // Arrange
+    MockInput mockIn;
+    MockOutput mockOut;
+    MockFileManager mockFM;
+
+    mockIn.setInput("GET"); // No filename provided
+
+    map<string, ICommand*> commands;
+    commands["GET"] = new GetCommand(&comp, &mockOut, &mockFM);
+
+    // Act
+    App app(commands, mockIn, mockOut);
+    app.run();
+
+    // Assert
+    // GetCommand should identify the missing arg and return a 400 error.
+    EXPECT_EQ(mockOut.getLastMessage(), "400 Bad Request");
+
+    // Cleanup
+    delete commands["GET"];
+}

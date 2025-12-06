@@ -3,15 +3,14 @@
 #include "BaseCommandTests.h"       // Your fixture
 #include "../src/POSTCommand.h"     // POSTCommand class
 #include "MockFileManager.h"        // Your own mock
-#include "../src/IOutput.h"
+#include "../src/IOutputDevice.h"
 
-class MockOutput : public IOutput {
+class MockOutput : public IOutputDevice {
 public:
-    std::vector<std::string> messages;
-
-    void print(std::string msg) override {
-        messages.push_back(msg);
+    void send(std::string msg) override {
+        cout << msg 
     }
 
-    void clear() { messages.clear(); }
+    void err(std::string err) override {
+        cout << err }
 };

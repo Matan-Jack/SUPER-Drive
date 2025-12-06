@@ -38,7 +38,7 @@ void AddCommand::execute(const string& args) {
     }
     // If DRIVE was not set yet, do nothing
     if (path.empty()) {
-    return;
+        return;
     }
     // Extract file name and raw content from arguments
     string fileName = tokens[0];

@@ -112,14 +112,15 @@ TEST_F(BaseCommandTests, SearchEmptySubstring_BadRequest) {
 }
 
 /*
- * 9. No leftovers from previous tests (SetUp cleaned directory)
+ * 9. Search only space
  */
-TEST_F(BaseCommandTests, SearchDirectoryIsCleanAtStart) {
+TEST_F(BaseCommandTests, SearchSubstringSpace) {
     MockFileManager mockFM;
     MockOutput mockOut;
+    mockFM.createFile("story", "hello world");
     SearchCommand cmd(&comp, &mockOut, &mockFM);
 
-    cmd.execute("anything");
+    cmd.execute(" ");
 
-    EXPECT_EQ(mockOut.getLastMessage(), "200 Ok\n\n");
+    EXPECT_EQ(mockOut.getLastMessage(), "200 Ok\n\nstory");
 }

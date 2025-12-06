@@ -1,0 +1,19 @@
+# Use a base image with the GCC compiler
+FROM gcc:11.2.0
+
+# Set the working directory
+WORKDIR /app
+
+# Copy the client source code
+COPY src/mainClient.cpp .
+COPY src/SocketInput.cpp .
+COPY src/SocketInput.h .
+COPY src/SocketOutput.cpp .
+COPY src/SocketOutput.h .
+
+# Compile the client
+RUN g++ -std=c++17 -o DriveClient mainClient.cpp SocketInput.cpp SocketOutput.cpp
+
+# The command to run when the container starts.
+# It connects to the 'server' service on port 8080.
+CMD ["./DriveClient", "server", "8080"]

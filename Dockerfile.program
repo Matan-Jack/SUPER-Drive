@@ -1,23 +1,52 @@
-FROM ubuntu:22.04
+# --- Stage 1: Build Stage ---
+# Use a base image with the GCC compiler
+FROM gcc:11.2.0 as builder
 
-# Install build tools
-RUN apt-get update && apt-get install -y --no-install-recommends \
-    build-essential \
-    && rm -rf /var/lib/apt/lists/*
+# Set the working directory inside the container
+WORKDIR /app
 
-# Set environment variable for the tests
-#DIRECTORY = /tmp/drive
-ENV DRIVE=/tmp/drive 
-RUN mkdir -p /tmp/drive
-
-# Set work directory
-WORKDIR /project
-
-# Copy project
+# Copy the source code into the container
 COPY src/ ./src/
 
-# Build lib dir
-RUN mkdir lib && g++ src/*.cpp -std=c++17 -o lib/drive
+# Compile the server application.
+# - We explicitly list the .cpp files to avoid compiling the old 'main.cpp'.
+# - -std=c++17 enables C++17 features.
+# - -pthread is required for std::thread.
+# - -o DriveServer creates the executable.
+RUN g++ -std=c++17 -pthread -o DriveServer \
+    src/mainServer.cpp \
+    src/App.cpp \
+    src/Utilities.cpp \
+    src/LocalFileManeger.cpp \
+    src/RLECompressor.cpp \
+    src/SimpleExecutioner.cpp \
+    src/TcpServer.cpp \
+    src/SocketInput.cpp \
+    src/SocketOutput.cpp \
+    src/AddCommand.cpp \
+    src/GetCommand.cpp \
+    src/DeleteCommand.cpp \
+    src/SearchCommand.cpp
 
-# Default command: run all tests
-CMD ["./lib/drive"]
+# --- Stage 2: Final Stage ---
+# Use a lightweight base image for the final container
+FROM debian:bullseye-slim
+
+# Set the working directory
+WORKDIR /app
+
+# Set the DRIVE environment variable, as required by the application
+ENV DRIVE=/app/data
+
+# Create the data directory
+RUN mkdir -p ${DRIVE}
+
+# Copy the compiled executable from the builder stage
+COPY --from=builder /app/DriveServer .
+
+# Expose port 8080 (you can change this to match your desired port)
+EXPOSE 8080
+
+# The command to run when the container starts.
+# It runs the server and tells it to listen on port 8080.
+CMD ["./DriveServer", "8080"]

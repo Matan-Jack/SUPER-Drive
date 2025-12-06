@@ -9,6 +9,7 @@ public:
     // Helper function: splits a line into whitespace separated tokens
     static std::vector<std::string> getToken(const std::string& command);
     static std::string removeLeading(const std::string& command, const std::string& name);
+    static std::string cutFirstWord(std::string& str);
 };
 
 #endif

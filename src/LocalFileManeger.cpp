@@ -13,9 +13,9 @@ LocalFileManeger* LocalFileManeger::instance = nullptr;
 
 // FIXME: make methoed safe
 void LocalFileManeger::setDirPath(string path) {
-    // Warning! Do not set the dirpath if someone store the old instance pointer. Make sure you use that function safly.
-    if (instance) delete instance;
-    instance = new LocalFileManeger(path);
+    // Warning! That function isnt thread-safe. Only main thread should use it.
+    if (!instance) instance = new LocalFileManeger(path);
+    else instance->dirPath = fs::path(path);
 }
 LocalFileManeger* LocalFileManeger::getInstance() {
     return instance; // Return pointer to the single instance
@@ -27,7 +27,9 @@ bool LocalFileManeger::createFile(string name, string content = "") {
 
     // Check file
     fs::path fullPath = dirPath / name;
-    if (is_regular_file(fullPath)) return false;
+    if (is_regular_file(fullPath)){
+         throw invalid_argument("LocalFileManeger: File already exists");
+    }
     // Open the file
     ofstream file(fullPath, ios::out);
     if (!file.is_open()) throw runtime_error("LocalFileManeger: Faild to open file: " + name);

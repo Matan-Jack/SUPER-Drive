@@ -1,51 +1,90 @@
-# use https://editor.plantuml.com to create new diagrams
 @startuml
 skinparam backgroundColor #lightblue
-top to bottom direction
-class App #royalblue {
-    +run()
+
+' === Define Components with Details ===
+
+package "App" {
+    class App #royalblue {
+        +run()
+    }
+    class Server #orange {}
 }
+
+package "Executioner" as Exec {
+    class ExecutionerImpl
+    class IExecutioner <<interface>>
+}
+
 class ICommand <<interface>> #lightgreen{
     +exec()
 }
-class AddCommand #limegreen{
-    #compressor : ICompressor
-    #path : string
-    #save()
-}
-class GetCommand #limegreen{
-    #decompressor : ICompressor
-    #path : string
-    #display()
-    #searchName() : string
-}
-class SearchCommand #limegreen{
-    #decompressor : ICompressor
-    #path : string
-    #searchContent() : vector<string>
-    #isSubstring() : bool
-    #display() : void
+
+package "Commands" as Cmds #limegreen {
+    class AddCommand {
+        #compressor : ICompressor
+        #path : string
+        #save()
+    }
+    class GetCommand {
+        #decompressor : ICompressor
+        #path : string
+        #display()
+        #searchName() : string
+    }
+    class SearchCommand {
+        #decompressor : ICompressor
+        #path : string
+        #searchContent() : vector<string>
+        #isSubstring() : bool
+        #display() : void
+    }
+    class DeleteCommand {
+        #delete
+    }
 }
 
-class ICompressor <<interface>> #coral{
-    +compress() : string
-    +decompress() : string
+package "Tools" {
+    package "Implementations" as Impl {
+        class RLECompressor #tomato{}
+        class LocalFileManeger #tomato{}
+        class TCPOutput #tomato {}
+        class TCPInput #tomato {}
+    }
+    package "Interfaces" as Inf {
+        class ICompressor <<interface>> #coral{
+            +compress() : string
+            +decompress() : string
+        }
+        class IOutput <<interface>> #coral
+        class IInput <<interface>> #coral
+        class IFileManager <<interface>> #coral
+    }
 }
-
-class RLECompressor #tomato{}
 
 class Utilities #lightgrey {
     +getToken : vector<string>
     +removeLeading : string
 }
 
-AddCommand -up-|> ICommand
-GetCommand -up-|> ICommand
-SearchCommand -up-|> ICommand
-App <-right- ICommand
+' === RELATIONSHIPS ===
 
-AddCommand .down.> ICompressor
-GetCommand .down.> ICompressor
-SearchCommand .down.> ICompressor
-RLECompressor -left-|> ICompressor
+' --- Inheritance ---
+Cmds -|> ICommand
+Impl -|> Inf
+ExecutionerImpl -|> IExecutioner
+
+' --- Dependencies & Usage ---
+App -up-> ICommand
+Server --> Exec
+Cmds ..> Inf
+Cmds .down> Utilities
+
+
+' === LAYOUT CONTROL ===
+App -[hidden]right- Exec
+App -[hidden]down- ICommand
+ICommand -[hidden]down- Cmds
+Tools -[hidden]left- Cmds
+Cmds -[hidden]down- Utilities
+
 @enduml

@@ -1,55 +1,73 @@
 #pragma once
 #include "IFileManeger.h"
 #include <unordered_map>
+#include <string>
+#include <vector>
 #include <stdexcept>
+#include <utility>
 
 using namespace std;
 class MockFileManager : public IFileManeger {
 private:
-    unordered_map<string, string> files;
+    unordered_map<string, string> m_files;
 
 public:
-    // create new file
+    // create new file 
     bool createFile(string name, string content) override {
-        if (name.empty()) return false;
-        if (files.count(name)) return false;
-        files[name] = content;
+        if (name.empty()) throw invalid_argument("File name can't be empty");
+
+        if (m_files.count(name)) {
+            return false; // File already exists
+        }
+        m_files[name] = content;
         return true;
     }
 
-    // check existence
-    bool fileExist(std::string name) override {
-        return files.count(name);
+    // check existence 
+    bool fileExist(string name) override {
+        return m_files.count(name);
     }
 
-    // read
+    // read 
     string readFile(string name) override {
-        if (!files.count(name))
-            throw runtime_error("NOT_FOUND");
+        if (name.empty()) throw invalid_argument("File name can't be empty");
 
-        string content = files[name];
-        if (content.empty())
-            throw runtime_error("EMPTY_FILE");
-
-        return content;
+        try {
+            // If the file exists, return its content.
+            return m_files.at(name);
+        } catch (const out_of_range& e) {
+            // If the file does not exist, .at() throws, and we convert it to the expected exception.
+            throw invalid_argument("No such file: " + name);
+        }
     }
 
-    // write (overwrite)
+    // write (overwrite) - signature changed to pass-by-value
     size_t writeToFile(string name, string content) override {
-        if (!files.count(name))
-            return 0;
-        files[name] = content;
+        if (name.empty()) throw invalid_argument("File name can't be empty");
+
+        if (!m_files.count(name)) { // Throws if file doesn't exist, like the real one.
+            throw invalid_argument("No such file: " + name);
+        }
+        m_files[name] += content; // Appends content
         return content.size();
     }
 
     // list all files
     vector<pair<string, string>> getFiles() override {
         vector<pair<string, string>> v;
-        for (auto& p : files)
-            v.push_back({p.first, p.second});
+        v.reserve(m_files.size()); // Pre-allocate memory
+        for (const auto& p : m_files) {
+            v.push_back(p);
+        }
         return v;
     }
 
     // helper for tests
-    void clear() { files.clear(); }
+    void clear() { m_files.clear(); }
+
+    bool removeFile(string name) override {
+        if (!m_files.count(name)) return false;
+        m_files.erase(name);
+        return true;
+    }
 };

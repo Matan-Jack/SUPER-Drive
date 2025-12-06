@@ -86,15 +86,15 @@ TEST_F(FileManagerTests, CreateFile_Existing_DoesNotOverwrite) {
 }
 
 /*
- * Test 6 — empty filename → false.
+ * Test 6 — empty filename → throws invalid_argument.
  */
-TEST_F(FileManagerTests, CreateFile_EmptyName_ReturnsFalse) {
+TEST_F(FileManagerTests, CreateFile_EmptyName_ThrowsException) {
      try {
-        fm->>createFile("", "data");
-        FAIL() << "Expected MISSING_FILE_NAME";
+        fm->createFile("", "data");
+        FAIL() << "Expected invalid_argument for empty filename";
     }
-    catch (const runtime_error& e) {
-        EXPECT_STREQ(e.what(), "MISSING_FILE_NAME");
+    catch (const invalid_argument& e) {
+        EXPECT_STREQ(e.what(), "LocalFileManeger: File name can't be empty");
     }
 }
 
@@ -102,8 +102,14 @@ TEST_F(FileManagerTests, CreateFile_EmptyName_ReturnsFalse) {
  * Test 7 — folder traversal ("folder/x") must not be allowed.
  */
 TEST_F(FileManagerTests, CreateFile_PathTraversal_NotAllowed) {
-    EXPECT_FALSE(fm->createFile("folder/x", "data"));
-    EXPECT_FALSE(fs::exists(dirPath + "/folder/x"));
+    // The implementation will throw a runtime_error because ofstream fails
+    // to open a file in a non-existent directory.
+    try {
+        fm->createFile("folder/x", "data");
+        FAIL() << "Expected runtime_error for path traversal";
+    } catch (const runtime_error& e) {
+        EXPECT_FALSE(fs::exists(dirPath + "/folder/x"));
+    }
 }
 
 /* ==========================================================
@@ -138,71 +144,77 @@ TEST_F(FileManagerTests, ReadFile_Existing_ReturnsContent) {
 }
 
 /*
- * Test 11 — readFile(missing) → throws "NOT_FOUND".
+ * Test 11 — readFile(missing) → throws invalid_argument.
  */
-TEST_F(FileManagerTests, ReadFile_Missing_ThrowsNotFound) {
+TEST_F(FileManagerTests, ReadFile_Missing_ThrowsInvalidArgument) {
     try {
         fm->readFile("ghost");
-        FAIL() << "Expected NOT_FOUND";
+        FAIL() << "Expected invalid_argument for missing file";
     }
-    catch (const runtime_error& e) {
-        EXPECT_STREQ(e.what(), "NOT_FOUND");
+    catch (const invalid_argument& e) {
+        EXPECT_STREQ(e.what(), "LocalFileManeger: No such file: ghost");
     }
 }
 
 /*
  * Test 12 — readFile(empty file) returns "".
  */
-TEST_F(FileManagerTests, ReadFile_Empty_ThrowsEmptyFile) {
+TEST_F(FileManagerTests, ReadFile_Empty_ReturnsEmptyString) {
     writeRaw(dirPath + "/empty", "");
     EXPECT_EQ(fm->readFile("empty"), "");
+}
 
     
 
 /* ==========================================================
  *                      WRITE TO FILE
+ * ========================================================== */
 
-
- * Test 13 — writeToFile overwrites file content and returns bytes written.
- 
-TEST_F(FileManagerTests, WriteToFile_Overwrite_ReturnsSize) {
+/*
+ * Test 13 — writeToFile appends to file and returns bytes written.
+ */
+TEST_F(FileManagerTests, WriteToFile_Append_ReturnsSize) {
     writeRaw(dirPath + "/t", "old");
-    EXPECT_EQ(fm->writeToFile("t", "new"), 3);
+    EXPECT_EQ(fm->writeToFile("t", " and new"), 8);
 }
 
 /*
- * Test 14 — writeToFile must overwrite content on disk (verified RAW).
- 
-TEST_F(FileManagerTests, WriteToFile_Overwrite_WritesCorrectContent) {
+ * Test 14 — writeToFile must append content on disk (verified RAW).
+ */
+TEST_F(FileManagerTests, WriteToFile_Append_WritesCorrectContent) {
     writeRaw(dirPath + "/t", "old");
     fm->writeToFile("t", "new");
 
-    EXPECT_EQ(readRaw(dirPath + "/t"), "new");
+    EXPECT_EQ(readRaw(dirPath + "/t"), "oldnew");
 }
 
 /*
- * Test 15 — writeToFile(missing file) returns 0.
- 
-TEST_F(FileManagerTests, WriteToFile_Missing_ReturnsZero) {
-    EXPECT_EQ(fm->writeToFile("ghost", "xxx"), 0);
+ * Test 15 — writeToFile(missing file) throws invalid_argument.
+ */
+TEST_F(FileManagerTests, WriteToFile_Missing_ThrowsInvalidArgument) {
+    try {
+        fm->writeToFile("ghost", "xxx");
+        FAIL() << "Expected invalid_argument for missing file";
+    } catch (const invalid_argument& e) {
+        EXPECT_STREQ(e.what(), "LocalFileManeger: No such file: ghost");
+    }
 }
 
-/*
- * Test 16 — writeToFile(missing) must NOT create file.
+
+ // * Test 16 — writeToFile(missing) must NOT create file.
  
 TEST_F(FileManagerTests, WriteToFile_Missing_DoesNotCreate) {
     fm->writeToFile("ghost", "xxx");
     EXPECT_FALSE(fs::exists(dirPath + "/ghost"));
 }
- * ========================================================== 
- */
+
 
 /* ==========================================================
  *                        GET FILES
  * ========================================================== */
 
-/*
- * Test 17 — getFiles returns correct file count.
+
+ // Test 17 — getFiles returns correct file count.
  
 TEST_F(FileManagerTests, GetFiles_ReturnsCorrectCount) {
     writeRaw(dirPath + "/a.txt", "A");
@@ -212,8 +224,8 @@ TEST_F(FileManagerTests, GetFiles_ReturnsCorrectCount) {
     EXPECT_EQ(files.size(), 2);
 }
 
-/*
- * Test 18 — getFiles returns correct filename/content pairs.
+
+// Test 18 — getFiles returns correct filename/content pairs.
  
 TEST_F(FileManagerTests, GetFiles_ReturnsCorrectContent) {
     writeRaw(dirPath + "/a.txt", "A");
@@ -228,15 +240,15 @@ TEST_F(FileManagerTests, GetFiles_ReturnsCorrectContent) {
     EXPECT_EQ(m["b.txt"], "B");
 }
 
-/*
- * Test 19 — getFiles on empty directory → empty vector.
+
+// Test 19 — getFiles on empty directory → empty vector.
  
 TEST_F(FileManagerTests, GetFiles_EmptyDirectory) {
     EXPECT_TRUE(fm->getFiles().empty());
 }
 
-/*
- * Test 20 — similar names must remain distinct (file vs file.txt).
+
+ // Test 20 — similar names must remain distinct (file vs file.txt).
  
 TEST_F(FileManagerTests, GetFiles_SimilarNamesDistinct) {
     writeRaw(dirPath + "/file", "A");
@@ -250,4 +262,3 @@ TEST_F(FileManagerTests, GetFiles_SimilarNamesDistinct) {
     EXPECT_EQ(m["file"], "A");
     EXPECT_EQ(m["file.txt"], "B");
 }
-*/

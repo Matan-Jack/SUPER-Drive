@@ -1,136 +1,159 @@
 #include <gtest/gtest.h>
-#include <filesystem>
-#include <fstream>
 #include <string>
 
-#include "BaseCommandTests.h"
-#include "../src/GETCommand.h"
+#include "BaseCommandTests.h"       // Your test fixture
+#include "../src/GETCommand.h"      // The command being tested
+#include "MockFileManager.h"        // Mock file manager
+#include "MockOutput.h"             // Mock output
 
-using namespace std;
-namespace fs = std::filesystem;
-
-/*
- * Utility: write content to a file
- */
-static void writeFile(const string& path, const string& content) {
-    ofstream out(path);
-    out << content;
-}
 
 /*
- * 
- * 1. GET returns content of existing file
- * 
+ * Test 1:
+ * GET should print the content of an existing file.
  */
 TEST_F(BaseCommandTests, GetExistingFile_ReturnsContent) {
-    writeFile(dirPath + "/f1.txt", "hello world");
+    MockFileManager fm;
+    MockOutput out;
 
-    GETCommand cmd(comp, dirPath);
-    string res = cmd.execute("f1.txt");
+    // Mock file creation
+    fm.createFile("f1.txt", "hello world");
 
-    EXPECT_EQ(res, "200 Ok\n\nhello world");
+    GETCommand cmd(&comp, &fm, &out);
+    cmd.execute("f1.txt");
+
+    ASSERT_EQ(out.messages.size(), 1);
+    EXPECT_EQ(out.messages[0], "200 Ok\n\nhello world");
 }
 
+
 /*
- * 
- * 2. GET returns 404 if file does not exist
- * 
+ * Test 2:
+ * GET on a file that does NOT exist must print 404.
  */
 TEST_F(BaseCommandTests, GetNotExistingFile_Returns404) {
-    GETCommand cmd(comp, dirPath);
-    string res = cmd.execute("ghostFile");
+    MockFileManager fm;
+    MockOutput out;
 
-    EXPECT_EQ(res, "404 Not Found");
+    GETCommand cmd(&comp, &fm, &out);
+    cmd.execute("ghostFile");
+
+    ASSERT_EQ(out.messages.size(), 1);
+    EXPECT_EQ(out.messages[0], "404 Not Found");
 }
 
+
 /*
- * 
- * 3. GET handles special characters correctly
- * 
+ * Test 3:
+ * GET must return special characters exactly as stored.
  */
 TEST_F(BaseCommandTests, GetSpecialCharacters) {
-    writeFile(dirPath + "/f1", "@@@###$$$ !!!");
+    MockFileManager fm;
+    MockOutput out;
 
-    GETCommand cmd(comp, dirPath);
-    string res = cmd.execute("f1");
+    fm.createFile("f1", "@@@###$$$ !!!");
 
-    EXPECT_EQ(res, "200 Ok\n\n@@@###$$$ !!!");
+    GETCommand cmd(&comp, &fm, &out);
+    cmd.execute("f1");
+
+    ASSERT_EQ(out.messages.size(), 1);
+    EXPECT_EQ(out.messages[0], "200 Ok\n\n@@@###$$$ !!!");
 }
 
 
 /*
- * 
- * 4. GET on large file (stress test)
- * 
+ * Test 4:
+ * GET on a large file (stress test).
  */
 TEST_F(BaseCommandTests, GetLargeFile) {
-    string big(5000, 'x');
-    writeFile(dirPath + "/big", big);
+    MockFileManager fm;
+    MockOutput out;
 
-    GETCommand cmd(comp, dirPath);
-    string res = cmd.execute("big");
+    std::string big(5000, 'x');
+    fm.createFile("big", big);
 
-    EXPECT_EQ(res, "200 Ok\n\n" + big);
+    GETCommand cmd(&comp, &fm, &out);
+    cmd.execute("big");
+
+    ASSERT_EQ(out.messages.size(), 1);
+    EXPECT_EQ(out.messages[0], "200 Ok\n\n" + big);
 }
 
 
 /*
- * 
- * 5. GET on filename with spaces
- * 
+ * Test 5:
+ * File names containing typical characters should work normally.
  */
 TEST_F(BaseCommandTests, GetFileNameWithSpaces) {
-    writeFile(dirPath + "/myfile", "content");
+    MockFileManager fm;
+    MockOutput out;
 
-    GETCommand cmd(comp, dirPath);
-    string res = cmd.execute("myfile");
+    fm.createFile("myfile", "content");
 
-    EXPECT_EQ(res, "200 Ok\n\ncontent");
+    GETCommand cmd(&comp, &fm, &out);
+    cmd.execute("myfile");
+
+    ASSERT_EQ(out.messages.size(), 1);
+    EXPECT_EQ(out.messages[0], "200 Ok\n\ncontent");
 }
 
+
 /*
- * 
- * 6. Directory should be clean because SetUp erased it
- * 
+ * Test 6:
+ * When no file was created, GET should always return 404.
  */
 TEST_F(BaseCommandTests, GetDirectoryCleanAtStart) {
-    GETCommand cmd(comp, dirPath);
-    string res = cmd.execute("whatever");
+    MockFileManager fm;
+    MockOutput out;
 
-    EXPECT_EQ(res, "404 Not Found");
+    GETCommand cmd(&comp, &fm, &out);
+    cmd.execute("whatever");
+
+    ASSERT_EQ(out.messages.size(), 1);
+    EXPECT_EQ(out.messages[0], "404 Not Found");
 }
 
+
 /*
- * 
- * 7. GET uses decompressor correctly
- * 
+ * Test 7:
+ * GET must use the decompressor (DummyCompressor returns same string).
  */
 TEST_F(BaseCommandTests, GetUsesDecompressor) {
-    // compressor is dummy → compress(x) = x
-    writeFile(dirPath + "/f1", "compressedTEXTaaa   aaa");
+    MockFileManager fm;
+    MockOutput out;
 
-    GETCommand cmd(comp, dirPath);
-    string res = cmd.execute("f1");
+    fm.createFile("f1", "compressedTEXTaaa   aaa");
 
-    EXPECT_EQ(res, "200 Ok\n\ncompressedTEXTaaa   aaa");
+    GETCommand cmd(&comp, &fm, &out);
+    cmd.execute("f1");
+
+    ASSERT_EQ(out.messages.size(), 1);
+    EXPECT_EQ(out.messages[0], "200 Ok\n\ncompressedTEXTaaa   aaa");
 }
+
+
 /*
- * 
- * 8. GET distinguishes between file1 and file1new
- * 
+ * Test 8:
+ * GET must distinguish between similar file names like file1 and file1new.
  */
 TEST_F(BaseCommandTests, GetSimilarFileNames) {
-    // create two files with similar prefix but different content
-    writeFile(dirPath + "/file1", "CONTENT_A");
-    writeFile(dirPath + "/file1new", "CONTENT_B");
+    MockFileManager fm;
+    MockOutput out;
 
-    GETCommand cmd(comp, dirPath);
+    fm.createFile("file1", "CONTENT_A");
+    fm.createFile("file1new", "CONTENT_B");
 
-    // First: get content of "file1"
-    string res1 = cmd.execute("file1");
-    EXPECT_EQ(res1, "200 Ok\n\nCONTENT_A");
+    GETCommand cmd(&comp, &fm, &out);
 
-    // Second: get content of "file1new"
-    string res2 = cmd.execute("file1new");
-    EXPECT_EQ(res2, "200 Ok\n\nCONTENT_B");
+    // Request "file1"
+    cmd.execute("file1");
+    ASSERT_EQ(out.messages.size(), 1);
+    EXPECT_EQ(out.messages[0], "200 Ok\n\nCONTENT_A");
+
+    // Clear for next check
+    out.clear();
+
+    // Request "file1new"
+    cmd.execute("file1new");
+    ASSERT_EQ(out.messages.size(), 1);
+    EXPECT_EQ(out.messages[0], "200 Ok\n\nCONTENT_B");
 }

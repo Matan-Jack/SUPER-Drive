@@ -1,17 +1,33 @@
-#include <gtest/gtest.h>
+#pragma once
+#include "../src/IOutputDevice.h"
 #include <string>
-#include "BaseCommandTests.h"       // Your fixture
-#include "../src/POSTCommand.h"     // POSTCommand class
-#include "MockFileManager.h"        // Your own mock
-#include "../src/IOutput.h"
+#include <vector>
 
-class MockOutput : public IOutput {
+/*
+ * MockOutput is a mock implementation of the IOutputDevice interface,
+ * designed for unit testing. It captures messages sent to it instead of
+ * writing them to a real output like a socket or console.
+ */
+class MockOutput : public IOutputDevice {
+private:
+    std::vector<std::string> m_messages;
+
 public:
-    std::vector<std::string> messages;
-
-    void print(std::string msg) override {
-        messages.push_back(msg);
+    // Implements the interface by capturing the message.
+    bool send(const std::string& msg) override {
+        m_messages.push_back(msg);
+        return true;
     }
 
-    void clear() { messages.clear(); }
+    // --- Test Helper Methods ---
+
+    // Retrieves the last message that was "sent" for verification in tests.
+    std::string getLastMessage() const {
+        return m_messages.empty() ? "" : m_messages.back();
+    }
+
+    // Clears stored messages to ensure test isolation.
+    void clear() {
+        m_messages.clear();
+    }
 };

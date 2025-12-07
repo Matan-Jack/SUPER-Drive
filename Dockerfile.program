@@ -1,6 +1,6 @@
 # --- Stage 1: Build Stage ---
 # Use a base image with the GCC compiler
-FROM gcc:11.2.0 as builder
+FROM gcc:11.2.0 AS builder
 
 # Set the working directory inside the container
 WORKDIR /app
@@ -17,7 +17,7 @@ RUN g++ -std=c++17 -pthread -o DriveServer src/*.cpp
 
 # --- Stage 2: Final Stage ---
 # Use a lightweight base image for the final container
-FROM debian:bullseye-slim
+FROM gcc:11.2.0
 
 # Set the working directory
 WORKDIR /app

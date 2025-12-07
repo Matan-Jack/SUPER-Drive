@@ -4,7 +4,7 @@
 #include "BaseCommandTests.h"
 #include "../src/GetCommand.h"
 #include "MockFileManager.h"
-#include "mockOutput.h"
+#include "MockOutput.h"
 
 class GetCommandTests : public BaseCommandTests {};
 

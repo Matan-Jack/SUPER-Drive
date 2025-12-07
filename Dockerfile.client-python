@@ -9,4 +9,4 @@ COPY clients/mainClient.py .
 
 # The command to run when the container starts.
 # It connects to the 'server' service on port 8080.
-CMD ["python", "-u", "./mainClient.py", "server", "8080"]
+CMD ["python", "-u", "./mainClient.py", "127.0.0.1", "8080"]

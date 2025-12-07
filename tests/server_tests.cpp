@@ -4,8 +4,8 @@
 
 #include "BaseCommandTests.h"       // Your fixture
 #include "../src/App.h"
-#include "mockInput.h"
-#include "mockOutput.h"
+#include "MockInput.h"
+#include "MockOutput.h"
 #include "MockFileManager.h"
 #include "../src/GetCommand.h"
 #include "../src/AddCommand.h"

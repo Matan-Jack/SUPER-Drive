@@ -1,31 +1,28 @@
-# --- Stage 1: Build Stage ---
-FROM gcc:11.2.0 as builder
+# --- Base Image ---
+FROM ubuntu:22.04
 
-WORKDIR /app
+# Install build tools + git (for googletest)
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    build-essential \
+    cmake \
+    git \
+    && rm -rf /var/lib/apt/lists/*
 
-# Install git to fetch GoogleTest
-RUN apt-get update && apt-get install -y git
+# Environment variable for the tests
+ENV DRIVE=/tmp/drive
+RUN mkdir -p /tmp/drive
 
-# Clone GoogleTest repository
-RUN git clone https://github.com/google/googletest.git
+# Working directory
+WORKDIR /project
 
-# Copy application source and test files
-COPY src/ ./src/
-COPY tests/ ./tests/
+# Copy project files into container
+COPY . .
 
-# Compile all source and test files together with gtest
-RUN g++ -std=c++17 -pthread -isystem googletest/googletest/include -I googletest/googletest \
-    -o RunTests \
-    src/*.cpp \
-    tests/*.cpp \
-    googletest/googletest/src/gtest-all.cc
+# Create build directory and run CMake + build
+RUN mkdir -p build \
+    && cd build \
+    && cmake .. \
+    && make
 
-# --- Stage 2: Final Stage ---
-FROM debian:bullseye-slim
-WORKDIR /app
-
-# Copy the compiled test executable from the builder stage
-COPY --from=builder /app/RunTests .
-
-# The command to run when the container starts
-CMD ["./RunTests"]
+# Default command: run test executable
+CMD ["./build/all_tests"]

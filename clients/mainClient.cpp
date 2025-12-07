@@ -1,29 +1,3 @@
-
-    // Read one full line from user (until '\n') Send it to the server (with '\n' appended by SocketOutput)
-    // Read one line of response from server and Print the response to console
-    while (true) {
-        // Read command from user (CLI)
-        if (!cliIn.receive(line)) {
-            // EOF or error on stdin - exit
-            break;
-        }
-        // Send the command to the server
-        if (!socketOut.send(line)) {
-            // Connection error - exit
-            break;
-        }
-        // Read ONE line of response from the server
-        string response;
-        if (!socketIn.receive(response)) {
-            // Server closed connection or error
-            break;
-        }
-        // Print the response line to CLI
-        cliOut.send(response);
-    }
-    ::close(sockfd);
-    return 0;
-}
 #include <string>
 #include <iostream>    
 #include <cstdlib>     

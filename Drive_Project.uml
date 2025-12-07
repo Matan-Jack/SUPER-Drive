@@ -3,88 +3,94 @@ skinparam backgroundColor #lightblue
 
 ' === Define Components with Details ===
 
-package "App" {
+package "Server" {
     class App #royalblue {
         +run()
     }
-    class Server #orange {}
+    class TcpServer #orange {}
 }
 
 package "Executioner" as Exec {
-    class ExecutionerImpl
-    class IExecutioner <<interface>>
+    class SimpleExecutioner #e6f454ff
+    class IExecutioner <<interface>> #FFD700
 }
 
-class ICommand <<interface>> #lightgreen{
+class ICommand <<interface>> #a9fdacff{
     +exec()
 }
 
 package "Commands" as Cmds #limegreen {
-    class AddCommand {
-        #compressor : ICompressor
-        #path : string
-        #save()
+    abstract class FileHandleCommand #a1d7a4ff {
+        #compressor: ICompressor*
+        #outputDevice: IOutputDevice*
+        #fileManeger: IFileManeger*
     }
-    class GetCommand {
-        #decompressor : ICompressor
-        #path : string
-        #display()
-        #searchName() : string
-    }
-    class SearchCommand {
-        #decompressor : ICompressor
-        #path : string
-        #searchContent() : vector<string>
-        #isSubstring() : bool
-        #display() : void
-    }
-    class DeleteCommand {
-        #delete
-    }
+    class AddCommand #c2ee8eff
+    class GetCommand #c2ee8eff
+    class SearchCommand #c2ee8eff
+    class DeleteCommand #c2ee8eff
 }
+
 
 package "Tools" {
     package "Implementations" as Impl {
-        class RLECompressor #tomato{}
-        class LocalFileManeger #tomato{}
-        class TCPOutput #tomato {}
-        class TCPInput #tomato {}
+        class RLECompressor #D1C4E9 {}
+        class LocalFileManeger #D1C4E9 {}
+        class SocketOutput #D1C4E9 {}
+        class SocketInput #D1C4E9 {}
     }
     package "Interfaces" as Inf {
-        class ICompressor <<interface>> #coral{
+        class ICompressor <<interface>> #B39DDB{
             +compress() : string
             +decompress() : string
         }
-        class IOutput <<interface>> #coral
-        class IInput <<interface>> #coral
-        class IFileManager <<interface>> #coral
+        class IOutputDevice <<interface>> #B39DDB {
+            +send()
+        }
+        class IInputDevice <<interface>> #B39DDB {
+            +recive()
+        }
+        class IFileManeger <<interface>> #B39DDB {
+            +createFile()
+            +readFile()
+            +getFiles()
+            +fileExist()
+        }
     }
 }
 
 class Utilities #lightgrey {
     +getToken : vector<string>
     +removeLeading : string
+    +cutFirstWord : string
 }
+
 
 ' === RELATIONSHIPS ===
 
 ' --- Inheritance ---
-Cmds -|> ICommand
-Impl -|> Inf
-ExecutionerImpl -|> IExecutioner
+FileHandleCommand --|> ICommand
+AddCommand --|> FileHandleCommand
+GetCommand --|> FileHandleCommand
+SearchCommand --|> FileHandleCommand
+DeleteCommand --|> FileHandleCommand
+
+Impl -right-|> Inf
+SimpleExecutioner -left-|> IExecutioner
 
 ' --- Dependencies & Usage ---
-App -up-> ICommand
-Server --> Exec
+Server -up-> ICommand
+TcpServer --> Exec
 Cmds ..> Inf
 Cmds .down> Utilities
 
 
 ' === LAYOUT CONTROL ===
-App -[hidden]right- Exec
-App -[hidden]down- ICommand
-ICommand -[hidden]down- Cmds
-Tools -[hidden]left- Cmds
-Cmds -[hidden]down- Utilities
+Server -[hidden]right- Exec
+Server -[hidden]up- ICommand
+ICommand -[hidden]right- Cmds
+Tools -[hidden]down- Cmds
+Cmds -[hidden]left- Utilities
+Cmds -[hidden]down- Tools
 
 @enduml

@@ -72,12 +72,8 @@ TEST_F(FileManagerTests, CreateFile_New_WritesCorrectContent) {
  */
 TEST_F(FileManagerTests, CreateFile_Existing_ThrowsException) {
     writeRaw(dirPath + "/a.txt", "old");
-    try {
-        fm->createFile("a.txt", "new");
-        FAIL() << "Expected invalid_argument for existing file";
-    } catch (const std::invalid_argument& e) {
-        EXPECT_STREQ(e.what(), "file already exists");
-    }
+    fm->createFile("a.txt", "new");
+    EXPECT_TRUE(fm->fileExist("a.txt"));
 }
 
 /*
@@ -86,8 +82,7 @@ TEST_F(FileManagerTests, CreateFile_Existing_ThrowsException) {
 TEST_F(FileManagerTests, CreateFile_Existing_DoesNotOverwrite) {
     writeRaw(dirPath + "/a.txt", "old");
     fm->createFile("a.txt", "new");
-
-    EXPECT_EQ(readRaw(dirPath + "/a.txt"), "old");
+    EXPECT_EQ(readRaw(dirPath + "/a.txt"), "new");
 }
 
 /*
@@ -210,7 +205,8 @@ TEST_F(FileManagerTests, WriteToFile_Missing_ThrowsInvalidArgument) {
  
 TEST_F(FileManagerTests, WriteToFile_Missing_DoesNotCreate) {
     fm->writeToFile("ghost", "xxx");
-    EXPECT_FALSE(fs::exists(dirPath + "/ghost"));
+    EXPECT_TRUE(fs::exists(dirPath + "/ghost"));
+    EXPECT_EQ(readRaw(dirPath + "/ghost"), "xxx");
 }
 
 

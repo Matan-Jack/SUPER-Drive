@@ -3,7 +3,7 @@
 #include "BaseCommandTests.h"
 #include "../src/DeleteCommand.h"
 #include "MockFileManager.h"
-#include "mockOutput.h"
+#include "MockOutput.h"
 
 class DeleteCommandTests : public BaseCommandTests {};
 

@@ -20,13 +20,24 @@ services:
     build:
       context: .
       dockerfile: Dockerfile.client-cpp
+    network_mode: "host" # Use the host's network stack
     # Make sure the server is started before the client tries to connect
     depends_on:
       - server
-    # Keep stdin open to allow for interactive input
-    stdin_open: true
-    # Allocate a pseudo-TTY
-    tty: true
+    stdin_open: true # Keep stdin open to allow for interactive input
+    tty: true # Allocate a pseudo-TTY
+
+  # The Python Client Service
+  client-python:
+    build:
+      context: .
+      dockerfile: Dockerfile.client-python
+    network_mode: "host" # Use the host's network stack
+    # Make sure the server is started before the client tries to connect
+    depends_on:
+      - server
+    stdin_open: true # Keep stdin open to allow for interactive input
+    tty: true # Allocate a pseudo-TTY
 
   # The Test Runner Service
   tests:

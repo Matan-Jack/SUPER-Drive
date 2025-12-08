@@ -3,7 +3,7 @@ Google Drive server project for Full-Stack Course
 
 This is the UML diagram of the project's architecture, reflecting the client-server interaction.
 
-![UML Diagram](./images/umlScreenshot.png)
+![UML Diagram](./image/umlScreenshoot.jpg)
 
 ## Overview
 
@@ -94,7 +94,7 @@ You can build and run just the server using Docker.
 ```bash
 docker build -f Dockerfile.program -t drive-server .
 ```
-![Server Build Output](./images/build.png)
+![Server Build Output](./image/build.jpg)
 
 **2. Run the server container:**
 ```bash
@@ -156,7 +156,7 @@ Once the server is running, a client can connect and begin sending commands. The
 
 Thats the flow of the server when handling a client connection and executing a command.
 
-![Server Flow](./images/flow.png)
+![Server Flow](./image/flow.jpg)
 
 ### Client Interaction
 
@@ -199,7 +199,7 @@ The server supports the following commands (case-insensitive):
 The server is multi-threaded and designed to handle multiple clients simultaneously. Each client connection is managed in its own thread, allowing all users to send commands and receive responses without waiting for other clients to finish their operations.
 
 The image below demonstrates three separate clients connected to and interacting with the same server instance at the same time:
-![Multiple Clients](./images/3-clients.png)
+![Multiple Clients](./image/3-clients.jpg)
 
 ## Key Components
 

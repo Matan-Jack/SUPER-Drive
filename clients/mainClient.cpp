@@ -35,6 +35,7 @@ int main(int argc, char* argv[]) {
             reinterpret_cast<sockaddr*>(&serverAddr),
             sizeof(serverAddr)) < 0) {
         ::close(sockfd);
+        cerr << "connect" << endl;
         return 1;
     }
     string line;

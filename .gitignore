@@ -2,3 +2,5 @@ build/*
 .vscode/
 *.exe
 *.o
+*.out
+src/test_*

@@ -10,6 +10,8 @@ class IFileManeger {
     virtual ~IFileManeger() = default;
     // Opens a specified file.
     virtual bool createFile(string name, string content) = 0;
+    // Optional method for creating directories.
+    virtual bool createDirectory(string name) { return false; }
     // Checks if a file exists.
     virtual bool fileExist(string name)  = 0;
     // Reads the content of a specified file.
@@ -20,4 +22,8 @@ class IFileManeger {
     virtual vector<pair<string, string>> getFiles() = 0;
     // Delete file
     virtual bool removeFile(string name) = 0;
+    // Optional method for removing directories.
+    virtual bool removeDirectory(string name) { return false; }
+    // Change file or directory name
+    virtual bool changeFileName(string oldName, string newName) = 0;
 };

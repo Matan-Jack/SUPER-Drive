@@ -1,7 +1,6 @@
 #include "App.h" 
 #include "Utilities.h"
 #include <vector>
-// std::transform
 #include <algorithm> 
 #include <cctype>
 using namespace std;

@@ -152,8 +152,11 @@ bool LocalFileManeger::changeFileName(string oldName, string newName) {
 
     fs::path oldPath = dirPath / oldName;
     fs::path newPath = dirPath / newName;
-    if (!is_regular_file(oldPath)) throw invalid_argument("LocalFileManeger: No such file: " + oldName);
-    if (is_regular_file(newPath)) throw invalid_argument("LocalFileManeger: File already exists: " + newName);
+    // Validate paths
+    if (!fs::is_regular_file(oldPath) && !fs::is_directory(oldPath))
+        throw invalid_argument("LocalFileManeger: No such file: " + oldName);
+    if (fs::is_regular_file(newPath) || fs::is_directory(newPath))
+        throw invalid_argument("LocalFileManeger: File already exists: " + newName);
 
     fs::rename(oldPath, newPath);
     return true;

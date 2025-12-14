@@ -4,6 +4,8 @@
 #include <queue>
 #include <mutex>
 #include <condition_variable>
+#include <atomic>
+using namespace std;
 
 /*
     This concrete implementation of IExecutioner uses a pool of threads to execute tasks.
@@ -19,7 +21,7 @@ protected:
     mutex queueMutex;
     condition_variable condition;
     // Boolean flag to stop threads
-    bool stopFlag = false;
+    atomic<bool> stopFlag = false;
     // Function to execute the task by adding it to the queue
     virtual void executeImp(function<void()> task) override;
 

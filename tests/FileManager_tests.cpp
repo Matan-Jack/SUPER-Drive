@@ -340,3 +340,4 @@ TEST_F(FileManagerTests, GetFiles_RecursiveIncludesSubDirFiles) {
     EXPECT_EQ(m["root.txt"], "R");
     EXPECT_EQ(m["in.txt"], "S");
 }
+

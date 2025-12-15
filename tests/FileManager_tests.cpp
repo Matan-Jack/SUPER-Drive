@@ -2,6 +2,7 @@
 #include <filesystem>
 #include <fstream>
 #include <sstream>
+#include <map>
 
 #include "../src/LocalFileManeger.h"
 #include "BaseCommandTests.h"
@@ -185,18 +186,13 @@ TEST_F(FileManagerTests, WriteToFile_Append_WritesCorrectContent) {
 }
 
 /*
- * Test 15 — writeToFile(missing file) throws invalid_argument.
+ * Test 15 — createFile overwrites an existing file, and does not throw an exception.
  */
-TEST_F(FileManagerTests, WriteToFile_Missing_ThrowsInvalidArgument) {
-    try {
-        fm->writeToFile("ghost", "xxx");
-        FAIL() << "Expected invalid_argument for missing file";
-    } catch (const invalid_argument& e) {
-        EXPECT_STREQ(e.what(), "LocalFileManeger: No such file: ghost");
-    }
+TEST_F(FileManagerTests, CreateFile_Existing_OverwritesContent) {
+    writeRaw(dirPath + "/a.txt", "old");
+    fm->createFile("a.txt", "new");
+    EXPECT_EQ(readRaw(dirPath + "/a.txt"), "new");
 }
-
-
 
 /* ==========================================================
  *                        GET FILES
@@ -250,4 +246,97 @@ TEST_F(FileManagerTests, GetFiles_SimilarNamesDistinct) {
 
     EXPECT_EQ(m["file"], "A");
     EXPECT_EQ(m["file.txt"], "B");
+}
+
+// Test 21- We want to check that the new function does not fail, and that a folder is actually created and not a file.
+TEST_F(FileManagerTests, CreateDirectory_New_CreatesOnDisk) {
+    EXPECT_TRUE(fm->createDirectory("d1"));
+    EXPECT_TRUE(fs::is_directory(dirPath + "/d1"));
+}
+
+// Test 22 - We want to check that for a folder with an empty name - a specific error message will be thrown.
+TEST_F(FileManagerTests, CreateDirectory_EmptyName_Throws) {
+    try {
+        fm->createDirectory("");
+        FAIL() << "Expected invalid_argument";
+    } catch (const invalid_argument& e) {
+        EXPECT_STREQ(e.what(), "LocalFileManeger: Directory name can't be empty");
+    }
+}
+
+// Test 23- For removeFile we want to make sure that if the file exists it was removed and we will get True
+TEST_F(FileManagerTests, RemoveFile_Existing_Removes) {
+    writeRaw(dirPath + "/x", "data");
+    EXPECT_TRUE(fm->removeFile("x"));
+    EXPECT_FALSE(fs::exists(dirPath + "/x"));
+}
+
+// Test 24- Removing a non-existent file will return False.
+TEST_F(FileManagerTests, RemoveFile_Missing_ReturnsFalse) {
+    EXPECT_FALSE(fm->removeFile("ghost"));
+}
+
+// Test 25- Checks that using removeDirectory that use in remove_all deletes the entire folder and its contents.
+TEST_F(FileManagerTests, RemoveDirectory_Recursive_RemovesAll) {
+    fm->createDirectory("d");
+    writeRaw(dirPath + "/d/a.txt", "A");
+    writeRaw(dirPath + "/d/b.txt", "B");
+
+    EXPECT_TRUE(fm->removeDirectory("d"));
+    EXPECT_FALSE(fs::exists(dirPath + "/d"));
+}
+
+//Test 26- If a folder does not exist (compared to removeFile which returns false), we throw an exception and therefore need to make sure
+TEST_F(FileManagerTests, RemoveDirectory_Missing_Throws) {
+    try {
+        fm->removeDirectory("noDir");
+        FAIL() << "Expected invalid_argument";
+    } catch (const invalid_argument& e) {
+        EXPECT_STREQ(e.what(), "LocalFileManeger: No such directory: noDir");
+    }
+}
+
+//Test 27- We will check if by changing the file name - the new name no longer exists, the new one was created and exists and the data remained the same - meaning that changing the file name will not affect the content of the file.
+TEST_F(FileManagerTests, ChangeFileName_Existing_RenamesAndKeepsContent) {
+    writeRaw(dirPath + "/old.txt", "DATA");
+
+    EXPECT_TRUE(fm->changeFileName("old.txt", "new.txt"));
+
+    EXPECT_FALSE(fs::exists(dirPath + "/old.txt"));
+    EXPECT_TRUE(fs::exists(dirPath + "/new.txt"));
+    EXPECT_EQ(readRaw(dirPath + "/new.txt"), "DATA");
+}
+
+// Test 28 - If we try to rename a file that does not exist (i.e. the source file does not exist) we will throw an error and make sure we received it.
+TEST_F(FileManagerTests, ChangeFileName_Missing_Throws) {
+    try {
+        fm->changeFileName("missing.txt", "new.txt");
+        FAIL() << "Expected invalid_argument";
+    } catch (const invalid_argument& e) {
+        EXPECT_STREQ(e.what(), "LocalFileManeger: No such file: missing.txt");
+    }
+}
+
+// Test 29- If we try to rename a file to the name of a file that already exists, we will throw an error and make sure we received it.
+TEST_F(FileManagerTests, ChangeFileName_TargetExists_Throws) {
+    writeRaw(dirPath + "/a.txt", "A");
+    writeRaw(dirPath + "/b.txt", "B");
+    try {
+        fm->changeFileName("a.txt", "b.txt");
+        FAIL() << "Expected invalid_argument";
+    } catch (const invalid_argument& e) {
+        EXPECT_STREQ(e.what(), "LocalFileManeger: File already exists: b.txt");
+    }
+}
+
+// Test 30 - expects to receive for GetFiles the files in folders and subfolders (we will only receive the file name and not the entire path)
+TEST_F(FileManagerTests, GetFiles_RecursiveIncludesSubDirFiles) {
+    fm->createDirectory("sub");
+    writeRaw(dirPath + "/root.txt", "R");
+    writeRaw(dirPath + "/sub/in.txt", "S");
+    auto files = fm->getFiles();
+    map<string,string> m;
+    for (auto& p : files) m[p.first] = p.second;
+    EXPECT_EQ(m["root.txt"], "R");
+    EXPECT_EQ(m["in.txt"], "S");
 }

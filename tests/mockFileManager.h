@@ -69,4 +69,18 @@ public:
         m_files.erase(name);
         return true;
     }
+    
+    // changing name of file - override
+    bool changeFileName(string oldName, string newName) override {
+        if (oldName.empty() || newName.empty())
+            throw invalid_argument("File name can't be empty");
+        if (!m_files.count(oldName))
+            throw invalid_argument("No such file: " + oldName);
+        if (m_files.count(newName))
+            throw invalid_argument("file already exists");
+        m_files[newName] = m_files.at(oldName);
+        m_files.erase(oldName);
+        return true;
+    }
+
 };

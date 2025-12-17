@@ -6,7 +6,7 @@ const {
   checkUser
 } = require('../controllers/tokenController');
 //if a post command with the relative path / arrives, call checkUser
-router.post('/', createUser);
+router.post('/', checkUser);
 
 // export the router as router 
 module.exports = router;

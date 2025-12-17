@@ -5,7 +5,7 @@ const router = express.Router();
 const {
   createFile,
   getFiles,
-  getInfo,
+  getFile,
   editFile,
   deleteFile,
   getPermissions,
@@ -18,7 +18,7 @@ router.post('/', createFile);
 //if a get command with the relative path / arrives, call get files
 router.get('/', getFiles);
 //if a get command with the relative path /:id arrives, call get info
-router.get('/:id', getInfo);
+router.get('/:id', getFile);
 //if a patch command with the relative path /:id arrives, call edit file
 router.patch('/:id', editFile);
 //if a delete command with the relative path /:id arrives, call delete file

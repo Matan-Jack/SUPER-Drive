@@ -1,28 +1,27 @@
 import sys
 import socket
-import select
+import struct
+
+def recvall(sock, n):
+    # Helper function to recv n bytes or return None if EOF is hit
+    data = bytearray()
+    while len(data) < n:
+        packet = sock.recv(n - len(data))
+        if not packet:
+            return None
+        data.extend(packet)
+    return data
 
 def recv_response(sock: socket.socket):
-    data = bytearray()
-
-    # First blocking read: get at least something
-    chunk = sock.recv(4096)
-    if not chunk:
-        return None  # connection closed
-    data.extend(chunk)
-
-    # Now read until no data is immediately available
-    while True:
-        # Check if more data is waiting (0 timeout = non-blocking)
-        r, _, _ = select.select([sock], [], [], 0)
-        if not r:
-            break  # no more data available now
-
-        chunk = sock.recv(4096)
-        if not chunk:
-            break  # closed or nothing left
-        data.extend(chunk)
-
+    # Read message length
+    raw_msglen = recvall(sock, 4)
+    if not raw_msglen:
+        return None
+    msglen = struct.unpack('>I', raw_msglen)[0]
+    # Read the message data
+    data = recvall(sock, msglen)
+    if not data:
+        return None
     return data.decode("utf-8", errors="replace")
 
 
@@ -57,12 +56,14 @@ def main() -> int:
                 line = line + "\n"
             # Send the entire line to the server as UTF-8 bytes
             sock.sendall(line.encode("utf-8"))
-            # Receive exactly ONE line from the server
+            # Receive the response from the server
             response = recv_response(sock)
             if response is None:
                 break
             # Print the response to standard output
-            print(response)
+            # Use sys.stdout.write to avoid adding an extra newline
+            sys.stdout.write(response)
+            sys.stdout.flush()
 
     finally:
         # Always close the socket (even if an exception occurred)

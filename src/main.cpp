@@ -12,6 +12,7 @@
 #include "GetCommand.h"
 #include "SearchCommand.h"
 #include "DeleteCommand.h"
+#include "PatchCommand.h"
 #include "RLECompressor.h"
 #include "LocalFileManeger.h"
 #include "App.h"
@@ -51,13 +52,15 @@ int main(int argc, char* argv[]) {
         GetCommand* GET = new GetCommand(&compressor, &outputD, fileManager);
         SearchCommand* SEARCH = new SearchCommand(&compressor, &outputD, fileManager);
         DeleteCommand* DELETE = new DeleteCommand(&compressor, &outputD, fileManager);
+        PatchCommand* PATCH = new PatchCommand(&compressor, &outputD, fileManager);
         // Create a map from command names (UPPERCASE strings) to ICommand*.
         map<string, ICommand*> commands;
         // insert the command into the map
-         commands["POST"] = POST;
-         commands["GET"] = GET;
-         commands["DELETE"] = DELETE;
-         commands["SEARCH"] = SEARCH;
+        commands["POST"] = POST;
+        commands["GET"] = GET;
+        commands["DELETE"] = DELETE;
+        commands["SEARCH"] = SEARCH;
+        commands["PATCH"] = PATCH;
         // Create an App instance for this specific client.
         // The App will use the commands map and the input/output devices.
         App app(commands, inputD, outputD);
@@ -66,9 +69,9 @@ int main(int argc, char* argv[]) {
         app.run();
         // After the loop ends, we should clean up the command objects.
         for (auto& pair : commands) {
-            delete pair.second; // Delete each ICommand* we created.
+            delete pair.second;
         }
-        // Finally, close the client socket.
+        // Close the client socket.
         ::close(clientSock);
     };
     // Create the TCP server object with the chosen port, executor, and handler.

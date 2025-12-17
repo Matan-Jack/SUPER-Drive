@@ -4,7 +4,7 @@
 #include <unistd.h>   
 #include <cstdlib>
 #include "TcpServer.h"  
-#include "SimpleExecutioner.h"
+#include "PollThreadExecutioner.h"
 #include "SocketInput.h"
 #include "SocketOutput.h"
 #include "ICommand.h"
@@ -37,7 +37,7 @@ int main(int argc, char* argv[]) {
     string basePath = driveEnv;
     LocalFileManeger::setDirPath(basePath);
     // Create an executor that will run each client handler in a separate thread.
-    SimpleExecutioner executor;
+    PollThreadExecutioner executor(3);
     // Define the client handler as a lambda function.
     // This function will be called for each accepted client socket.
     auto handler = [](int clientSock) {

@@ -3,10 +3,9 @@ const express = require('express');
 const router = express.Router();
 // import the imlementation of the requested functions from the controller unit 
 const {
-  createUser,
-  getUser
+  searchContent
 } = require('../controllers/searchController');
 //if a get command with the relative path /:query arrives, call get user
-router.get('/:query', getUser);
+router.get('/:query', searchContent);
 // export the router as router 
 module.exports = router;

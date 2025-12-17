@@ -28,14 +28,12 @@ void AddCommand::execute(const string& arg) {
     try {
         fileManeger->createFile(fileName, compressor->compress(content));
     } catch (invalid_argument ia) {
-        // Add for debugging
-        // cout << ia.what();
+        // Add for debugging: cout << ia.what();
         response res = {BAD_REQ, ia.what()};
         outputDevice->send(res.toString());
         return;
     } catch (runtime_error err) {
-        // Add for debugging
-        // cerr << err.what();
+        // Add for debugging: cerr << err.what();
         response res = {SERVER_ERROR, err.what()};
         outputDevice->send(res.toString());
     }

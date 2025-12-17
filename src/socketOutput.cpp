@@ -16,9 +16,9 @@ bool SocketOutput::send(const string& msg) {
     }
     // return a pointer to the internal buffer of the msg
     const char* buf = data.c_str();
-    // the number of bytes that already sent 
+
+    // first we send the size of the message as uint32_t in network byte order, then the actual message
     size_t total = 0, len = data.size();
-    // Send the size of the message before sending the actual message
     uint32_t msgSize = htonl(static_cast<uint32_t>(len));
     total = ::send(sockfd, &msgSize, sizeof(msgSize), 0);
     if (total != sizeof(msgSize)) {
@@ -34,8 +34,7 @@ bool SocketOutput::send(const string& msg) {
         if (n <= 0) { // error occurred or connection closed
             return false;
         }
-        // we make sure that all the msg is sent to the socket- even if send didnt move all of the msg in 1 time
-        total += static_cast<size_t>(n);
+        total += static_cast<size_t>(n); // update total bytes sent
     }
     return true;
 }

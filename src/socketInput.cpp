@@ -14,9 +14,7 @@ bool SocketInput::receive(string& line) {
     while (true) {
         // recv is reading 1 byte from the socket to ch
         ssize_t n = ::recv(sockfd, &ch, 1, 0);
-        if (n <= 0) {
-            // n == 0: connection closed
-            // n < 0 : error
+        if (n <= 0) { // error occurred or connection closed
             return false;
         }
         if (ch == '\n') {

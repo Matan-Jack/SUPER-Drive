@@ -8,32 +8,30 @@ PatchCommand::PatchCommand(ICompressor* comp, IOutputDevice* od, IFileManeger* f
 
 void PatchCommand::execute(const string& params) {
     string body = params;
-    if (body.empty()) {
-        outputDevice->send(BAD_REQ);
-        return;
-    }
-
+    // extract the flag
     string flag = Utilities::cutFirstWord(body);
 
     if (flag == "-name") {
         handleNamePatch(body);
     } else if (flag == "-content") {
         handleContentPatch(body);
-    } else {
+    } else { // Invalid flag
         outputDevice->send(BAD_REQ);
     }
 }
 
 void PatchCommand::handleNamePatch(string& params) {
+    // extract old and new names
     string oldName = Utilities::cutFirstWord(params);
-    string newName = params;
+    string newName = Utilities::cutFirstWord(params);
 
-    if (oldName.empty() || newName.empty()) {
+    if (!params.empty() || oldName.empty() || newName.empty()) { // Extra args or missing args
         outputDevice->send(BAD_REQ);
         return;
     }
 
     try {
+        // Attempt to change the file name with FileManeger
         fileManeger->changeFileName(oldName, newName);
         outputDevice->send(OK_STATUS);
     } catch (const invalid_argument& ia) {
@@ -48,14 +46,15 @@ void PatchCommand::handleNamePatch(string& params) {
 
 void PatchCommand::handleContentPatch(string& params) {
     string fileName = Utilities::cutFirstWord(params);
-    string newContent = params;
+    string newContent = params; // The rest is the new content
 
-    if (fileName.empty() || newContent.empty()) {
+    if (fileName.empty() || newContent.empty()) { // Missing args
         outputDevice->send(BAD_REQ);
         return;
     }
 
     try {
+        // Append the new content to the file using FileManeger
         fileManeger->writeToFile(fileName, compressor->compress(newContent));
         outputDevice->send(OK_STATUS);
     } catch (const invalid_argument& ia) {

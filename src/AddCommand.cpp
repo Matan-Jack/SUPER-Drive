@@ -15,8 +15,7 @@ AddCommand::AddCommand(ICompressor* comp, IOutputDevice* od, IFileManeger* fm)
 // Executes the 'add' command: compress content and write it to a file
 void AddCommand::execute(const string& arg) {
     if (arg.empty() || ' ' == arg[0]) {
-        response res = {BAD_REQ, "No file name or content provided."};
-        outputDevice->send(res.toString());
+        outputDevice->send(BAD_REQ);
         return;
     }
     // Split the file name and the content

@@ -14,4 +14,7 @@ public:
        "-content <file_name> <new_content>"
     */
     void execute(const std::string& params) override;
+private:
+    void handleNamePatch(std::string& params);
+    void handleContentPatch(std::string& params);
 };

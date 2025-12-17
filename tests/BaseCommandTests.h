@@ -25,7 +25,8 @@ public:
 
         // Clean test directory before each test
         for (auto& entry : filesystem::directory_iterator(dirPath)) {
-            filesystem::remove(entry.path());
+            if (entry.is_directory())  filesystem::remove_all(entry.path());
+            else filesystem::remove(entry.path());
         }
     }
 };

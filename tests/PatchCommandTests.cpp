@@ -10,15 +10,15 @@ class PatchCommandTests : public BaseCommandTests {};
 //-name
 
 /*
- Test 1: Rename existing file - 204 No Content
+ Test 1: Rename existing file - 200 Ok
  */
-TEST_F(PatchCommandTests, PatchName_RenameExisting_Returns204) {
+TEST_F(PatchCommandTests, PatchName_RenameExisting_Returns200) {
     MockFileManager mockFM;
     MockOutput mockOut;
     mockFM.createFile("f1", "hello");
     PatchCommand cmd(&comp, &mockOut, &mockFM);
     cmd.execute("-name f1 f2");
-    EXPECT_EQ(mockOut.getLastMessage(), "204 No Content");
+    EXPECT_EQ(mockOut.getLastMessage(), "200 Ok");
     EXPECT_FALSE(mockFM.fileExist("f1"));
     EXPECT_TRUE(mockFM.fileExist("f2"));
     EXPECT_EQ(mockFM.readFile("f2"), "hello");
@@ -68,15 +68,15 @@ TEST_F(PatchCommandTests, PatchName_TargetAlreadyExists_Returns400) {
 }
 
 /*
- Test 5: Rename same- 204 No Content
+ Test 5: Rename same- 200 Ok
  */
-TEST_F(PatchCommandTests, PatchName_SameOldAndNew_NoOp_Returns204) {
+TEST_F(PatchCommandTests, PatchName_SameOldAndNew_NoOp_Returns400) {
     MockFileManager mockFM;
     MockOutput mockOut;
     mockFM.createFile("same", "data");
     PatchCommand cmd(&comp, &mockOut, &mockFM);
     cmd.execute("-name same same");
-    EXPECT_EQ(mockOut.getLastMessage(), "204 No Content");
+    EXPECT_EQ(mockOut.getLastMessage(), "400 Bad Request");
     EXPECT_TRUE(mockFM.fileExist("same"));
     EXPECT_EQ(mockFM.readFile("same"), "data");
 }
@@ -91,7 +91,7 @@ TEST_F(PatchCommandTests, PatchName_SimilarNames_DoesNotAffectOthers) {
     mockFM.createFile("file1new", "B");
     PatchCommand cmd(&comp, &mockOut, &mockFM);
     cmd.execute("-name file1 file2");
-    EXPECT_EQ(mockOut.getLastMessage(), "204 No Content");
+    EXPECT_EQ(mockOut.getLastMessage(), "200 Ok");
     EXPECT_FALSE(mockFM.fileExist("file1"));
     EXPECT_TRUE(mockFM.fileExist("file2"));
     EXPECT_TRUE(mockFM.fileExist("file1new"));
@@ -101,13 +101,13 @@ TEST_F(PatchCommandTests, PatchName_SimilarNames_DoesNotAffectOthers) {
 /*
  Test 7: Rename allows special characters in names
  */
-TEST_F(PatchCommandTests, PatchName_SpecialChars_Returns204) {
+TEST_F(PatchCommandTests, PatchName_SpecialChars_Returns200) {
     MockFileManager mockFM;
     MockOutput mockOut;
     mockFM.createFile("@file!", "X");
     PatchCommand cmd(&comp, &mockOut, &mockFM);
     cmd.execute("-name @file! #new$");
-    EXPECT_EQ(mockOut.getLastMessage(), "204 No Content");
+    EXPECT_EQ(mockOut.getLastMessage(), "200 Ok");
     EXPECT_FALSE(mockFM.fileExist("@file!"));
     EXPECT_TRUE(mockFM.fileExist("#new$"));
     EXPECT_EQ(mockFM.readFile("#new$"), "X");
@@ -121,13 +121,13 @@ TEST_F(PatchCommandTests, PatchName_SpecialChars_Returns204) {
  Test 8: Append to existing file (no extra space inserted)
  "hello" + "world" => "helloworld"
  */
-TEST_F(PatchCommandTests, PatchContent_Append_NoSpaceInserted_Returns204) {
+TEST_F(PatchCommandTests, PatchContent_Append_NoSpaceInserted_Returns200) {
     MockFileManager mockFM;
     MockOutput mockOut;
     mockFM.createFile("f1", "hello");
     PatchCommand cmd(&comp, &mockOut, &mockFM);
     cmd.execute("-content f1 world");
-    EXPECT_EQ(mockOut.getLastMessage(), "204 No Content");
+    EXPECT_EQ(mockOut.getLastMessage(), "200 Ok");
     EXPECT_EQ(mockFM.readFile("f1"), "helloworld");
 }
 
@@ -136,52 +136,52 @@ TEST_F(PatchCommandTests, PatchContent_Append_NoSpaceInserted_Returns204) {
  "hello" + " world" => "hello world"
  the user creates this by typing TWO spaces after filename
  */
-TEST_F(PatchCommandTests, PatchContent_Append_LeadingSpacePreserved_Returns204) {
+TEST_F(PatchCommandTests, PatchContent_Append_LeadingSpacePreserved_Returns200) {
     MockFileManager mockFM;
     MockOutput mockOut;
     mockFM.createFile("f1", "hello");
     PatchCommand cmd(&comp, &mockOut, &mockFM);
     cmd.execute("-content f1  world"); // two spaces after f1
-    EXPECT_EQ(mockOut.getLastMessage(), "204 No Content");
+    EXPECT_EQ(mockOut.getLastMessage(), "200 Ok");
     EXPECT_EQ(mockFM.readFile("f1"), "hello world");
 }
 
 /*
  Test 10: Append multi-word content preserved exactly
  */
-TEST_F(PatchCommandTests, PatchContent_Append_MultiWord_Returns204) {
+TEST_F(PatchCommandTests, PatchContent_Append_MultiWord_Returns200) {
     MockFileManager mockFM;
     MockOutput mockOut;
     mockFM.createFile("story", "once");
     PatchCommand cmd(&comp, &mockOut, &mockFM);
     cmd.execute("-content story upon a time");
-    EXPECT_EQ(mockOut.getLastMessage(), "204 No Content");
+    EXPECT_EQ(mockOut.getLastMessage(), "200 Ok");
     EXPECT_EQ(mockFM.readFile("story"), "onceupon a time");
 }
 
 /*
  Test 11: Append preserves multiple consecutive spaces exactly
  */
-TEST_F(PatchCommandTests, PatchContent_Append_ExtraSpacesPreserved_Returns204) {
+TEST_F(PatchCommandTests, PatchContent_Append_ExtraSpacesPreserved_Returns200) {
     MockFileManager mockFM;
     MockOutput mockOut;
     mockFM.createFile("f1", "X");
     PatchCommand cmd(&comp, &mockOut, &mockFM);
     cmd.execute("-content f1    hi   there"); // multiple spaces after f1 and between words
-    EXPECT_EQ(mockOut.getLastMessage(), "204 No Content");
+    EXPECT_EQ(mockOut.getLastMessage(), "200 Ok");
     EXPECT_EQ(mockFM.readFile("f1"), "X   hi   there");
 }
 
 /*
  Test 12: Append special characters preserved
  */
-TEST_F(PatchCommandTests, PatchContent_Append_SpecialChars_Returns204) {
+TEST_F(PatchCommandTests, PatchContent_Append_SpecialChars_Returns200) {
     MockFileManager mockFM;
     MockOutput mockOut;
     mockFM.createFile("weird", "@@");
     PatchCommand cmd(&comp, &mockOut, &mockFM);
     cmd.execute("-content weird ###$$$!!!");
-    EXPECT_EQ(mockOut.getLastMessage(), "204 No Content");
+    EXPECT_EQ(mockOut.getLastMessage(), "200 Ok");
     EXPECT_EQ(mockFM.readFile("weird"), "@@###$$$!!!");
 }
 

@@ -27,12 +27,14 @@ string Utilities::removeLeading(const string& command, const string& name) {
 }
 
 string Utilities::cutFirstWord(string& str) {
+    // Extract the first word from the string and modify the original string to remove that word.
     istringstream iss(str);
     string first;
     iss >> first;
+    // Check if the entire string was just one word, if so, clear the string.
     if (str.size() == first.size()) str.clear();
+    // Else remove the first word and the following space from the original string.
     else str.erase(0, first.size()+1);
-    int spaces = 1, i = 0;
     return first;
 }
 

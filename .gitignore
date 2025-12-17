@@ -4,3 +4,4 @@ build/*
 *.o
 *.out
 src/test_*
+*.pdf

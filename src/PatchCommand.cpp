@@ -49,7 +49,7 @@ void PatchCommand::handleNamePatch(string& params) {
 void PatchCommand::handleContentReplace(string& params) {
     string fileName = Utilities::cutFirstWord(params);
     string newContent = params; // The rest is the new content
-    if (fileName.empty() || newContent.empty()) { // Missing args
+    if (fileName.empty() || newContent.empty() || !fileManeger->fileExist(fileName)) { // Missing args or file doesn't exist
         outputDevice->send(BAD_REQ);
         return;
     }

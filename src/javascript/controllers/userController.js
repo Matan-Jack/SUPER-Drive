@@ -16,7 +16,7 @@ function createUser(req, res) {
   }
 
   if (userService.findByCredentials(username, password)) {
-    return res.status(409).json({ error: 'Username already exists' });
+    return res.status(400).json({ error: 'Username already exists' });
   }
 
   const user = userService.createUser({ username, password, name, image });

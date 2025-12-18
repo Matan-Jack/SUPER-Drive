@@ -10,11 +10,14 @@ public:
      Patch Command expects params in the following format:
      - For changing file or directory name:
        "-name <old_file_name> <new_file_name>"
-     - For appending to the file new content:
+    - For replacing file content entirely:
        "-content <file_name> <new_content>"
+     - For appending to the file new content:
+       "-appeand <file_name> <new_content>"
     */
     void execute(const std::string& params) override;
 private:
     void handleNamePatch(std::string& params);
+    void handleContentReplace(string& params);
     void handleContentPatch(std::string& params);
 };

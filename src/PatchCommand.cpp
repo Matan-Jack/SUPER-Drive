@@ -14,6 +14,8 @@ void PatchCommand::execute(const string& params) {
     if (flag == "-name") {
         handleNamePatch(body);
     } else if (flag == "-content") {
+        handleContentReplace(body);
+    } else if (flag == "-appeand") {
         handleContentPatch(body);
     } else { // Invalid flag
         outputDevice->send(BAD_REQ);
@@ -41,6 +43,22 @@ void PatchCommand::handleNamePatch(string& params) {
         } else {
             outputDevice->send(BAD_REQ);
         }
+    }
+}
+
+void PatchCommand::handleContentReplace(string& params) {
+    string fileName = Utilities::cutFirstWord(params);
+    string newContent = params; // The rest is the new content
+    if (fileName.empty() || newContent.empty()) { // Missing args
+        outputDevice->send(BAD_REQ);
+        return;
+    }
+    try {
+        // Replace the file content using FileManeger
+        fileManeger->createFile(fileName, compressor->compress(newContent));
+        outputDevice->send(OK_STATUS);
+    } catch (const invalid_argument& ia) {
+        outputDevice->send(NOT_FOUND);
     }
 }
 

@@ -24,14 +24,9 @@ void App::run() {
     string command;
     // Read an entire line
     while (mInput.receive(command)) {
-        // Convert the line into tokens
-        vector<string> tokens = Utilities::getToken(command);
-        // Ignore empty input and return to the beginning of the loop
-        if (tokens.empty()) {
-            continue; 
-        }
-        // First token is the command name
-        string& name = tokens[0];
+        if (command.empty()) continue;
+        // Extract the command name (the first token)
+        string name = Utilities::cutFirstWord(command);
         toUpper(name);
         auto it = mCommands.find(name);
         // Unknown command, return 400 Bad Request and continue
@@ -41,7 +36,7 @@ void App::run() {
         }
         ICommand* cmd = it->second;
         // Prepare arguments string: everything except the first token (the command name)
-        string params = Utilities::removeLeading(command, name);
+        string& params = command;
         // Execute the command, letting the command itself validate the arguments
         cmd->execute(params);
     }

@@ -2,6 +2,15 @@
 // Response format (server -> client (web server)): [4 bytes length prefix][payload bytes...]
 // Requests (client -> server) are still line-based (must end with '\n').
 const net = require("net");
+
+let fileServerIp = null;
+let fileServerPort = null;
+
+function configure(ip, port) {
+  fileServerIp = ip;
+  fileServerPort = port;
+}
+
 /**
  * Read exactly N bytes from a TCP socket.
  * TCP is a stream, so 'data' events may deliver partial chunks.
@@ -55,12 +64,10 @@ function readExactly(socket, state, n) {
  * - return payload as UTF-8 string (raw)
  * NOTE: We assume the length prefix is big-endian (network byte order).
  *
- * @param {string} host
- * @param {number} port
  * @param {string} command
  * @returns {Promise<string>}
  */
-function sendCommandAndReceiveRaw(host, port, command) {
+function sendCommandAndReceiveRaw(command) {
   return new Promise((resolve, reject) => {
     const socket = new net.Socket();
     // Leftover buffer for cases where header+payload arrive together
@@ -100,7 +107,7 @@ function sendCommandAndReceiveRaw(host, port, command) {
       }
     });
     // Start connection
-    socket.connect(port, host);
+    socket.connect(fileServerPort, fileServerIp);
   });
 }
 /*
@@ -108,4 +115,4 @@ our function is an auxiliary model and it only exists within this file.
 No other file "sees" it, so in order for a web server to be able to use it,
 we must export it (i.e. "These are the things I agree that other files will use from me")
 */
-module.exports = { sendCommandAndReceiveRaw };
+module.exports = { sendCommandAndReceiveRaw, configure };

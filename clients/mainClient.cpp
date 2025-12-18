@@ -5,6 +5,19 @@
 #include <arpa/inet.h>  
 #include <unistd.h>     
 using namespace std;
+bool recvAll(int sockfd, void* buf, size_t len) {
+    char* p = static_cast<char*>(buf);
+    size_t received = 0;
+    while (received < len) {
+        ssize_t n = ::recv(sockfd, p + received, len - received, 0);
+        if (n <= 0) {
+            return false; // Connection closed or error
+        }
+        received += static_cast<size_t>(n);
+    }
+    return true;
+}
+
 int main(int argc, char* argv[]) {
     // Client expects: program <server_ip> <port>
     if (argc != 3) {
@@ -64,38 +77,28 @@ int main(int argc, char* argv[]) {
             }
             sentTotal += static_cast<size_t>(n);
         }
+        
         // Receive the response from the server.
-        // We don't know in advance how many bytes there are,
-        // so we read in a loop into a buffer and print everything.
-        // The protocol guarantees that each response from the server
-        bool gotAny = false;
-        while (true) {
-            char recvBuf[4096];
-            ssize_t n = ::recv(sockfd, recvBuf, sizeof(recvBuf), 0);
-            if (n < 0) {
-                // Error on socket
-                ::close(sockfd);
-                return 0;
-            }
-            if (n == 0) {
-                // Server closed the connection
-                ::close(sockfd);
-                return 0;
-            }
-            gotAny = true;
-            // Print exactly what we received, without adding anything
-            cout.write(recvBuf, n);
-            cout.flush();
-            // We assume that when recv() returns fewer bytes than the buffer size,
-            // the server has finished sending the current response and is now idle.
-            if (n < static_cast<ssize_t>(sizeof(recvBuf))) {
-                break;
-            }
-        }
-        // If somehow we didn't receive anything, we also stop.
-        if (!gotAny) {
+        // First, read the 4-byte message length.
+        uint32_t msgLen;
+        if (!recvAll(sockfd, &msgLen, sizeof(msgLen))) {
+            // Connection closed or error
             ::close(sockfd);
             return 0;
+        }
+        msgLen = ntohl(msgLen); // Convert from network to host byte order
+
+        // Now, read the message itself.
+        if (msgLen > 0) {
+            std::string msg(msgLen, '\0');
+            if (!recvAll(sockfd, &msg[0], msgLen)) {
+                // Connection closed or error
+                ::close(sockfd);
+                return 0;
+            }
+            // Print the received message
+            cout.write(msg.c_str(), msgLen);
+            cout.flush();
         }
     }
     ::close(sockfd);

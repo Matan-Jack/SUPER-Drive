@@ -46,14 +46,14 @@ protected:
  * ========================================================== */
 
 /*
- * Test 1 — createFile(newFile) returns true.
+ * TEST — createFile(newFile) returns true.
  */
 TEST_F(FileManagerTests, CreateFile_New_ReturnsTrue) {
     EXPECT_TRUE(fm->createFile("a.txt", "hello"));
 }
 
 /*
- * Test 2 — createFile (newFile) actually creates file on disk.
+ * TEST — createFile (newFile) actually creates file on disk.
  */
 TEST_F(FileManagerTests, CreateFile_New_CreatesFile) {
     fm->createFile("a.txt", "hello");
@@ -61,26 +61,12 @@ TEST_F(FileManagerTests, CreateFile_New_CreatesFile) {
 }
 
 /*
- * Test 3 — createFile writes correct content (verified RAW).
+ * TEST — createFile writes correct content (verified RAW).
  */
 TEST_F(FileManagerTests, CreateFile_New_WritesCorrectContent) {
     fm->createFile("a.txt", "hello");
     EXPECT_EQ(readRaw(dirPath + "/a.txt"), "hello");
 }
-
-/*
- * Test 4 — createFile(existing) throws invalid_argument.
- */
-TEST_F(FileManagerTests, CreateFile_Existing_ThrowsException) {
-    writeRaw(dirPath + "/a.txt", "old");
-    try {
-        fm->createFile("a.txt", "new");
-        FAIL() << "Expected invalid_argument for existing file";
-    } catch (const std::invalid_argument& e) {
-        EXPECT_STREQ(e.what(), "LocalFileManeger: File already exists");
-    }
-}
-
 
 /*
  * Test  — empty filename → throws invalid_argument.
@@ -96,7 +82,7 @@ TEST_F(FileManagerTests, CreateFile_EmptyName_ThrowsException) {
 }
 
 /*
- * Test 7 — folder traversal ("folder/x") must not be allowed.
+ * TEST — folder traversal ("folder/x") must not be allowed.
  */
 TEST_F(FileManagerTests, CreateFile_PathTraversal_NotAllowed) {
     // The implementation will throw a runtime_error because ofstream fails
@@ -114,7 +100,7 @@ TEST_F(FileManagerTests, CreateFile_PathTraversal_NotAllowed) {
  * ========================================================== */
 
 /*
- * Test 8 — fileExist returns true when file is present.
+ * TEST — fileExist returns true when file is present.
  */
 TEST_F(FileManagerTests, FileExist_TrueIfExists) {
     writeRaw(dirPath + "/x", "data");
@@ -122,7 +108,7 @@ TEST_F(FileManagerTests, FileExist_TrueIfExists) {
 }
 
 /*
- * Test 9 — fileExist returns false when file is missing.
+ * TEST — fileExist returns false when file is missing.
  */
 TEST_F(FileManagerTests, FileExist_FalseIfMissing) {
     EXPECT_FALSE(fm->fileExist("ghost"));
@@ -133,7 +119,7 @@ TEST_F(FileManagerTests, FileExist_FalseIfMissing) {
  * ========================================================== */
 
 /*
- * Test 10 — readFile returns exact content for real file.
+ * TEST — readFile returns exact content for real file.
  */
 TEST_F(FileManagerTests, ReadFile_Existing_ReturnsContent) {
     writeRaw(dirPath + "/f", "abc");
@@ -141,7 +127,7 @@ TEST_F(FileManagerTests, ReadFile_Existing_ReturnsContent) {
 }
 
 /*
- * Test 11 — readFile(missing) → throws invalid_argument.
+ * TEST — readFile(missing) → throws invalid_argument.
  */
 TEST_F(FileManagerTests, ReadFile_Missing_ThrowsInvalidArgument) {
     try {
@@ -154,7 +140,7 @@ TEST_F(FileManagerTests, ReadFile_Missing_ThrowsInvalidArgument) {
 }
 
 /*
- * Test 12 — readFile(empty file) returns "".
+ * TEST — readFile(empty file) returns "".
  */
 TEST_F(FileManagerTests, ReadFile_Empty_ReturnsEmptyString) {
     writeRaw(dirPath + "/empty", "");
@@ -168,7 +154,7 @@ TEST_F(FileManagerTests, ReadFile_Empty_ReturnsEmptyString) {
  * ========================================================== */
 
 /*
- * Test 13 — writeToFile appends to file and returns bytes written.
+ * TEST — writeToFile appends to file and returns bytes written.
  */
 TEST_F(FileManagerTests, WriteToFile_Append_ReturnsSize) {
     writeRaw(dirPath + "/t", "old");
@@ -176,7 +162,7 @@ TEST_F(FileManagerTests, WriteToFile_Append_ReturnsSize) {
 }
 
 /*
- * Test 14 — writeToFile must append content on disk (verified RAW).
+ * TEST — writeToFile must append content on disk (verified RAW).
  */
 TEST_F(FileManagerTests, WriteToFile_Append_WritesCorrectContent) {
     writeRaw(dirPath + "/t", "old");
@@ -186,7 +172,7 @@ TEST_F(FileManagerTests, WriteToFile_Append_WritesCorrectContent) {
 }
 
 /*
- * Test 15 — createFile overwrites an existing file, and does not throw an exception.
+ * TEST — createFile overwrites an existing file, and does not throw an exception.
  */
 TEST_F(FileManagerTests, CreateFile_Existing_OverwritesContent) {
     writeRaw(dirPath + "/a.txt", "old");
@@ -199,7 +185,7 @@ TEST_F(FileManagerTests, CreateFile_Existing_OverwritesContent) {
  * ========================================================== */
 
 
- // Test 17 — getFiles returns correct file count.
+ // TEST — getFiles returns correct file count.
  
 TEST_F(FileManagerTests, GetFiles_ReturnsCorrectCount) {
     writeRaw(dirPath + "/a.txt", "A");
@@ -210,7 +196,7 @@ TEST_F(FileManagerTests, GetFiles_ReturnsCorrectCount) {
 }
 
 
-// Test 18 — getFiles returns correct filename/content pairs.
+// TEST — getFiles returns correct filename/content pairs.
  
 TEST_F(FileManagerTests, GetFiles_ReturnsCorrectContent) {
     writeRaw(dirPath + "/a.txt", "A");
@@ -226,14 +212,14 @@ TEST_F(FileManagerTests, GetFiles_ReturnsCorrectContent) {
 }
 
 
-// Test 19 — getFiles on empty directory → empty vector.
+// TEST — getFiles on empty directory → empty vector.
  
 TEST_F(FileManagerTests, GetFiles_EmptyDirectory) {
     EXPECT_TRUE(fm->getFiles().empty());
 }
 
 
- // Test 20 — similar names must remain distinct (file vs file.txt).
+ // TEST — similar names must remain distinct (file vs file.txt).
  
 TEST_F(FileManagerTests, GetFiles_SimilarNamesDistinct) {
     writeRaw(dirPath + "/file", "A");
@@ -248,13 +234,13 @@ TEST_F(FileManagerTests, GetFiles_SimilarNamesDistinct) {
     EXPECT_EQ(m["file.txt"], "B");
 }
 
-// Test 21- We want to check that the new function does not fail, and that a folder is actually created and not a file.
+// TEST- We want to check that the new function does not fail, and that a folder is actually created and not a file.
 TEST_F(FileManagerTests, CreateDirectory_New_CreatesOnDisk) {
     EXPECT_TRUE(fm->createDirectory("d1"));
     EXPECT_TRUE(fs::is_directory(dirPath + "/d1"));
 }
 
-// Test 22 - We want to check that for a folder with an empty name - a specific error message will be thrown.
+// TEST - We want to check that for a folder with an empty name - a specific error message will be thrown.
 TEST_F(FileManagerTests, CreateDirectory_EmptyName_Throws) {
     try {
         fm->createDirectory("");
@@ -264,19 +250,19 @@ TEST_F(FileManagerTests, CreateDirectory_EmptyName_Throws) {
     }
 }
 
-// Test 23- For removeFile we want to make sure that if the file exists it was removed and we will get True
+// TEST- For removeFile we want to make sure that if the file exists it was removed and we will get True
 TEST_F(FileManagerTests, RemoveFile_Existing_Removes) {
     writeRaw(dirPath + "/x", "data");
     EXPECT_TRUE(fm->removeFile("x"));
     EXPECT_FALSE(fs::exists(dirPath + "/x"));
 }
 
-// Test 24- Removing a non-existent file will return False.
+// TEST- Removing a non-existent file will return False.
 TEST_F(FileManagerTests, RemoveFile_Missing_ReturnsFalse) {
     EXPECT_FALSE(fm->removeFile("ghost"));
 }
 
-// Test 25- Checks that using removeDirectory that use in remove_all deletes the entire folder and its contents.
+// TEST- Checks that using removeDirectory that use in remove_all deletes the entire folder and its contents.
 TEST_F(FileManagerTests, RemoveDirectory_Recursive_RemovesAll) {
     fm->createDirectory("d");
     writeRaw(dirPath + "/d/a.txt", "A");
@@ -286,7 +272,7 @@ TEST_F(FileManagerTests, RemoveDirectory_Recursive_RemovesAll) {
     EXPECT_FALSE(fs::exists(dirPath + "/d"));
 }
 
-//Test 26- If a folder does not exist (compared to removeFile which returns false), we throw an exception and therefore need to make sure
+//TEST- If a folder does not exist (compared to removeFile which returns false), we throw an exception and therefore need to make sure
 TEST_F(FileManagerTests, RemoveDirectory_Missing_Throws) {
     try {
         fm->removeDirectory("noDir");
@@ -296,7 +282,7 @@ TEST_F(FileManagerTests, RemoveDirectory_Missing_Throws) {
     }
 }
 
-//Test 27- We will check if by changing the file name - the new name no longer exists, the new one was created and exists and the data remained the same - meaning that changing the file name will not affect the content of the file.
+//TEST- We will check if by changing the file name - the new name no longer exists, the new one was created and exists and the data remained the same - meaning that changing the file name will not affect the content of the file.
 TEST_F(FileManagerTests, ChangeFileName_Existing_RenamesAndKeepsContent) {
     writeRaw(dirPath + "/old.txt", "DATA");
 
@@ -307,7 +293,7 @@ TEST_F(FileManagerTests, ChangeFileName_Existing_RenamesAndKeepsContent) {
     EXPECT_EQ(readRaw(dirPath + "/new.txt"), "DATA");
 }
 
-// Test 28 - If we try to rename a file that does not exist (i.e. the source file does not exist) we will throw an error and make sure we received it.
+// TEST - If we try to rename a file that does not exist (i.e. the source file does not exist) we will throw an error and make sure we received it.
 TEST_F(FileManagerTests, ChangeFileName_Missing_Throws) {
     try {
         fm->changeFileName("missing.txt", "new.txt");
@@ -317,7 +303,7 @@ TEST_F(FileManagerTests, ChangeFileName_Missing_Throws) {
     }
 }
 
-// Test 29- If we try to rename a file to the name of a file that already exists, we will throw an error and make sure we received it.
+// TEST- If we try to rename a file to the name of a file that already exists, we will throw an error and make sure we received it.
 TEST_F(FileManagerTests, ChangeFileName_TargetExists_Throws) {
     writeRaw(dirPath + "/a.txt", "A");
     writeRaw(dirPath + "/b.txt", "B");
@@ -329,7 +315,7 @@ TEST_F(FileManagerTests, ChangeFileName_TargetExists_Throws) {
     }
 }
 
-// Test 30 - expects to receive for GetFiles the files in folders and subfolders (we will only receive the file name and not the entire path)
+// TEST - expects to receive for GetFiles the files in folders and subfolders (we will only receive the file name and not the entire path)
 TEST_F(FileManagerTests, GetFiles_RecursiveIncludesSubDirFiles) {
     fm->createDirectory("sub");
     writeRaw(dirPath + "/root.txt", "R");

@@ -1,63 +1,81 @@
 #include "PatchCommand.h"
 #include "Utilities.h"
+#include <stdexcept>
 using namespace std;
+
 PatchCommand::PatchCommand(ICompressor* comp, IOutputDevice* od, IFileManeger* fm)
     : FileHandleCommand(comp, od, fm) {}
 
 void PatchCommand::execute(const string& params) {
-    // Implementation for patching a file based on params
-    // Check if chaninge content or name
-    response res = {"", ""};
-    if (params.empty()) { // No parameters provided
-        res.status = "400 Bad Request";
-        res.msg = "No parameters provided for patching.";
-        outputDevice->send(res.toString());
+    string body = params;
+    // extract the flag
+    string flag = Utilities::cutFirstWord(body);
+
+    if (flag == "-name") {
+        handleNamePatch(body);
+    } else if (flag == "-content") {
+        handleContentReplace(body);
+    } else if (flag == "-appeand") {
+        handleContentPatch(body);
+    } else { // Invalid flag
+        outputDevice->send(BAD_REQ);
+    }
+}
+
+void PatchCommand::handleNamePatch(string& params) {
+    // extract old and new names
+    string oldName = Utilities::cutFirstWord(params);
+    string newName = Utilities::cutFirstWord(params);
+
+    if (!params.empty() || oldName.empty() || newName.empty()) { // Extra args or missing args
+        outputDevice->send(BAD_REQ);
         return;
     }
-    string body = params;
-    // Extract the flag from the parameters
-    string flag = Utilities::cutFirstWord(body);
-    if ("-name" == flag) { // Change name
-        string oldName = Utilities::cutFirstWord(body), newName = body;
-        // Validate names
-        if (oldName.empty() || newName.empty()) {
-            res.status = "400 Bad Request";
-            res.msg = "No old file name provided.";
-            // Must return here, unable to proceed
-            outputDevice->send(res.toString());
-            return;
+
+    try {
+        // Attempt to change the file name with FileManeger
+        fileManeger->changeFileName(oldName, newName);
+        outputDevice->send(OK_STATUS);
+    } catch (const invalid_argument& ia) {
+        string what = ia.what();
+        if (what.find("No such file") != string::npos) {
+            outputDevice->send(NOT_FOUND);
+        } else {
+            outputDevice->send(BAD_REQ);
         }
-        try {
-            fileManeger->changeFileName(oldName, newName);
-            res.status = "200 OK";
-            res.msg = "File name changed successfully.";
-        } catch (invalid_argument& ia) {
-            // If something went wrong in the renaming
-            string what = ia.what();
-            // Check if the error was due to file not found or other reasons
-            res.status = what.find("No such file: " + oldName) ?  "404 Not Found" : "400 Bad Request";
-            res.msg = what;
-        }
-    } else if ("-content" == flag) { // Change content
-        string fileName = Utilities::cutFirstWord(body), newContent = body;
-        if (fileName.empty() || newContent.empty()) { // Validate inputs
-            res.status = "400 Bad Request";
-            res.msg = "No file name or new content provided.";
-            // Must return here, unable to proceed
-            outputDevice->send(res.toString());
-            return;
-        }
-        try { // Try to write the new content to the file
-            fileManeger->writeToFile(fileName, compressor->compress(newContent));
-            res.status = "200 OK";
-            res.msg = "File content updated successfully.";
-        } catch (invalid_argument& ia) {
-            res.status = "404 Not Found";
-            res.msg = ia.what();
-        }
-    } else {
-        res.status = "400 Bad Request";
-        res.msg = "Invalid flag provided for patching.";
     }
-    outputDevice->send(res.toString());
+}
+
+void PatchCommand::handleContentReplace(string& params) {
+    string fileName = Utilities::cutFirstWord(params);
+    string newContent = params; // The rest is the new content
+    if (fileName.empty() || newContent.empty() || !fileManeger->fileExist(fileName)) { // Missing args or file doesn't exist
+        outputDevice->send(BAD_REQ);
+        return;
+    }
+    try {
+        // Replace the file content using FileManeger
+        fileManeger->createFile(fileName, compressor->compress(newContent));
+        outputDevice->send(OK_STATUS);
+    } catch (const invalid_argument& ia) {
+        outputDevice->send(NOT_FOUND);
+    }
+}
+
+void PatchCommand::handleContentPatch(string& params) {
+    string fileName = Utilities::cutFirstWord(params);
+    string newContent = params; // The rest is the new content
+
+    if (fileName.empty() || newContent.empty()) { // Missing args
+        outputDevice->send(BAD_REQ);
+        return;
+    }
+
+    try {
+        // Append the new content to the file using FileManeger
+        fileManeger->writeToFile(fileName, compressor->compress(newContent));
+        outputDevice->send(OK_STATUS);
+    } catch (const invalid_argument& ia) {
+        outputDevice->send(NOT_FOUND);
+    }
 }

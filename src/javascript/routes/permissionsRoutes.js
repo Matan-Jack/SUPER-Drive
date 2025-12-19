@@ -6,7 +6,7 @@ const {
   setPermissions,
   updatePermissions,
   deletePermissions
-} = require('../controllers/filesController');
+} = require('../controllers/permissionsController');
 
 // GET /api/files/:id/permissions
 router.get('/', getPermissions);

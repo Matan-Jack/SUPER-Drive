@@ -78,7 +78,7 @@ async function patchContent(id, content) {
     throw new Error("No such file");
   }
 
-  // File content is exactly one line
+  // File content must be exactly one line
   const singleLineContent = content.split('\n')[0];
 
   // Delete existing file from file server
@@ -87,7 +87,7 @@ async function patchContent(id, content) {
     throw new Error("Failed to delete old content");
   }
 
-  // Recreate file with new content (single line only)
+  // Recreate file with new content
   raw = await sendCommandAndReceiveRaw(
     `POST ${file.fileServerId} ${singleLineContent}`
   );
@@ -121,7 +121,7 @@ module.exports = {
   createFile,
   createDir,
   getFileById, 
-  nodeExist, 
+  nodeExist,
   deleteNode,
   getFileContent,
   patchContent, 

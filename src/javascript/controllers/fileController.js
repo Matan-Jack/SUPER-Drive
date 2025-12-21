@@ -1,5 +1,9 @@
-const { sendCommandAndReceiveRaw } = require('../services/communicationModule');
-const { createFile, createDir, getChildren, getFileById, deleteNode, patchContent } = require('../services/fileServices');
+const { createFile,
+        createDir,
+        getChildren, 
+        getFileById, 
+        deleteNode, 
+        patchContent } = require('../services/fileServices');
 
 
 // POST api/files
@@ -178,7 +182,7 @@ async function deleteFile(req, res, next) {
 }
 
 module.exports = {
-  createFile,
+  postFile,
   getFiles,
   getFile,
   patchFile,

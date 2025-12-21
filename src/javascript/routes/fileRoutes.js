@@ -1,17 +1,17 @@
 const express = require('express');
 //create router for users, meaning if the url starts with api/user get here
-const permissionRoutes = require('./permissionRoutes');
+const permissionRoutes = require('../routes/permissionRoutes');
 const router = express.Router({ mergeParams: true });
 // import the imlementation of the requested functions from the controller unit 
 const {
-  createFile,
+  postFiles,
   getFiles,
   getFile,
   patchFile,
   deleteFile,
 } = require('../controllers/filesController');
 //if a post command with the relative path / arrives, call create file
-router.post('/', createFile);
+router.post('/', postFile);
 //if a get command with the relative path / arrives, call get files
 router.get('/', getFiles);
 //if a get command with the relative path /:id arrives, call get info

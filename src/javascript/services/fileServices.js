@@ -15,8 +15,13 @@ function getFileById(id) {
   return files.get(id);
 }
 
+function fileExists(id) {
+  return files.has(id);
+}
+
 module.exports = {
-  createFile,
   files,
-  getFileById
+  createFile,
+  getFileById, 
+  fileExists,
 };

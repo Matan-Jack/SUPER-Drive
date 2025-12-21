@@ -5,3 +5,4 @@ build/*
 *.out
 src/test_*
 *.pdf
+src/javascript/node_modules/

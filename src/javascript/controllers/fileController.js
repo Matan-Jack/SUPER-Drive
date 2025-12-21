@@ -1,88 +1,56 @@
 const { sendCommandAndReceiveRaw } = require('../services/communicationModule');
-const { fileServices } = require('../services/fileServices');
+const { createFile, createDir, getChildren, getFileById, deleteNode, patchContent } = require('../services/fileServices');
 
 
-/**
- * POST /api/files
- */
-async function createFile(req, res, next) {
-  const { name, content, type, ppid } = req.body;
-  const uid = req.headers['x-user-id'];
-    if (uid) {
-    res.setHeader('x-user-id', uid);
-    }
-  if (!name) {
-    return res.status(400).json({ error: 'Missing file name' });
-  }
-  if (ppid) {
-    try {
-      const parent = fileServices.getFileById(ppid);
-      if (!parent) {
-        return res.status(404).json({ error: 'Parent not found' });
-      }
-      if (parent.type !== 'folder') {
-        return res.status(400).json({ error: 'Parent is not a folder' });
-      }
-      const file = fileServices.createFile({ name, type: 'file', parentId: ppid, ownerId: uid });
-      while (parent.parentId) {
-        parent = fileServices.getFileById(parent.parentId)
-        if (parent.type !== 'folder') {
-          return res.status(400).json({ error: 'Parent is not a folder' });
-        }
-      }
-
-    } catch (err) {
-      next(err);
-    }
-  } 
-
-
-  if (type === 'folder') {
-    try {
-      const file = fileServices.createFile({ name, type: 'folder', ownerId: uid  });
-      const command = `POST ${name}`;
-      const raw = await sendCommandAndReceiveRaw(command);
-
-      if (!raw.startsWith('200')) {
-      }
-
-      res.status(201).send();
-    } catch (err) {
-      next(err);
-    }
-  }
+// POST api/files
+async function postFile(req, res) {
   try {
-    const file = fileServices.createFile({ name, type: 'file', ownerId: uid,  });
-    const command = `POST ${name} ${content || ''}`;
-    const raw = await sendCommandAndReceiveRaw(command);
+    const { name, parentId, type } = req.body;
+    const ownerId = req.headers['x-user-id'];
+    // if no owner not allowed: if (!ownerId) return res.status(400).json({ error: "Missing user ID" });
 
-    if (!raw.startsWith('200')) {
-      return res.status(500).json({ error: 'File server error' });
+    // Validate input
+    if (!name || typeof name !== "string" || name.trim() === "") {
+      return res.status(400).json({ error: "Invalid file name" });
     }
 
-    res.status(201).send();
+    let parent = null;
+    if (parentId) {
+      // Check if parent exists and is a directory
+      parent = getFileById(parentId);
+      if (!parent) {
+        return res.status(404).json({ error: "Parent directory not found" });
+      }
+      if (parent.type !== "dir") {
+        return res.status(400).json({ error: "Parent ID is not a directory" });
+      }
+    }
+
+    // Call service to create file
+    let node = null;
+    if (!type || type === 'file') node = await createFile({ name, parentId, ownerId });
+    else if (type === 'dir') node = await createDir({ name, parentId, ownerId });
+    else return res.status(400).json({ error: "Invalid node type" });
+
+    // Return success
+    return res.status(201).json({ file: node });
+
   } catch (err) {
-    next(err);
+    console.error("Error creating file:", err);
+    return res.status(500).json({ error: "Internal server error" });
   }
 }
 
-/**
+
+/*
  * GET /api/files
  */
 async function getFiles(req, res, next) {
   try {
-    const raw = await sendCommandAndReceiveRaw('LS');
-
-    if (raw.startsWith('404')) {
-      return res.status(200).json([]);
-    }
-
-    const [, body] = raw.split('\n\n');
-    const files = body ? body.split(' ').filter(Boolean) : [];
-
-    res.status(200).json(files);
+    const topLevelFiles = getChildren(); // Empty call refer to root
+    res.status(200).json(topLevelFiles);
   } catch (err) {
-    next(err);
+    res.status(500).json({ error : "Internal Server Error"});
   }
 }
 
@@ -93,65 +61,119 @@ async function getFile(req, res, next) {
   const { id } = req.params;
 
   try {
-    const raw = await sendCommandAndReceiveRaw(`GET ${id}`);
-
-    if (raw.startsWith('404')) {
-      return res.status(404).json({ error: 'File not found' });
+    const node = getFileById(id);
+    if (!node) {
+      return res.status(404).json({ error: "Node not found" });
     }
 
-    if (!raw.startsWith('200')) {
-      return res.status(500).json({ error: 'File server error' });
+    if (node.type === 'file') {
+      // Use your service function to get content
+      const content = await getFileContent(id);
+      return res.status(200).json({ metadata: node, content });
+    } else {
+      // Directory node
+      return res.status(200).json(node);
     }
 
-    const [, content] = raw.split('\n\n');
-    res.status(200).json({ id, content });
   } catch (err) {
-    next(err);
+    console.error(err);
+    return res.status(500).json({ error: "Internal Server Error" });
   }
 }
 
 /**
  * PATCH /api/files/:id
  */
-async function editFile(req, res, next) {
+// PATCH /files/:id
+async function patchFile(req, res) {
+  // Extract route param
   const { id } = req.params;
-  const { content } = req.body;
 
-  if (content === undefined) {
-    return res.status(400).json({ error: 'Missing content' });
+  // Extract allowed patch fields
+  const { name, parentId, content } = req.body;
+
+  // Owner comes from header (auth already done earlier)
+  const ownerId = req.headers['x-user-id'];
+  res.set('x-user-id', ownerId);
+
+  // Fetch node metadata from JS filesystem
+  const node = getFileById(id);
+  if (!node) {
+    // Node does not exist
+    return res.status(404).json({ error: "Node not found" });
   }
 
   try {
-    const raw = await sendCommandAndReceiveRaw(
-      `PATCH -content ${id} ${content}`
-    );
+    /* ---------- PATCH NAME ---------- */
+    if (name !== undefined) {
+      // Validate name
+      if (typeof name !== "string" || name.trim() === "") {
+        return res.status(400).json({ error: "Invalid name" });
+      }
 
-    if (raw.startsWith('404')) {
-      return res.status(404).json({ error: 'File not found' });
+      // Update metadata only (JS server)
+      node.name = name;
     }
 
-    res.status(204).send();
+    /* ---------- PATCH PARENT ---------- */
+    if (parentId !== undefined) {
+      // Validate new parent
+      const newParent = getFileById(parentId);
+      if (!newParent || newParent.type !== "dir") {
+        return res.status(400).json({ error: "Invalid parent directory" });
+      }
+
+      // Remove from old parent if exists
+      const oldParent = getFileById(node.parentId);
+      if (oldParent) {
+        oldParent.removeChild(id);
+      }
+
+      // Attach to new parent
+      newParent.addChild(id);
+      node.parentId = parentId;
+    }
+
+    /* ---------- PATCH CONTENT (FILES ONLY) ---------- */
+    if (content !== undefined) {
+      // Only files may have content
+      if (node.type !== "file") {
+        return res.status(400).json({ error: "Only files have content" });
+      }
+
+      // Validate content type
+      if (typeof content !== "string" || content.trim() === "") {
+        return res.status(400).json({ error: "Content must be a non-empty string" });
+      }
+
+      // File server cannot PATCH → service handles delete + post
+      await patchContent(id, content);
+    }
+
+    // Successful patch
+    return res.status(200).json(node);
+
   } catch (err) {
-    next(err);
+    console.error(err);
+    return res.status(500).json({ error: "Internal Server Error" });
   }
 }
+
 
 /**
  * DELETE /api/files/:id
  */
 async function deleteFile(req, res, next) {
   const { id } = req.params;
-
+  if (!getFileById(id)) {
+    return res.status(404).json({ "error" : "File Or Directory Not Found"});
+  }
   try {
-    const raw = await sendCommandAndReceiveRaw(`DEL ${id}`);
-
-    if (raw.startsWith('404')) {
-      return res.status(404).json({ error: 'File not found' });
-    }
-
-    res.status(204).send();
+    await deleteNode(id);
+    return res.sendStatus(204);
   } catch (err) {
-    next(err);
+    console.error(err);
+    return res.status(500).json({ error: "Internal Server Error" });
   }
 }
 
@@ -159,6 +181,6 @@ module.exports = {
   createFile,
   getFiles,
   getFile,
-  editFile,
+  patchFile,
   deleteFile
 };

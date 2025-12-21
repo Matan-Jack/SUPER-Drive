@@ -1,14 +1,50 @@
 
-//the fields that a file needs to have
-class File {
-  constructor({ id, name, type, parentId, ownerId }) {
+/*
+  The Node class represents a generic node in a file system hierarchy.
+  Its have:
+    - id: Unique identifier for the node
+    - name: Name of the file or directory
+    - parentId: Identifier of the parent directory
+    - type: Type of the node ("file" or "dir")
+*/
+class Node {
+  constructor(id, name, parentId, ownerID, type) {
     this.id = id;
     this.name = name;
-    this.type = type; // 'file' or 'folder'
-    this.parentId = parentId || null; // null indicates root level
-    this.ownerId = ownerId;
-    this.permissions = []; // Start with empty permissions
+    this.parentId = parentId;
+    this.ownerID = ownerID;
+    this.permissions = {};
+    this.type = type;
+  }
+}
+/*
+  The FileNode class represents a file in the file system.
+  It extends the Node class and adds:
+    - fileServerId: Identifier for the file server where the file is stored
+*/
+class FileNode extends Node {
+  constructor(id, name, parentId, ownerID, fileServerId) {
+    super(id, name, parentId, ownerID, "file");
+    this.fileServerId = fileServerId;
+  }
+}
+/*  The DirectoryNode class represents a directory in the file system.
+  It extends the Node class and adds:
+    - children: A set of child node identifiers contained within the directory
+*/
+class DirectoryNode extends Node {
+  constructor(id, name, parentId, ownerID) {
+    super(id, name, parentId, ownerID, "dir");
+    this.children = new Set();
+  }
+
+  addChild(nodeId) {
+    this.children.add(nodeId);
+  }
+
+  removeChild(nodeId) {
+    this.children.delete(nodeId);
   }
 }
 
-module.exports = File;
+module.exports = { FileNode, DirectoryNode };

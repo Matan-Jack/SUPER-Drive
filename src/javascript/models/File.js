@@ -13,7 +13,7 @@ class Node {
     this.name = name;
     this.parentId = parentId;
     this.ownerID = ownerID;
-    this.permissions = {};
+    this.permissions = new Map();
     this.type = type;
   }
 }

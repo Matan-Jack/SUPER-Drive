@@ -14,29 +14,25 @@ const { fileExists } = require('../services/fileServices');
  * Retrieves the permissions for a given file ID.
  */
 function getPermissionsHandler(req, res) {
+    const uId = req.headers['x-user-id'];
+    if (uId) res.setHeader('x-user-id', uId);
+
     const { id } = req.params;
-    if (!fileExists(id)) {
+    const permissions = getPermissions(id);
+    if (!permissions) {
         return res.status(404).json({ error: 'File not found' });
     }
 
-    const permissions = getPermissions(id);
-    const ownerId = getOwnerID(id);
-
-    res.status(200).json({ id, ownerId, permissions });
+    res.status(200).json(permissions);
 }
 
-/**
+/*
  * Handles POST /api/files/:id/permissions
  * Creates a new permission entry for a user on a file.
  */
 function setPermissionsHandler(req, res) {
     const uId = req.headers['x-user-id'];
     if (uId) res.setHeader('x-user-id', uId);
-
-    const { id } = req.params;
-    if (!fileExists(id)) {
-        return res.status(404).json({ error: 'File not found' });
-    }
 
     const { pId, permissions } = req.body;
     // Check that pId and permissions are provided
@@ -51,6 +47,11 @@ function setPermissionsHandler(req, res) {
     if (!userExists(pId)) {
         return res.status(404).json({ error: 'User specified by pId not found' });
     }
+    // Validate existence
+    const { id } = req.params;
+    if (!fileExists(id)) {
+        return res.status(404).json({ error: 'File not found' });
+    }
 
     const result = setPermissions(id, pId, permissions);
     if (!result) {
@@ -61,7 +62,7 @@ function setPermissionsHandler(req, res) {
     res.status(201).json({ message: 'Permissions created successfully' });
 }
 
-/**
+/*
  * Handles PATCH /api/files/:id/permissions/:pId
  * Updates the permissions for a given user on a file.
  */

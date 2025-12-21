@@ -43,8 +43,7 @@ function updatePermissions(fileId, pId, permissionsToUpdate) {
 function removePermissions(fileId, pId) {
   const file = getFileById(fileId);
   if (file && pId in file.permissions) {
-    delete file.permissions[pId];
-    return true;
+    return file.permissions.delete(pId);
   }
   return false;
 }

@@ -125,5 +125,6 @@ module.exports = {
   deleteNode,
   getFileContent,
   patchContent, 
-  getChildren
+  getChildren,
+  fileExists
 };

@@ -7,7 +7,7 @@ const {
   createFile,
   getFiles,
   getFile,
-  editFile,
+  patchFile,
   deleteFile,
 } = require('../controllers/filesController');
 //if a post command with the relative path / arrives, call create file
@@ -17,7 +17,7 @@ router.get('/', getFiles);
 //if a get command with the relative path /:id arrives, call get info
 router.get('/:id', getFile);
 //if a patch command with the relative path /:id arrives, call edit file
-router.patch('/:id', editFile);
+router.patch('/:id', patchFile);
 //if a delete command with the relative path /:id arrives, call delete file
 router.delete('/:id', deleteFile);
 // use an internal mounting to the permissions route

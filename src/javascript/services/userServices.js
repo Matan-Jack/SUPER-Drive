@@ -38,5 +38,6 @@ function findByUsername(username) {
 module.exports = {
   createUser,
   getUserById,
-  findByCredentials
+  findByCredentials,
+  findByUsername
 };

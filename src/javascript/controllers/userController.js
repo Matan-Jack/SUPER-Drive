@@ -15,7 +15,7 @@ function createUser(req, res) {
     return res.status(400).json({ error: 'Invalid data type' });
   }
 
-  if (userService.findByCredentials(username, password)) {
+  if (userService.findByUsername(username)) {
     return res.status(400).json({ error: 'Username already exists' });
   }
 

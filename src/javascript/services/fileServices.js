@@ -1,12 +1,14 @@
 const { randomUUID } = require('crypto');
-const User = require('../models/File');
+const File = require('../models/File');
+const { sendCommandAndReceiveRaw } = require('./communicationModule');
 
 // In-memory storage (Single Source of Truth)
 const files = new Map();
 
-function createFile({ name, path, ownerId, permissions, isPublic, content }) {
+async function createFile({ name, type, parentId, ownerId }) {
   const id = randomUUID();
-  const file = new File({ id, name, path, ownerId, permissions, isPublic, content });
+  const file = new File({ id, name, type, parentId, ownerId });
+  
   files.set(id, file);
   return file;
 };

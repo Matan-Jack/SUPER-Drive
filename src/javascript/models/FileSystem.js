@@ -5,7 +5,7 @@ const { FileNode, DirectoryNode } = require("./File");
 class FileSystem {
   constructor() {
     // Create the root directory
-    this.root = new DirectoryNode("root", "root", null);
+    this.root = new DirectoryNode("root", "/", null);
     this.nodes = new Map();
     this.nodes.set(this.root.id, this.root);
   }
@@ -13,18 +13,18 @@ class FileSystem {
   addNode(node) {
     // Add the new node to the map
     this.nodes.set(node.id, node);
-    if (node.parentId) {
-      const parent = this.nodes.get(node.parentId);
-      if (parent && parent instanceof DirectoryNode) {
-        parent.addChild(node.id);
-      } 
-      else {
-        console.error(`Parent directory ${parent} not found or invalid`);
-        this.nodes['root'].addChild(node.id);
+    let parent = this.nodes.get(node.parentId);
+
+    // If parent doesn't exist or isn't a directory, default to root
+    if (!parent || !(parent instanceof DirectoryNode)) {
+      if (node.parentId && node.parentId !== this.root.id) {
+        console.error(`Parent directory ${node.parentId} not found or invalid, defaulting to root.`);
       }
-    } else {
-        this.nodes['root'].addChild(node.id);
+      parent = this.root;
+      node.parentId = this.root.id; // Explicitly set parentId on the node
     }
+
+    parent.addChild(node.id);
   }
 
   getNodeById(id) {
@@ -46,7 +46,7 @@ class FileSystem {
                     parent.removeChild(id);
                 }
             } else {
-                this.nodes['root'].removeChild(id);
+                this.nodes.get('root').removeChild(id);
             }
             // Finally, remove the node itself
             this.nodes.delete(id);

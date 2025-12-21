@@ -18,10 +18,10 @@ function getOwnerID(fileId) {
 function setPermissions(fileId, pId, newPermissions) {
   const file = getFileById(fileId);
   // Fail if file not found or if permission already exists for this pId
-  if (!file || pId in file.permissions) {
+  if (!file || file.permissions.has(pId)) {
     return false;
   }
-  file.permissions[pId] = newPermissions;
+  file.permissions.set(pId, newPermissions); // Changed to set for Map
   return true;
 }
 
@@ -33,16 +33,16 @@ function setPermissions(fileId, pId, newPermissions) {
 function updatePermissions(fileId, pId, permissionsToUpdate) {
   const file = getFileById(fileId);
   // Fail if file not found or if permission does NOT exist for this pId
-  if (!file || !(pId in file.permissions)) {
+  if (!file || !file.permissions.has(pId)) {
     return false;
   }
-  file.permissions[pId] = permissionsToUpdate;
+  file.permissions.set(pId, permissionsToUpdate); // Changed to set for Map
   return true;
 }
 
 function removePermissions(fileId, pId) {
   const file = getFileById(fileId);
-  if (file && pId in file.permissions) {
+  if (file && file.permissions.has(pId)) {
     return file.permissions.delete(pId);
   }
   return false;

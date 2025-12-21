@@ -2,7 +2,6 @@ const { randomUUID } = require('crypto');
 const {FileNode, DirectoryNode} = require('../models/File');
 const { FileSystem } = require('../models/FileSystem');
 const { sendCommandAndReceiveRaw } = require('./communicationModule');
-const { error } = require('console');
 
 // In-memory storage (Single Source of Truth)
 const fs = new FileSystem()
@@ -10,8 +9,9 @@ const fs = new FileSystem()
 async function createFile({ name, parentId, ownerId, content }) {
   const id = randomUUID();
   const fId = randomUUID();
+  console.log(content);
   const raw = await sendCommandAndReceiveRaw(`POST ${fId} ${content}`);
-  if (raw === "201 Created") {  
+  if (raw.startsWith("201")) {  
     const file = new FileNode(id, name, parentId, ownerId, fId);
     fs.addNode(file);
     return file;
@@ -98,8 +98,8 @@ async function patchContent(id, content) {
 }
 
 
-function nodeExist(id) {
-  return id in fs.nodes;
+function nodeExists(id) {
+  return fs.nodes.has(id);
 }
 function getChildren(dirId) {
   // Default to root if no ID provided
@@ -113,18 +113,13 @@ function getChildren(dirId) {
   return [...dirNode.children].map(id => fs.getNodeById(id));
 }
 
-function fileExists(id) {
-  return files.has(id);
-}
-
 module.exports = {
   createFile,
   createDir,
   getFileById, 
-  nodeExist,
+  nodeExists,
   deleteNode,
   getFileContent,
   patchContent, 
-  getChildren,
-  fileExists
+  getChildren
 };

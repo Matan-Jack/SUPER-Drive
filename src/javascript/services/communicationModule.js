@@ -69,8 +69,11 @@ function readExactly(socket, state, n) {
  */
 function sendCommandAndReceiveRaw(command) {
   return new Promise((resolve, reject) => {
+    console.log(`Attempting to connect to: ${fileServerIp}:${fileServerPort}`);
+    if (!fileServerIp || !fileServerPort) {
+        return reject(new Error("File server IP or port not configured."));
+    }
     const socket = new net.Socket();
-    // Leftover buffer for cases where header+payload arrive together
     const state = { buffer: Buffer.alloc(0) };
     let done = false;
     function finishOk(value) {
@@ -86,20 +89,23 @@ function sendCommandAndReceiveRaw(command) {
       reject(err);
     }
     socket.on("error", (err) => {
+      console.error("Socket Error:", err); // DEBUGGING
       finishErr(err);
     });
+    socket.on('timeout', () => {
+      console.error('Socket connection timed out.');
+      finishErr(new Error('Connection timed out.'));
+    });
+    socket.setTimeout(5000); // 5 second timeout
     socket.on("connect", async () => {
+      console.log("Socket connected successfully.");
+      socket.setTimeout(0); // Clear the timeout on successful connection
       try {
-        // Server reads line-based commands - ensure newline
         const msg = command.endsWith("\n") ? command : command + "\n";
         socket.write(msg);
-        //Read 4-byte length prefix
         const lenBuf = await readExactly(socket, state, 4);
-        // Parse uint32 length (big-endian / network order)
         const payloadLen = lenBuf.readUInt32BE(0);
-        // Read exactly payloadLen bytes
         const payloadBuf = await readExactly(socket, state, payloadLen);
-        // Convert to string and return (raw)
         const raw = payloadBuf.toString("utf-8");
         finishOk(raw);
       } catch (e) {

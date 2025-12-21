@@ -2,6 +2,7 @@ const { createFile,
         createDir,
         getChildren, 
         getFileById, 
+        getFileContent, 
         deleteNode, 
         patchContent } = require('../services/fileServices');
 
@@ -9,7 +10,7 @@ const { createFile,
 // POST api/files
 async function postFile(req, res) {
   try {
-    const { name, parentId, type } = req.body;
+    const { name, parentId, type, content } = req.body;
     const ownerId = req.headers['x-user-id'];
     // if no owner not allowed: if (!ownerId) return res.status(400).json({ error: "Missing user ID" });
 
@@ -17,7 +18,7 @@ async function postFile(req, res) {
     if (!name || typeof name !== "string" || name.trim() === "") {
       return res.status(400).json({ error: "Invalid file name" });
     }
-
+    
     let parent = null;
     if (parentId) {
       // Check if parent exists and is a directory
@@ -29,11 +30,18 @@ async function postFile(req, res) {
         return res.status(400).json({ error: "Parent ID is not a directory" });
       }
     }
-
+    
     // Call service to create file
     let node = null;
-    if (!type || type === 'file') node = await createFile({ name, parentId, ownerId });
-    else if (type === 'dir') node = await createDir({ name, parentId, ownerId });
+    if (!type || type === 'file') {
+      if (!content || typeof content !== "string" || content.trim() === "") {
+        return res.status(400).json({ error: "File must have content" });
+      }
+      node = await createFile({ name, parentId, ownerId, content });
+    }
+    else if (type === 'dir') {
+      node = await createDir({ name, parentId, ownerId });
+    }
     else return res.status(400).json({ error: "Invalid node type" });
 
     // Return success
@@ -75,8 +83,9 @@ async function getFile(req, res, next) {
       const content = await getFileContent(id);
       return res.status(200).json({ metadata: node, content });
     } else {
-      // Directory node
-      return res.status(200).json(node);
+      // Directory node - include its children
+      const children = getChildren(id);
+      return res.status(200).json({ ...node, children });
     }
 
   } catch (err) {

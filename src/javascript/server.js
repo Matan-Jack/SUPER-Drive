@@ -1,6 +1,6 @@
 const express = require('express');
 // import the comminication module 
-const communicationModule = require('./communicationModule');
+const communicationModule = require('./services/communicationModule');
 
 const userRoutes = require('./routes/userRoutes');
 const tokenRoutes = require('./routes/tokenRoutes');
@@ -12,8 +12,8 @@ const app = express();
 // parse the command line arguments, first is the web port, second the ip address and third is the file server port.
 // parse int parses a string into an integer and the 10 represents a decimal base
 const WEB_PORT = parseInt(process.argv[2], 10);
-const FILE_SERVER_HOST = process.argv[3];
-const FILE_SERVER_PORT = parseInt(process.argv[4], 10);
+const FILE_SERVER_HOST = process.argv[4];
+const FILE_SERVER_PORT = parseInt(process.argv[3], 10);
 
 if (!WEB_PORT || !FILE_SERVER_HOST || !FILE_SERVER_PORT) {
   console.error(

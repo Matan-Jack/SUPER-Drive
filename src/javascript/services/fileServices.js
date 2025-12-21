@@ -9,7 +9,6 @@ const fs = new FileSystem()
 async function createFile({ name, parentId, ownerId, content }) {
   const id = randomUUID();
   const fId = randomUUID();
-  console.log(content);
   const raw = await sendCommandAndReceiveRaw(`POST ${fId} ${content}`);
   if (raw.startsWith("201")) {  
     const file = new FileNode(id, name, parentId, ownerId, fId);

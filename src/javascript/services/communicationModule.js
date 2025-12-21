@@ -69,7 +69,6 @@ function readExactly(socket, state, n) {
  */
 function sendCommandAndReceiveRaw(command) {
   return new Promise((resolve, reject) => {
-    console.log(`Attempting to connect to: ${fileServerIp}:${fileServerPort}`);
     if (!fileServerIp || !fileServerPort) {
         return reject(new Error("File server IP or port not configured."));
     }
@@ -98,7 +97,6 @@ function sendCommandAndReceiveRaw(command) {
     });
     socket.setTimeout(5000); // 5 second timeout
     socket.on("connect", async () => {
-      console.log("Socket connected successfully.");
       socket.setTimeout(0); // Clear the timeout on successful connection
       try {
         const msg = command.endsWith("\n") ? command : command + "\n";

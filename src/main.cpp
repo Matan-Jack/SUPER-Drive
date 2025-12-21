@@ -12,7 +12,6 @@
 #include "GetCommand.h"
 #include "SearchCommand.h"
 #include "DeleteCommand.h"
-#include "PatchCommand.h"
 #include "RLECompressor.h"
 #include "LocalFileManeger.h"
 #include "App.h"
@@ -52,7 +51,6 @@ int main(int argc, char* argv[]) {
         GetCommand* GET = new GetCommand(&compressor, &outputD, fileManager);
         SearchCommand* SEARCH = new SearchCommand(&compressor, &outputD, fileManager);
         DeleteCommand* DELETE = new DeleteCommand(&compressor, &outputD, fileManager);
-        PatchCommand* PATCH = new PatchCommand(&compressor, &outputD, fileManager);
         // Create a map from command names (UPPERCASE strings) to ICommand*.
         map<string, ICommand*> commands;
         // insert the command into the map
@@ -60,7 +58,6 @@ int main(int argc, char* argv[]) {
         commands["GET"] = GET;
         commands["DELETE"] = DELETE;
         commands["SEARCH"] = SEARCH;
-        commands["PATCH"] = PATCH;
         // Create an App instance for this specific client.
         // The App will use the commands map and the input/output devices.
         App app(commands, inputD, outputD);

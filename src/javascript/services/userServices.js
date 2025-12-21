@@ -17,6 +17,10 @@ function getUserById(id) {
   return safeUser;
 }
 
+function userExists(Id) {
+  return users.has(Id);
+}
+
 function findByCredentials(username, password) {
   for (const user of users.values()) {
     if (user.username === username && user.password === password) {

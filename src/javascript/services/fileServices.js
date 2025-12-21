@@ -113,6 +113,10 @@ function getChildren(dirId) {
   return [...dirNode.children].map(id => fs.getNodeById(id));
 }
 
+function fileExists(id) {
+  return files.has(id);
+}
+
 module.exports = {
   createFile,
   createDir,

@@ -112,6 +112,54 @@ function getChildren(dirId) {
   return [...dirNode.children].map(id => fs.getNodeById(id));
 }
 
+function findMatchNmaes(pattern) {
+  const matchNames = [...fs.nodes.entries()]
+                    .filter(([id, file]) => file.name.includes(pattern))
+                    .map(([id]) => id);
+  return matchNames
+}
+
+// Searches for files whose content contains the pattern by querying the file server.
+// Returns an array of matching node IDs.
+async function findMatchContent(pattern) {
+  const res = await sendCommandAndReceiveRaw(`SEARCH ${pattern}`);
+  const [status, content] = res.split('\n\n');
+  if (status.startsWith('200')) {
+    const fileServerIds = content ? content.split(' ') : [];
+    // Use the new, fast conversion method from FileSystem to get node IDs
+    const matchContentNodeIds = fileServerIds
+      .map(fileServerId => fs.mapFidToId(fileServerId))
+      .filter(id => id); // Filter out any undefined/null IDs
+    return matchContentNodeIds;
+  } else {
+    throw new Error(status);
+  }
+}
+
+// Searches for a pattern in both file names and file content.
+// Returns a de-duplicated array of full node objects that match.
+async function searchPattern(pattern) {
+  // 1. Find matches in node names (returns node IDs)
+  const matchNameNodeIds = findMatchNmaes(pattern);
+
+  // 2. Find matches in file content (returns node IDs after conversion)
+  let matchContentNodeIds = [];
+  try {
+    matchContentNodeIds = await findMatchContent(pattern); // Now directly returns node IDs
+  } catch (err) {
+    console.error(`Faild find match content: ${err}`);
+  }
+
+  // 3. Merge the two lists of node IDs, removing duplicates.
+  const allMatchNodeIds = [...new Set([...matchNameNodeIds, ...matchContentNodeIds])];
+
+  // 4. Convert the final list of node IDs into node objects.
+  const matchFiles = allMatchNodeIds
+                    .map(id => getFileById(id)) // Get all the files
+                    .filter(file => file) // Filter out all nulls and undefinds if some files did not found
+  return matchFiles;
+}
+
 module.exports = {
   createFile,
   createDir,
@@ -120,5 +168,6 @@ module.exports = {
   deleteNode,
   getFileContent,
   patchContent, 
-  getChildren
+  getChildren,
+  searchPattern
 };

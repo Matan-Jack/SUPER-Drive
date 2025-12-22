@@ -6,20 +6,22 @@ const { sendCommandAndReceiveRaw } = require('./communicationModule');
 // In-memory storage (Single Source of Truth)
 const fs = new FileSystem()
 
-async function createFile({ name, parentId, ownerId, content }) {
+async function createFile({ name, parentId, ownerId: ownerID, content }) {
   const id = randomUUID();
   const fId = randomUUID();
   const raw = await sendCommandAndReceiveRaw(`POST ${fId} ${content}`);
   if (raw.startsWith("201")) {  
-    const file = new FileNode(id, name, parentId, ownerId, fId);
+    // Correctly pass ownerID to the constructor
+    const file = new FileNode(id, name, parentId, ownerID, fId);
     fs.addNode(file);
     return file;
   } else throw new Error(`File Server: ${raw}`)
 };
 
-async function createDir({ name, parentId, ownerId }) {
+async function createDir({ name, parentId, ownerId: ownerID }) {
   const id = randomUUID();
-  const dir = new DirectoryNode(id, name, parentId, ownerId);
+  // Correctly pass ownerID to the constructor
+  const dir = new DirectoryNode(id, name, parentId, ownerID);
 
   fs.addNode(dir);
   return dir;
@@ -123,8 +125,9 @@ function findMatchNmaes(pattern) {
 // Returns an array of matching node IDs.
 async function findMatchContent(pattern) {
   const res = await sendCommandAndReceiveRaw(`SEARCH ${pattern}`);
-  const [status, content] = res.split('\n\n');
+  let [status, content] = res.split('\n\n');
   if (status.startsWith('200')) {
+    content = content.trimEnd() // Remove trailing whitespaces
     const fileServerIds = content ? content.split(' ') : [];
     // Use the new, fast conversion method from FileSystem to get node IDs
     const matchContentNodeIds = fileServerIds

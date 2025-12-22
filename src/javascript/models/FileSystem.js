@@ -23,7 +23,7 @@ class FileSystem {
     }
 
     // If parent doesn't exist or isn't a directory, default to root
-    if (!parent || !(parent instanceof DirectoryNode)) {
+    if (!parent || parent.type !== 'dir') {
       if (node.parentId && node.parentId !== this.root.id) {
         console.error(`Parent directory ${node.parentId} not found or invalid, defaulting to root.`);
       }
@@ -50,7 +50,7 @@ class FileSystem {
             if (node.fileServerId) {
               this.fIdToIdMap.delete(node.fileServerId);
             }
-            if (node instanceof DirectoryNode) {
+            if (node.type === 'dir') {
                 // Recursively remove children
                 for (const childId of node.children) {
                     this.removeNode(childId);
@@ -59,7 +59,7 @@ class FileSystem {
             // Remove from parent's children set
             if (node.parentId) {
                 const parent = this.nodes.get(node.parentId);
-                if (parent && parent instanceof DirectoryNode) {
+                if (parent && parent.type === 'dir') {
                     parent.removeChild(id);
                 }
             } else {

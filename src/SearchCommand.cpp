@@ -23,7 +23,7 @@ void SearchCommand::execute(const string& arg) {
         // Decompress the content of the current file
         string decompContent = compressor->decompress(content);
         // Check if the search argument is a substring of the file's name OR its decompressed content
-        if (name.find(arg) != string::npos || content.find(arg) != string::npos) {
+        if (name.find(arg) != string::npos || decompContent.find(arg) != string::npos) {
             // If it is, append the file name to the response message
             res.msg += name;
             res.msg += ' ';

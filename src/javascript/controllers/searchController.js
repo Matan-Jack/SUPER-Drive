@@ -1,4 +1,4 @@
-const { sendCommandAndReceiveRaw } = require('../services/communicationModule');
+const { searchPattern } = require('../services/fileServices'); // Add this line
 
 /**
  * GET /api/search/:query
@@ -12,40 +12,17 @@ async function searchContent(req, res, next) {
   }
 
   try {
-    // Build command for C++ server
-    const command = `SEARCH ${query}`;
+    // Use the searchPattern service to get a list of file objects
+    const results = await searchPattern(query);
 
-    // Send to C++ server (Exercise 2)
-    const rawResponse = await sendCommandAndReceiveRaw(command);
-
-    /**
-     * rawResponse example:
-     * "200 Ok\n\nfile1.txt file2.txt"
-     */
-
-    // Handle 404
-    if (rawResponse.startsWith('404')) {
-      return res.status(200).json([]); // empty result set is OK
-    }
-
-    // Handle server error
-    if (rawResponse.startsWith('500')) {
-      return res.status(500).json({ error: 'File server error' });
-    }
-
-    // Parse successful response
-    const [, body] = rawResponse.split('\n\n');
-
-    const results = body
-      ? body.split(' ').filter(Boolean)
-      : [];
-
-    // Return JSON array
+    // The searchPattern service handles internal errors and returns an empty array if no matches or 404.
+    // It returns an array of file objects.
     res.status(200).json(results);
 
   } catch (err) {
-    // TCP / unexpected error
-    next(err);
+    // Handle any errors that occurred in the service layer (e.g., file server issues)
+    console.error(`Error in searchContent controller: ${err.message}`);
+    next(err); // Pass the error to the next middleware (error handler)
   }
 }
 

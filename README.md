@@ -6,9 +6,13 @@ This is the UML diagram of the project's architecture, reflecting the client-web
 
 ![UML Diagram]
 
+---
+
 ## Overview
 
 This project extends the file server from Assignment 2 by introducing a Node.js web server implemented in an MVC architecture, which exposes a RESTful HTTP API that consumes and returns JSON exclusively. The web server handles user authentication, file management, permissions, and search operations through clearly defined routes, where each route is mapped to a dedicated controller that delegates the business logic to the appropriate service layer. When required, the service layer communicates with the file server from Assignment 2 by opening a TCP socket as a client, executing file-related operations transparently. In parallel, the original file server was refactored from a thread-per-client model to a thread pool architecture, where client requests are enqueued as tasks and processed by a fixed number of worker threads managed by PollThreadExecutioner, enabling efficient concurrency, controlled resource usage, and graceful shutdown. This design fully complies with the assignment requirements, supports concurrent HTTP and TCP interactions, and is fully containerized using Docker and Docker Compose for consistent deployment and testing.
+
+---
 
 ## Command / Request Handling
 
@@ -18,9 +22,11 @@ This project extends the file server from Assignment 2 by introducing a Node.js 
 - Each request is routed based on its API endpoint and HTTP method.
 - The appropriate controller is selected to handle the requested operation according to the assignment specifications.
 
+---
+
 ## Project Structure
 
-``` bash
+```bash
 Drive_Server/
 │
 ├── src/                    # Source code
@@ -100,7 +106,6 @@ Drive_Server/
 ├── clients/                # C++ and Python client source code
 │   ├── mainClient.cpp
 │   └── mainClient.py
-│
 │
 ├── docker-compose.yml      # Main Docker Compose file to orchestrate all services
 ├── Dockerfile.program      # Dockerfile for the C++ server

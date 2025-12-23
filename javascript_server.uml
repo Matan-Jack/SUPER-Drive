@@ -1,49 +1,44 @@
-@startuml
-skinparam backgroundColor #lightblue
+@startuml JS_Server_Architecture
 
-' === Define Components with Details ===
+title "JavaScript Server Architecture"
 
-package "Server" {
-    class "server.js" as Server #royalblue
+' Styling
+skinparam {
+    shadowing true
+    RoundCorner 20
+    DefaultFontName "Comic Sans MS, Segoe UI"
+    DefaultFontSize 16
+    ArrowColor #333333
+    ArrowThickness 2.5
+    BackgroundColor #f7fa94ff
+    nodesep 80
+    ranksep 50
+    pageMargin 20
 }
 
-package "Routes" #limegreen {
-    class fileRoutes
-    class permissionsRoutes
-    class searchRoutes
-    class tokenRoutes
-    class userRoutes
+' Define components with stereotypes for coloring
+node "Client" as Client #OrangeRed
+
+package "Node.js Web Server" <<WebServer>> {
+    component "Server" as Server #RoyalBlue 
+    component "Express Routes" as Routes #LimeGreen
+    component "Controllers" as Controllers #ddf338ff
+    component "Services" as Services #ADD8E6
+    component "Models" as Models #a09f9fff
 }
 
-package "Controllers" #orange {
-    class fileController
-    class permissionsController
-    class searchController
-    class tokenController
-    class userController
+' Define colors based on stereotypes
+skinparam package<<WebServer>> {
+    BackgroundColor #98FB98
+    BorderColor #2E8B57
 }
 
-package "Services" #e6f454ff {
-    class communicationModule
-    class fileServices
-    class permissionsServices
-    class userServices
-}
-
-package "Models" #D1C4E9 {
-    class File
-    class FileSystem
-    class User
-}
-
-' === RELATIONSHIPS ===
-Server -down-> Routes
-Routes -down-> Controllers
-Controllers -down-> Services
-Services -right-> Models
-
-' === LAYOUT ====
-Controllers -[hidden]- Services
-
+' Relationships with details
+Client <|-left-|> Server : "**HTTP**"
+Server -left-> Routes : "**Request**"
+Routes -down-> Controllers : "** Route Handling**"
+Controllers -down-> Services : "** Business Logic**"
+Controllers -up-> Server : "**Response**"
+Services -right-> Models : "** Data Access**"
 
 @enduml

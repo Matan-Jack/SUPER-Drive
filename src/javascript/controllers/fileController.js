@@ -46,7 +46,7 @@ async function postFile(req, res) {
 
     // Return success
     res.setHeader('Location', `/api/files/${node.id}`)
-    return res.status(201);
+    return res.sendStatus(201);
 
   } catch (err) {
     console.error("Error creating file:", err);
@@ -165,7 +165,7 @@ async function patchFile(req, res) {
     }
 
     // Successful patch
-    return res.status(204);
+    return res.sendStatus(204);
 
   } catch (err) {
     console.error(err);

@@ -332,7 +332,7 @@ The Drive Server project is built with a strong emphasis on modularity, extensib
 *   **Open/Closed Principle (OCP):**
     *   The system is designed to be **open for extension but closed for modification**. New commands can be added, and existing functionality can be enhanced (e.g., output formats) without requiring changes to existing, tested code. This is primarily achieved through the `ICommand` interface and the command dispatch mechanism.
 
-*   **Single Responsibility Principle (SRP):
+*   **Single Responsibility Principle (SRP):**
     *   Each class or module has a single, well-defined responsibility. For example, `IInputDevice` is solely responsible for receiving input, `ICompressor` for compression, and each `XCommand` class for executing its specific operation.
 
 ### Multi-threading Model:

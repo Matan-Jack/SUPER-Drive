@@ -235,6 +235,8 @@ The system follows a structured flow for every request:
 
 The web server exposes a RESTful JSON API under `/api/` (requests and responses are JSON).
 
+### Note that all API's that require -H "x-user-id: <owner_id>"  are API's that require the user to be logged in
+
 ---
 
 ### `POST /api/users`

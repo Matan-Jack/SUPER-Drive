@@ -45,8 +45,10 @@ async function postFile(req, res) {
     else return res.status(400).json({ error: "Invalid node type" });
 
     // Return success
-    res.setHeader('Location', `/api/files/${node.id}`)
-    return res.sendStatus(201);
+    res
+    .status(201)
+    .location(`/api/files/${node.id}`)
+    .send();
 
   } catch (err) {
     console.error("Error creating file:", err);

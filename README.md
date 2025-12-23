@@ -145,6 +145,7 @@ This command starts the server in the background.
 ```bash
 docker-compose up
 ```
+![alt text](<צילום מסך 2025-12-23 125737.png>) ![alt text](<צילום מסך 2025-12-23 125811.png>)
 
 ### Compiling and Running Locally (Without Docker)
 
@@ -198,7 +199,19 @@ The system follows a structured flow for every request:
 
 ### Server Flow
 
-![Server Flow] 
+![Server Flow](<צילום מסך 2025-12-23 162608.png>)
+![Server Flow](<צילום מסך 2025-12-23 130538.png>)
+![Server Flow](<צילום מסך 2025-12-23 151617.png>)
+![Server Flow](<צילום מסך 2025-12-23 151807.png>)
+![alt text](<צילום מסך 2025-12-23 152533.png>)
+![alt text](<צילום מסך 2025-12-23 152618.png>)
+![alt text](<צילום מסך 2025-12-23 153752.png>)
+![alt text](<צילום מסך 2025-12-23 153926.png>)
+![alt text](<צילום מסך 2025-12-23 154014.png>)
+![alt text](<צילום מסך 2025-12-23 154134.png>)
+![alt text](<צילום מסך 2025-12-23 160712.png>)
+![alt text](<צילום מסך 2025-12-23 160827.png>)
+![alt text](<צילום מסך 2025-12-23 160931.png>)
 
 ### Available API Routes and Responses
 

@@ -3,11 +3,11 @@
 Google Drive server project for Full-Stack Course
 
 This is the UML diagram of the project's architecture, reflecting the client-web_server-file_server interaction.
-![UML Diagram] (./image/system_arch.png)
+![UML Diagram](./image/system_arch.png)
 This is the UML diagram for the file server.
-![UML Diagram] (./image/file_server.png)
+![UML Diagram](./image/file_server.png)
 This is the UML diagram for the web server.
-![UML Diagram] (./image/js_server.png)
+![UML Diagram](./image/js_server.png)
 
 ---
 

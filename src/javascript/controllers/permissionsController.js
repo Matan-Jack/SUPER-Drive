@@ -59,7 +59,7 @@ function setPermissionsHandler(req, res) {
     const result = setPermissions(id, pId, permissions);
     if (!result) {
         // This can fail if the permission already exists.
-        return res.status(409).json({ error: 'Permission for this user already exists. Use PATCH to update.' });
+        return res.status(400).json({ error: 'Permission for this user already exists. Use PATCH to update.' });
     }
 
     res.status(201).json({ message: 'Permissions created successfully' });

@@ -1,49 +1,58 @@
 services:
-  # The C++ Server Service
+  # --------------------------------
+  # File Server (C++) - Assignment 2
+  # --------------------------------
   server:
     build:
       context: .
       dockerfile: Dockerfile.program
     ports:
-      # Map port 8080 on the host to port 8080 in the container
       - "8080:8080"
     volumes:
-      # Persist the server's data on the host machine in the 'drive_data' folder
       - ./drive_data:/app/data
-    # Give the server a hostname so the client can find it
-    hostname: server
 
-  # The C++ Client Service
+  # --------------------------------
+  # Web Server (Node.js) - Assignment 3
+  # --------------------------------
+  web-server:
+    build:
+      context: .
+      dockerfile: Dockerfile.javascript
+    ports:
+      - "3000:3000"
+    depends_on:
+      - server
+
+  # --------------------------------
+  # Clients from Assignment 2 (kept, not used)
+  # --------------------------------
   client-cpp:
     build:
       context: .
       dockerfile: Dockerfile.client-cpp
-    network_mode: "host" # Use the host's network stack
-    # Make sure the server is started before the client tries to connect
+    network_mode: "host"
     depends_on:
       - server
-    stdin_open: true # Keep stdin open to allow for interactive input
-    tty: true # Allocate a pseudo-TTY
+    stdin_open: true
+    tty: true
 
-  # The Python Client Service
   client-python:
     build:
       context: .
       dockerfile: Dockerfile.client-python
-    network_mode: "host" # Use the host's network stack
-    # Make sure the server is started before the client tries to connect
+    network_mode: "host"
     depends_on:
       - server
-    stdin_open: true # Keep stdin open to allow for interactive input
-    tty: true # Allocate a pseudo-TTY
+    stdin_open: true
+    tty: true
 
-  # The Test Runner Service
+  # --------------------------------
+  # Tests
+  # --------------------------------
   tests:
     build:
       context: .
       dockerfile: Dockerfile.tests
-    # This service just builds and runs the tests, then exits.
-    # The '--rm' flag in 'docker-compose run' will clean it up.
 
 volumes:
   drive_data:

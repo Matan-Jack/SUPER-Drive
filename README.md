@@ -241,8 +241,18 @@ The web server exposes a RESTful JSON API under `/api/` (requests and responses 
 
 - **Description:** Creates a new user (registration).
 - **Body (JSON):** user fields (username, password, name, image).
-- **Success Response:** `201 Created` (returns the location and user ID in the end of the location).
+- **Success Response:** `201 Created` (with `Location: /api/users/<id>`).
 - **Failure Response:** `400 Bad Request` (missing/invalid fields).
+- **Usage Example:** Create a user. We'll refer to their ID as `<owner_id>`.
+
+```bash
+curl -i -X POST http://localhost:3000/api/users \
+-H "Content-Type: application/json" \
+-d '{"username": <username>, 
+"password": <password>, 
+"name": <name of user>, 
+[optional] "image": <image url>}'
+```
 
 ![Create user](./image/createusers.png)
 
@@ -253,6 +263,11 @@ The web server exposes a RESTful JSON API under `/api/` (requests and responses 
 - **Description:** Returns user details for the given user id (username, name, image).
 - **Success Response:** `200 OK` (JSON user object).
 - **Failure Response:** `404 Not Found`.
+- **Usage Example:** Retrieve details of a user.
+
+```bash
+curl -i -X GET http://localhost:3000/api/users/<user_id>
+```
 
 ---
 
@@ -262,6 +277,13 @@ The web server exposes a RESTful JSON API under `/api/` (requests and responses 
 - **Body (JSON):** `{ "username": "...", "password": "..." }`
 - **Success Response:** `200 OK` (JSON containing user id).
 - **Failure Response:** `400 Bad Request` (missing/invalid fields) or `404 Not Found` (user not found).
+- **Usage Example:** Retrives the user id of the logged in user based on username and password.
+
+```bash
+curl -i -X GET http://localhost:3000/api/tokens \
+-H "Content-Type: application/json" \
+-d '{"username": <username>, "password": <password>}'
+```
 
 ![Login](./image/userlogin.png)
 
@@ -271,6 +293,11 @@ The web server exposes a RESTful JSON API under `/api/` (requests and responses 
 
 - **Description:** Returns the list of all files/directories of the user at the top level (`root` / `/`).
 - **Success Response:** `200 OK` (JSON array).
+- **Usage Example:** Get all files in the root directory.
+
+```bash
+curl -i -X GET http://localhost:3000/api/files
+```
 
 ![Get files](./image/getfilesempty.png)
 
@@ -282,6 +309,17 @@ The web server exposes a RESTful JSON API under `/api/` (requests and responses 
 - **Body (JSON):** metadata such as `name`, `type` (`file`/`dir`), `parentId` and `content` for files.
 - **Success Response:** `201 Created` (with `Location: /api/files/<id>`).
 - **Failure Response:** `400 Bad Request` (missing field).
+- **Usage Example:** The owner creates a file. Note that now on we'll refer to the file or directory's ID from the response as `<file_id>`.
+
+```bash
+curl -i -X POST http://localhost:3000/api/files \
+-H "Content-Type: application/json" \
+-H "x-user-id: <owner_id>" \
+-d '{"name": <file name>, 
+[optional - file if not specified] "type": <file/directory>, 
+[optional] "parentId": <parent id>, 
+"content": <content for files only>}'
+```
 
 ![Create file](./image/createfile.png)
 
@@ -292,6 +330,11 @@ The web server exposes a RESTful JSON API under `/api/` (requests and responses 
 - **Description:** Returns details of a file/directory by id.
 - **Success Response:** `200 OK` (JSON object).
 - **Failure Response:** `404 Not Found`.
+- **Usage Example:** Retrieve the metadata and content for `<file_id>`.
+
+```bash
+curl -i -X GET http://localhost:3000/api/files/<file_id>
+```
 
 ![Get file](./image/getfile.png)
 
@@ -302,6 +345,14 @@ The web server exposes a RESTful JSON API under `/api/` (requests and responses 
 - **Description:** Updates a file/directory metadata (e.g., rename, move by changing `parentId`).
 - **Success Response:** `204 No Content`.
 - **Failure Response:** `404 Not Found` (id not found) or `400 Bad Request` (missing field or invalid).
+- **Usage Example:** Update one or more fields of the file or directory.
+You may update: parentId, name and content.
+
+```bash
+curl -i -X PATCH http://localhost:3000/api/files/<file_id> \
+-H "Content-Type: application/json" \
+-d '{"updatedfield": <value>}'
+```
 
 ![Update file](./image/patchfile.png)
 
@@ -312,6 +363,11 @@ The web server exposes a RESTful JSON API under `/api/` (requests and responses 
 - **Description:** Deletes a file/directory by id.
 - **Success Response:** `204 No Content`.
 - **Failure Response:** `404 Not Found`.
+- **Usage Example:** Delete a file or recursively delete a directory
+
+```bash
+curl -i -X DELETE http://localhost:3000/api/files/<file_id>
+```
 
 ![Delete file](./image/deletefile.png)
 
@@ -321,6 +377,12 @@ The web server exposes a RESTful JSON API under `/api/` (requests and responses 
 
 - **Description:** Returns all permission entries for the given file/directory.
 - **Success Response:** `200 OK` (JSON array/object).
+- **Usage Example:** Retrieve all permissions of a file or directory.
+
+```bash
+curl -i -X GET http://localhost:3000/api/files/<file_id>/permissions \
+-H "x-user-id: <owner_id>"
+```
 
 ![Get permissions](./image/getpermissions.png)
 
@@ -332,6 +394,14 @@ The web server exposes a RESTful JSON API under `/api/` (requests and responses 
 - **Body (JSON):** permission payload (e.g., grantee id + permissions array).
 - **Success Response:** `201 Created`.
 - **Failure Response:** `400 Bad Request` / `404 Not Found`.
+- **Usage Example:** The owner (the one who created the file) gives the grantee read write access (`[read, write]`).
+
+```bash
+curl -i -X POST http://localhost:3000/api/files/<file_id>/permissions \
+-H "Content-Type: application/json" \
+-H "x-user-id: <owner_id>" \
+-d '{"pId": "<user id of grantee>", "permissions": [boolean, boolean]}'
+```
 
 ![Create permission](./image/setpermissions.png)
 
@@ -342,6 +412,14 @@ The web server exposes a RESTful JSON API under `/api/` (requests and responses 
 - **Description:** Updates a specific permission entry (`pId`).
 - **Success Response:** `204 No Content`.
 - **Failure Response:** `404 Not Found`.
+- **Usage Example:** The owner (the one who created the file) updates the grantee's access to read-write (`[read, write]`).
+
+```bash
+curl -i -X PATCH http://localhost:3000/api/files/<file_id>/permissions/<grantee_id> \
+-H "Content-Type: application/json" \
+-H "x-user-id: <owner_id>" \
+-d '{"permissions": [boolean, boolean]}'
+```
 
 ![Update permission](./image/patchpermissions.png)
 
@@ -352,6 +430,12 @@ The web server exposes a RESTful JSON API under `/api/` (requests and responses 
 - **Description:** Deletes a specific permission entry (`pId`).
 - **Success Response:** `204 No Content`.
 - **Failure Response:** `404 Not Found`.
+- **Usage Example:** The owner (the one who created the file) revokes the grantee's permissions for the file.
+
+```bash
+curl -i -X DELETE http://localhost:3000/api/files/<file_id>/permissions/<grantee_id> \
+-H "x-user-id: <owner_id>"
+```
 
 ![Delete permission](./image/deletepermission.png)
 
@@ -361,6 +445,11 @@ The web server exposes a RESTful JSON API under `/api/` (requests and responses 
 
 - **Description:** Searches for `query` in both node names and file contents, returning matching files/directories.
 - **Success Response:** `200 OK` (JSON array; empty array if no matches).
+- **Usage Example:** Returns all files and dirctories that include <query> in their name or content.
+
+```bash
+curl -i -X GET http://localhost:3000/api/search/<query>
+```
 
 ---
 

@@ -165,7 +165,7 @@ async function patchFile(req, res) {
     }
 
     // Successful patch
-    return res.status(200).json(node);
+    return res.status(200);
 
   } catch (err) {
     console.error(err);

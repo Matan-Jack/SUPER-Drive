@@ -333,7 +333,7 @@ The web server exposes a RESTful JSON API under `/api/` (requests and responses 
 - **Success Response:** `201 Created`.
 - **Failure Response:** `400 Bad Request` / `404 Not Found`.
 
-![Create permission](./image/setpermission.png)
+![Create permission](./image/setpermissions.png)
 
 ---
 
@@ -343,7 +343,7 @@ The web server exposes a RESTful JSON API under `/api/` (requests and responses 
 - **Success Response:** `204 No Content`.
 - **Failure Response:** `404 Not Found`.
 
-![Update permission](./image/patchpermission.png)
+![Update permission](./image/patchpermissions.png)
 
 ---
 

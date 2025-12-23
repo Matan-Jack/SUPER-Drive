@@ -1,23 +1,23 @@
 const express = require('express');
 //create router for users, meaning if the url starts with api/user get here
-const permissionRoutes = require('./permissionRoutes');
+const permissionRoutes = require('./permissionsRoutes');
 const router = express.Router({ mergeParams: true });
 // import the imlementation of the requested functions from the controller unit 
 const {
-  createFile,
+  postFile,
   getFiles,
   getFile,
-  editFile,
+  patchFile,
   deleteFile,
-} = require('../controllers/filesController');
+} = require('../controllers/fileController');
 //if a post command with the relative path / arrives, call create file
-router.post('/', createFile);
+router.post('/', postFile);
 //if a get command with the relative path / arrives, call get files
 router.get('/', getFiles);
 //if a get command with the relative path /:id arrives, call get info
 router.get('/:id', getFile);
 //if a patch command with the relative path /:id arrives, call edit file
-router.patch('/:id', editFile);
+router.patch('/:id', patchFile);
 //if a delete command with the relative path /:id arrives, call delete file
 router.delete('/:id', deleteFile);
 // use an internal mounting to the permissions route

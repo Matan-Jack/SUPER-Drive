@@ -13,7 +13,11 @@ function createUser({ username, password, name, image }) {
 }
 
 function getUserById(id) {
-  const { password, ...safeUser } = users.get(id);
+  const user = users.get(id);
+  if (!user) {
+    return null;
+  }
+  const { password, ...safeUser } = user;
   return safeUser;
 }
 
@@ -42,6 +46,7 @@ function findByUsername(username) {
 module.exports = {
   createUser,
   getUserById,
-  findByCredentials, 
-  userExists,
+  findByCredentials,
+  findByUsername,
+  userExists
 };

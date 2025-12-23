@@ -1,78 +1,177 @@
+//SocketInput is used for- incoming client requests:
+//It is LINE-BASED: reads bytes until '\n' and returns the line WITHOUT '\n'.
+//SocketOutput is used for- outgoing server responses:
+//It is LENGTH-PREFIXED: sends 4 bytes (uint32_t, network byte order) that
+//represent the payload size, then sends the payload bytes.
+//It also ensures the payload ends with '\n' (adds it if missing).
+//
+// Therefore, we DO NOT test "SocketOutput -> SocketInput" together.
+// They implement different directions and different protocols.
 #include <gtest/gtest.h>
 #include <sys/socket.h>
 #include <unistd.h>
 #include <string>
-
+#include <cstdint>
+#include <arpa/inet.h>   // ntohl
 #include "../src/SocketInput.h"
 #include "../src/SocketOutput.h"
-
-/*
- * Test Fixture for I/O tests.
- * It uses socketpair() to create a connected pair of sockets in memory,
- * allowing us to test socket I/O without real networking.
- */
 class IOTests : public ::testing::Test {
 protected:
-    int client_sock;
-    int server_sock;
-
+    int client_sock = -1;
+    int server_sock = -1;
     void SetUp() override {
-        int sv[2]; // Socket vector for the pair
-        // Create a Unix domain socket pair for testing
-        ASSERT_EQ(socketpair(AF_UNIX, SOCK_STREAM, 0, sv), 0);
+        // socketpair creates 2 connected sockets in memory (no real networking).
+        // Anything written on one side can be read from the other side.
+        int sv[2];
+        ASSERT_EQ(::socketpair(AF_UNIX, SOCK_STREAM, 0, sv), 0);
         client_sock = sv[0];
         server_sock = sv[1];
     }
-
     void TearDown() override {
-        // Clean up by closing both sockets
-        ::close(client_sock);
-        ::close(server_sock);
+        if (client_sock != -1) ::close(client_sock);
+        if (server_sock != -1) ::close(server_sock);
+    }
+    // Read exactly N bytes from a stream socket.
+    // TCP/stream sockets may return partial reads, so we loop until we have all bytes.
+    static void readExact(int fd, void* buf, size_t n) {
+        char* p = static_cast<char*>(buf);
+        size_t got = 0;
+        while (got < n) {
+            ssize_t r = ::read(fd, p + got, n - got);
+            ASSERT_GT(r, 0) << "Socket closed or read error while expecting more bytes";
+            got += static_cast<size_t>(r);
+        }
+    }
+    // Write the full buffer to a stream socket.
+    // write() may write only part of the buffer; we loop until done.
+    static void writeAll(int fd, const std::string& s) {
+        size_t sent = 0;
+        while (sent < s.size()) {
+            ssize_t n = ::write(fd, s.data() + sent, s.size() - sent);
+            ASSERT_GT(n, 0) << "Socket closed or write error while sending bytes";
+            sent += static_cast<size_t>(n);
+        }
     }
 };
-
 /*
- * Test 1: Verifies that SocketOutput sends a message and SocketInput receives it correctly.
- * This confirms the basic send/receive loop works as expected.
+ * Test 1: SocketInput reads one request line until '\n' and strips the newline.
+ * - Our server reads incoming requests line by line.
+ * - The request boundary is '\n', and '\n' should not be included in the returned string.
  */
-TEST_F(IOTests, SendAndReceive_MessageIsTransmittedCorrectly) {
-    // Arrange: Create I/O devices attached to opposite ends of the socket pair
-    SocketOutput client_output(client_sock);
-    SocketInput server_input(server_sock);
-
-    std::string sent_message = "GET file.txt";
-    std::string received_message;
-
-    // Act
-    bool sent_ok = client_output.send(sent_message);
-    bool received_ok = server_input.receive(received_message);
-
-    // Assert
-    ASSERT_TRUE(sent_ok);
-    ASSERT_TRUE(received_ok);
-    // The test verifies that the message received is identical to the one sent,
-    // proving that the I/O layer correctly added and removed the newline delimiter.
-    EXPECT_EQ(sent_message, received_message);
+TEST_F(IOTests, SocketInput_ReadsLineUntilNewline_StripsNewline) {
+    SocketInput in(server_sock);
+    // Simulate client request with RAW write (line based protocol):
+    writeAll(client_sock, "GET file.txt\n");
+    std::string received;
+    ASSERT_TRUE(in.receive(received));
+    EXPECT_EQ(received, "GET file.txt");
 }
-
 /*
- * Test 2: Verifies that the protocol's newline handling is correct.
- * SocketOutput should add a '\n', and SocketInput should read up to it.
+ * Test 2: SocketInput can read multiple consecutive lines.
+ * - Real clients can send multiple requests back to back.
+ * - The socket buffer may contain more than one line at a time.
+ * - We must ensure receive() consumes exactly one line per call.
  */
-TEST_F(IOTests, Protocol_NewlineIsHandled) {
-    // Arrange
-    SocketOutput server_output(server_sock);
-    SocketInput client_input(client_sock);
-
-    std::string response_from_server = "200 Ok\n\nfile content";
-    std::string response_at_client;
-
-    // Act
-    server_output.send(response_from_server);
-    client_input.receive(response_at_client); // This should read the first line
-
-    // Assert
-    // We only expect to read the first line because receive() stops at '\n'.
-    // The full message sent was "200 Ok\n\nfile content\n".
-    EXPECT_EQ(response_at_client, "200 Ok");
+TEST_F(IOTests, SocketInput_CanReadTwoConsecutiveLines) {
+    SocketInput in(server_sock);
+    // Two requests in one write:
+    writeAll(client_sock, "ONE\nTWO\n");
+    std::string r1, r2;
+    ASSERT_TRUE(in.receive(r1));
+    ASSERT_TRUE(in.receive(r2));
+    EXPECT_EQ(r1, "ONE");
+    EXPECT_EQ(r2, "TWO");
+}
+/*
+ * Test 3: SocketInput returns false if the peer closes before a newline arrives.
+ * - If a client disconnects mid line, our input layer should fail gracefully.
+ * - It must not hang forever waiting for '\n'.
+ */
+TEST_F(IOTests, SocketInput_ReturnsFalseIfClosedBeforeNewline) {
+    SocketInput in(server_sock);
+    // Send partial data WITHOUT '\n':
+    writeAll(client_sock, "PARTIAL");
+    // Close the client side to simulate disconnect:
+    ::close(client_sock);
+    client_sock = -1; // prevent double close in TearDown
+    std::string received;
+    EXPECT_FALSE(in.receive(received));
+}
+/*
+ * Helper: Build the exact payload that SocketOutput should send:
+ * - Ensures trailing '\n' (SocketOutput guarantees it).
+ */
+static std::string ensureNewline(std::string s) {
+    if (s.empty() || s.back() != '\n') s.push_back('\n');
+    return s;
+}
+/*
+ * Test 4: SocketOutput sends:
+ * [4-byte length prefix in network byte order] + [payload bytes]
+ * and ensures the payload ends with '\n'.
+ * - Clients rely on the 4-byte prefix to know how many bytes to read.
+ * - The prefix must match the payload size exactly.
+ */
+TEST_F(IOTests, SocketOutput_SendsLengthPrefixAndEnsuresNewline) {
+    SocketOutput out(server_sock);
+    std::string msg = "204 No Content";  // send() will append '\n'
+    ASSERT_TRUE(out.send(msg));
+    // Read the 4-byte length prefix (network order)
+    uint32_t lenNet = 0;
+    readExact(client_sock, &lenNet, sizeof(lenNet));
+    uint32_t len = ntohl(lenNet);
+    // Determine expected payload (what SocketOutput should have sent)
+    std::string expectedPayload = ensureNewline(msg);
+    EXPECT_EQ(len, expectedPayload.size());
+    // Read the payload itself
+    std::string payload(len, '\0');
+    readExact(client_sock, payload.data(), len);
+    EXPECT_EQ(payload, expectedPayload);
+}
+/*
+ * Test 5: SocketOutput must NOT add an extra newline if the message already ends with '\n'.
+ * - Prevents accidental double-newline ("OK\n\n") that could break clients
+ *   or introduce unexpected formatting.
+ */
+TEST_F(IOTests, SocketOutput_DoesNotDuplicateNewline) {
+    SocketOutput out(server_sock);
+    std::string msg = "OK\n";  // already ends with newline
+    ASSERT_TRUE(out.send(msg));
+    uint32_t lenNet = 0;
+    readExact(client_sock, &lenNet, 4);
+    uint32_t len = ntohl(lenNet);
+    EXPECT_EQ(len, msg.size());
+    std::string payload(len, '\0');
+    readExact(client_sock, payload.data(), len);
+    EXPECT_EQ(payload, msg);
+}
+/*
+ * Test 6: Two responses back to back are correctly framed.
+ * - Stream sockets are a continuous byte stream.
+ * - The receiver must parse [len][payload][len][payload] without mixing frames.
+ * - This test ensures SocketOutput produces correct framing for consecutive sends.
+ */
+TEST_F(IOTests, SocketOutput_TwoMessagesBackToBack_AreFramedCorrectly) {
+    SocketOutput out(server_sock);
+    std::string m1 = "first";
+    std::string m2 = "second message\nwith newline";
+    ASSERT_TRUE(out.send(m1));
+    ASSERT_TRUE(out.send(m2));
+    //Frame 1
+    uint32_t l1Net = 0;
+    readExact(client_sock, &l1Net, 4);
+    uint32_t l1 = ntohl(l1Net);
+    std::string p1(l1, '\0');
+    readExact(client_sock, p1.data(), l1);
+    //Frame 2
+    uint32_t l2Net = 0;
+    readExact(client_sock, &l2Net, 4);
+    uint32_t l2 = ntohl(l2Net);
+    std::string p2(l2, '\0');
+    readExact(client_sock, p2.data(), l2);
+    // Expected payloads (SocketOutput ensures trailing '\n')
+    std::string e1 = ensureNewline(m1);
+    std::string e2 = ensureNewline(m2);
+    EXPECT_EQ(p1, e1);
+    EXPECT_EQ(p2, e2);
 }

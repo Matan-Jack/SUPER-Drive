@@ -26,6 +26,6 @@ struct response {
     string status;
     string msg;
     string toString() {
-        return status + "\n" + msg; // I removed one /n to match the JSONOutput format
+        return status + "\n\n" + msg; // I removed one /n to match the JSONOutput format
     }
 };

@@ -11,6 +11,9 @@
 
 using namespace std;
 
+// Note: This calss very complicated so I added a detailed docstring explaining its architecture and workflow.
+
+
 /**
  * @class SimpleExecutioner
  * @brief Manages a pool of threads to execute tasks asynchronously.

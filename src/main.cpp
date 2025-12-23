@@ -4,7 +4,7 @@
 #include <unistd.h>   
 #include <cstdlib>
 #include "TcpServer.h"  
-#include "SimpleExecutioner.h"
+#include "PollThreadExecutioner.h"
 #include "SocketInput.h"
 #include "SocketOutput.h"
 #include "ICommand.h"
@@ -36,7 +36,7 @@ int main(int argc, char* argv[]) {
     string basePath = driveEnv;
     LocalFileManeger::setDirPath(basePath);
     // Create an executor that will run each client handler in a separate thread.
-    SimpleExecutioner executor;
+    PollThreadExecutioner executor(3);
     // Define the client handler as a lambda function.
     // This function will be called for each accepted client socket.
     auto handler = [](int clientSock) {
@@ -54,10 +54,10 @@ int main(int argc, char* argv[]) {
         // Create a map from command names (UPPERCASE strings) to ICommand*.
         map<string, ICommand*> commands;
         // insert the command into the map
-         commands["POST"] = POST;
-         commands["GET"] = GET;
-         commands["DELETE"] = DELETE;
-         commands["SEARCH"] = SEARCH;
+        commands["POST"] = POST;
+        commands["GET"] = GET;
+        commands["DELETE"] = DELETE;
+        commands["SEARCH"] = SEARCH;
         // Create an App instance for this specific client.
         // The App will use the commands map and the input/output devices.
         App app(commands, inputD, outputD);
@@ -66,9 +66,9 @@ int main(int argc, char* argv[]) {
         app.run();
         // After the loop ends, we should clean up the command objects.
         for (auto& pair : commands) {
-            delete pair.second; // Delete each ICommand* we created.
+            delete pair.second;
         }
-        // Finally, close the client socket.
+        // Close the client socket.
         ::close(clientSock);
     };
     // Create the TCP server object with the chosen port, executor, and handler.

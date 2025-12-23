@@ -2,6 +2,15 @@
 // Response format (server -> client (web server)): [4 bytes length prefix][payload bytes...]
 // Requests (client -> server) are still line-based (must end with '\n').
 const net = require("net");
+
+let fileServerIp = null;
+let fileServerPort = null;
+
+function configure(ip, port) {
+  fileServerIp = ip;
+  fileServerPort = port;
+}
+
 /**
  * Read exactly N bytes from a TCP socket.
  * TCP is a stream, so 'data' events may deliver partial chunks.
@@ -55,15 +64,15 @@ function readExactly(socket, state, n) {
  * - return payload as UTF-8 string (raw)
  * NOTE: We assume the length prefix is big-endian (network byte order).
  *
- * @param {string} host
- * @param {number} port
  * @param {string} command
  * @returns {Promise<string>}
  */
-function sendCommandAndReceiveRaw(host, port, command) {
+function sendCommandAndReceiveRaw(command) {
   return new Promise((resolve, reject) => {
+    if (!fileServerIp || !fileServerPort) {
+        return reject(new Error("File server IP or port not configured."));
+    }
     const socket = new net.Socket();
-    // Leftover buffer for cases where header+payload arrive together
     const state = { buffer: Buffer.alloc(0) };
     let done = false;
     function finishOk(value) {
@@ -79,20 +88,22 @@ function sendCommandAndReceiveRaw(host, port, command) {
       reject(err);
     }
     socket.on("error", (err) => {
+      console.error("Socket Error:", err); // DEBUGGING
       finishErr(err);
     });
+    socket.on('timeout', () => {
+      console.error('Socket connection timed out.');
+      finishErr(new Error('Connection timed out.'));
+    });
+    socket.setTimeout(5000); // 5 second timeout
     socket.on("connect", async () => {
+      socket.setTimeout(0); // Clear the timeout on successful connection
       try {
-        // Server reads line-based commands - ensure newline
         const msg = command.endsWith("\n") ? command : command + "\n";
         socket.write(msg);
-        //Read 4-byte length prefix
         const lenBuf = await readExactly(socket, state, 4);
-        // Parse uint32 length (big-endian / network order)
         const payloadLen = lenBuf.readUInt32BE(0);
-        // Read exactly payloadLen bytes
         const payloadBuf = await readExactly(socket, state, payloadLen);
-        // Convert to string and return (raw)
         const raw = payloadBuf.toString("utf-8");
         finishOk(raw);
       } catch (e) {
@@ -100,7 +111,7 @@ function sendCommandAndReceiveRaw(host, port, command) {
       }
     });
     // Start connection
-    socket.connect(port, host);
+    socket.connect(fileServerPort, fileServerIp);
   });
 }
 /*
@@ -108,4 +119,4 @@ our function is an auxiliary model and it only exists within this file.
 No other file "sees" it, so in order for a web server to be able to use it,
 we must export it (i.e. "These are the things I agree that other files will use from me")
 */
-module.exports = { sendCommandAndReceiveRaw };
+module.exports = { sendCommandAndReceiveRaw, configure };

@@ -14,9 +14,9 @@ function createUser(req, res) {
   if (typeof username !== 'string' || typeof password !== 'string' || typeof name !== 'string') {
     return res.status(400).json({ error: 'Invalid data type' });
   }
-  
-  if (userService.findByCredentials(username, password)) {
-    return res.status(409).json({ error: 'Username already exists' });
+
+  if (userService.findByUsername(username)) {
+    return res.status(400).json({ error: 'Username already exists' });
   }
 
   const user = userService.createUser({ username, password, name, image });

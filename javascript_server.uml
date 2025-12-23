@@ -1,0 +1,49 @@
+@startuml
+skinparam backgroundColor #lightblue
+
+' === Define Components with Details ===
+
+package "Server" {
+    class "server.js" as Server #royalblue
+}
+
+package "Routes" #limegreen {
+    class fileRoutes
+    class permissionsRoutes
+    class searchRoutes
+    class tokenRoutes
+    class userRoutes
+}
+
+package "Controllers" #orange {
+    class fileController
+    class permissionsController
+    class searchController
+    class tokenController
+    class userController
+}
+
+package "Services" #e6f454ff {
+    class communicationModule
+    class fileServices
+    class permissionsServices
+    class userServices
+}
+
+package "Models" #D1C4E9 {
+    class File
+    class FileSystem
+    class User
+}
+
+' === RELATIONSHIPS ===
+Server -down-> Routes
+Routes -down-> Controllers
+Controllers -down-> Services
+Services -right-> Models
+
+' === LAYOUT ====
+Controllers -[hidden]- Services
+
+
+@enduml

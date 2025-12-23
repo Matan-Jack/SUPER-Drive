@@ -8,7 +8,7 @@ using namespace std;
 class IFileManeger {
     public:
     virtual ~IFileManeger() = default;
-    // Opens a specified file.
+    // Create a specified file.
     virtual bool createFile(string name, string content) = 0;
     // Optional method for creating directories.
     virtual bool createDirectory(string name) { return false; }

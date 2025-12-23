@@ -1,7 +1,7 @@
 const express = require('express');
 //create router for users, meaning if the url starts with api/user get here
 const permissionRoutes = require('./permissionRoutes');
-const router = express.Router();
+const router = express.Router({ mergeParams: true });
 // import the imlementation of the requested functions from the controller unit 
 const {
   createFile,

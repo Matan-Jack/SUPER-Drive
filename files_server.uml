@@ -1,0 +1,78 @@
+@startuml FilesServerArchitectureV3
+
+title "C++ File Server Architecture"
+
+' Styling
+skinparam {
+    shadowing true
+    RoundCorner 20
+    DefaultFontName "Comic Sans MS, Segoe UI"
+    DefaultFontSize 17
+    ArrowColor #333333
+    ArrowThickness 2.5
+    BackgroundColor #f7fa94ff
+    nodesep 80
+    ranksep 50
+    pageMargin 20
+}
+
+' Define components
+node "Client" as Client #OrangeRed
+
+package "Server" <<FileServer>> {
+    component "TcpServer" as TcpServer #RoyalBlue
+    component "Executioner\n(PollThreadExecutioner)" as Executioner #RoyalBlue
+    component "IExecutioner" as IExecutioner #69c0f3ff
+}
+
+package "Business Logic" #a7e7b6ff {
+    component "App" as App #7af04fff
+    package "Commands" #66bb6a {
+        component "AddCommand" as Add #388e3c
+        component "GetCommand" as Get #388e3c
+        component "SearchCommand" as Search #388e3c
+        component "DeleteCommand" as Delete #388e3c
+    }
+    component "ICommand" as ICommand #81f186ff
+}
+
+package "Tools" #d1c4e9 {
+    component "Utilities" as Utilities #c7a8c7ff
+    component "IFileManeger" as IFileManeger #946ae9ff
+    component "LocalFileManeger" as LocalFileManeger #6b3dbbff
+    component "ICompressor" as ICompressor #946ae9ff
+    component "RLECompressor" as RLECompressor #6b3dbbff
+    component "IInputDevice" as IInputDevice #946ae9ff
+    component "SocketInput" as SocketInput #6b3dbbff
+    component "IOutputDevice" as IOutputDevice #946ae9ff
+    component "SocketOutput" as SocketOutput #6b3dbbff
+}
+
+
+' Define colors based on stereotypes
+skinparam package<<FileServer>> {
+    BackgroundColor #ADD8E6
+    BorderColor #4682B4
+}
+
+' Relationships with details
+Client <-left-> TcpServer : "** TCP           **"
+TcpServer -down-> IExecutioner : "**Request**"
+IExecutioner -down-> App : "** Execute Command**"
+Executioner .left.|> IExecutioner
+App -down-> ICommand
+Commands .up.|> ICommand
+App -left-> Tools
+
+' ==== Interfaces and Implementations Tools LAYOUT ====
+Utilities -[hidden]left- LocalFileManeger
+IFileManeger <|.right. LocalFileManeger
+IFileManeger -[hidden]down- ICompressor
+ICompressor <|.right. RLECompressor
+ICompressor -[hidden]down- IOutputDevice
+IOutputDevice <|.right. SocketOutput
+IOutputDevice -[hidden]down- IInputDevice
+IInputDevice <|.right. SocketInput
+
+
+@enduml

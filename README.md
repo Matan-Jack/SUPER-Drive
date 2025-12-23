@@ -1,4 +1,5 @@
 # Drive_Server
+
 Google Drive server project for Full-Stack Course
 
 This is the UML diagram of the project's architecture, reflecting the client-web_server-file_server interaction.
@@ -18,7 +19,8 @@ This project extends the file server from Assignment 2 by introducing a Node.js 
 - The appropriate controller is selected to handle the requested operation according to the assignment specifications.
 
 ## Project Structure
-```
+
+``` bash
 Drive_Server/
 │
 ├── src/                    # Source code
@@ -113,7 +115,6 @@ Drive_Server/
 └── README.md               # This file
 ```
 
-
 ## How to Run
 
 ### Running with Docker
@@ -121,12 +122,15 @@ Drive_Server/
 You can build and run just the file server using Docker.
 
 **1. Build the server image:**
+
 ```bash
 docker build -f Dockerfile.program -t drive-server .
 ```
+
 ![Server Build Output](./image/build.jpg)
 
 **2. Run the server container:**
+
 ```bash
 docker run -p 8080:8080 -e DRIVE=/tmp/drive drive-server
 ```
@@ -136,53 +140,67 @@ docker run -p 8080:8080 -e DRIVE=/tmp/drive drive-server
 The entire project, including the web server, file server and tests, is managed with Docker Compose.
 
 **1. Build all services:**
+
 ```bash
 docker-compose build
 ```
 
+![dockerbuild](./image/dockerbuild.png)
+
 **2. Run the server:**
 This command starts the server in the background.
+
 ```bash
 docker-compose up
 ```
-![alt text](<צילום מסך 2025-12-23 125737.png>) ![alt text](<צילום מסך 2025-12-23 125811.png>)
+
+![dockerup](./image/dockerup.png)
+![tests](./image/testexample.png)
 
 ### Compiling and Running Locally (Without Docker)
 
 You can also compile and run the file server directly on your local machine.
 
 **1. Compile the server:**
+
 ```bash
 g++ -std=c++17 src/*.cpp -o DriveServer
 ```
 
 **2. Set the environment variable:**
+
 ```bash
 export DRIVE=/path/to/your/drive/folder
 ```
 
 **3. Run the server:**
 The server requires the port number as an argument.
+
 ```bash
 ./DriveServer 8080
 ```
+
 ### Running the Web Server Locally (Without Docker)
 
 You can also run the web server directly on your local machine.
 
 **1. Install dependencies:**
+
 ```bash
 cd server 
 npm install
 ```
 
 **2. Set the environment variable:**
+
 ```bash
 export PORT=3000
 export FILE_SERVER_HOST=127.0.0.1
 export FILE_SERVER_PORT=8080 
 ```
-**3. Run the web server:** 
+
+**3. Run the web server:**
+
 ```bash
 npm start
 ```
@@ -191,155 +209,154 @@ npm start
 
 The system follows a structured flow for every request:
 
-1.  **HTTP Request**: The client sends an HTTP request (with JSON body if applicable) to the Node.js Web Server.
-2.  **Routing**: The server routes the request to the appropriate **Controller** based on the URL and HTTP method defined in the **Routes**.
-3.  **Controller Processing**: The Controller validates the input and delegates the task to the specific **Service**.
-4.  **Service Logic & TCP Communication**: The Service executes the business logic. If the operation involves physical file storage or retrieval, the Service opens a TCP socket connection to the C++ File Server and sends the command.
-5.  **Response**: The Service processes the result, and the Controller sends a JSON response back to the client.
+1.**HTTP Request**: The client sends an HTTP request (with JSON body if applicable) to the Node.js Web Server.
+2.**Routing**: The server routes the request to the appropriate **Controller** based on the URL and HTTP method defined in the **Routes**.
+3.**Controller Processing**: The Controller validates the input and delegates the task to the specific **Service**.
+4.**Service Logic & TCP Communication**: The Service executes the business logic. If the operation involves physical file storage or retrieval, the Service opens a TCP socket connection to the C++ File Server and sends the command.
+5.**Response**: The Service processes the result, and the Controller sends a JSON response back to the client.
 
-### Server Flow
-
-![Server Flow](<צילום מסך 2025-12-23 162608.png>)
-![Server Flow](<צילום מסך 2025-12-23 130538.png>)
-![Server Flow](<צילום מסך 2025-12-23 151617.png>)
-![Server Flow](<צילום מסך 2025-12-23 151807.png>)
-![alt text](<צילום מסך 2025-12-23 152533.png>)
-![alt text](<צילום מסך 2025-12-23 152618.png>)
-![alt text](<צילום מסך 2025-12-23 153752.png>)
-![alt text](<צילום מסך 2025-12-23 153926.png>)
-![alt text](<צילום מסך 2025-12-23 154014.png>)
-![alt text](<צילום מסך 2025-12-23 154134.png>)
-![alt text](<צילום מסך 2025-12-23 160712.png>)
-![alt text](<צילום מסך 2025-12-23 160827.png>)
-![alt text](<צילום מסך 2025-12-23 160931.png>)
-
-### Available API Routes and Responses
+### Server Flow and Available API Routes and Responses
 
 The web server exposes a RESTful JSON API under `/api/` (requests and responses are JSON).
 
-*   `POST /api/users`
-    *   **Description:** Creates a new user (registration).
-    *   **Body (JSON):** user fields (username, password, name, image).
-    *   **Success Response:** `201 Created` (returns the location and user ID in the end of the location).
-    *   **Failure Response:** `400 Bad Request` (missing/invalid fields).
+*`POST /api/users`
+    ***Description:** Creates a new user (registration).
+    ***Body (JSON):** user fields (username, password, name, image).
+    ***Success Response:** `201 Created` (returns the location and user ID in the end of the location).
+    ***Failure Response:** `400 Bad Request` (missing/invalid fields).
+    ![Create user](./image/createusers.png)
 
-*   `GET /api/users/:id`
-    *   **Description:** Returns user details for the given user id (username, name, image).
-    *   **Success Response:** `200 OK` (JSON user object).
-    *   **Failure Response:** `404 Not Found`.
+*`GET /api/users/:id`
+    ***Description:** Returns user details for the given user id (username, name, image).
+    ***Success Response:** `200 OK` (JSON user object).
+    ***Failure Response:** `404 Not Found`.
 
-*   `POST /api/tokens`
-    *   **Description:** Login endpoint. Receives username + password and returns the user id on success.
-    *   **Body (JSON):** `{ "username": "...", "password": "..." }`
-    *   **Success Response:** `200 OK` (JSON containing user id).
-    *   **Failure Response:** `400 Bad Request` (missing/invalid fields) or `404 Not Found` (user not found).
+*`POST /api/tokens`
+    ***Description:** Login endpoint. Receives username + password and returns the user id on success.
+    ***Body (JSON):** `{ "username": "...", "password": "..." }`
+    ***Success Response:** `200 OK` (JSON containing user id).
+    ***Failure Response:** `400 Bad Request` (missing/invalid fields) or `404 Not Found` (user not found).
+    ![Login](./image/userlogin.png)
 
-*   `GET /api/files`
-    *   **Description:** Returns the list of all files/directories of the user at the top level (`root` / `/`). 
-    *   **Success Response:** `200 OK` (JSON array).
+*`GET /api/files`
+    ***Description:** Returns the list of all files/directories of the user at the top level (`root` / `/`).
+    ***Success Response:** `200 OK` (JSON array).
+    ![Get files](./image/getfilesempty.png)
 
-*   `POST /api/files`
-    *   **Description:** Creates a new file or directory.
-    *   **Body (JSON):** metadata such as `name`, `type` (`file`/`dir`), `parentId` and `content` for files.
-    *   **Success Response:** `201 Created` (with `Location: /api/files/<id>`).
-    *   **Failure Response:** `400 Bad Request` (missing field).
+*`POST /api/files`
+    ***Description:** Creates a new file or directory.
+    ***Body (JSON):** metadata such as `name`, `type` (`file`/`dir`), `parentId` and `content` for files.
+    ***Success Response:** `201 Created` (with `Location: /api/files/<id>`).
+    ***Failure Response:** `400 Bad Request` (missing field).
+    ![Create file](./image/createfile.png)
 
-*   `GET /api/files/:id`
-    *   **Description:** Returns details of a file/directory by id.
-    *   **Success Response:** `200 OK` (JSON object).
-    *   **Failure Response:** `404 Not Found`.
+*`GET /api/files/:id`
+    ***Description:** Returns details of a file/directory by id.
+    ***Success Response:** `200 OK` (JSON object).
+    ***Failure Response:** `404 Not Found`.
+    ![Get file](./image/getfile.png)
 
-*   `PATCH /api/files/:id`
-    *   **Description:** Updates a file/directory metadata (e.g., rename, move by changing `parentId`).
-    *   **Success Response:** `204 No Content`.
-    *   **Failure Response:** `404 Not Found` (id not found) or `400 Bad Request` (missing field or invalid).
+*`PATCH /api/files/:id`
+    ***Description:** Updates a file/directory metadata (e.g., rename, move by changing `parentId`).
+    ***Success Response:** `204 No Content`.
+    ***Failure Response:** `404 Not Found` (id not found) or `400 Bad Request` (missing field or invalid).
+    ![Update file](./image/patchfile.png)
 
-*   `DELETE /api/files/:id`
-    *   **Description:** Deletes a file/directory by id.
-    *   **Success Response:** `204 No Content`.
-    *   **Failure Response:** `404 Not Found`.
+*`DELETE /api/files/:id`
+    ***Description:** Deletes a file/directory by id.
+    ***Success Response:** `204 No Content`.
+    ***Failure Response:** `404 Not Found`.
+    ![Delete file](./image/deletefile.png)
 
-*   `GET /api/files/:id/permissions`
-    *   **Description:** Returns all permission entries for the given file/directory.
-    *   **Success Response:** `200 OK` (JSON array/object).
+*`GET /api/files/:id/permissions`
+    ***Description:** Returns all permission entries for the given file/directory.
+    ***Success Response:** `200 OK` (JSON array/object).
+    ![Get permissions](./image/getpermissions.png)
 
-*   `POST /api/files/:id/permissions`
-    *   **Description:** Creates a permission entry for the given file/directory.
-    *   **Body (JSON):** permission payload (e.g., grantee id + permissions array).
-    *   **Success Response:** `201 Created`.
-    *   **Failure Response:** `400 Bad Request` / `404 Not Found`.
+*`POST /api/files/:id/permissions`
+    ***Description:** Creates a permission entry for the given file/directory.
+    ***Body (JSON):** permission payload (e.g., grantee id + permissions array).
+    ***Success Response:** `201 Created`.
+    ***Failure Response:** `400 Bad Request` / `404 Not Found`.
+    ![Create permission](./image/setpermission.png)
 
-*   `PATCH /api/files/:id/permissions/:pId`
-    *   **Description:** Updates a specific permission entry (`pId`).
-    *   **Success Response:** `204 No Content`.
-    *   **Failure Response:** `404 Not Found`.
+*`PATCH /api/files/:id/permissions/:pId`
+    ***Description:** Updates a specific permission entry (`pId`).
+    ***Success Response:** `204 No Content`.
+    ***Failure Response:** `404 Not Found`.
+    ![Update permission](./image/patchpermission.png)
 
-*   `DELETE /api/files/:id/permissions/:pId`
-    *   **Description:** Deletes a specific permission entry (`pId`).
-    *   **Success Response:** `204 No Content`.
-    *   **Failure Response:** `404 Not Found`.
+*`DELETE /api/files/:id/permissions/:pId`
+    ***Description:** Deletes a specific permission entry (`pId`).
+    ***Success Response:** `204 No Content`.
+    ***Failure Response:** `404 Not Found`.
+    ![Delete permission](./image/deletepermission.png)
 
-*   `GET /api/search/:query`
-    *   **Description:** Searches for `query` in both node names and file contents, returning matching files/directories. 
-    *   **Success Response:** `200 OK` (JSON array; empty array if no matches).
+*`GET /api/search/:query`
+    ***Description:** Searches for `query` in both node names and file contents, returning matching files/directories.
+    ***Success Response:** `200 OK` (JSON array; empty array if no matches).
 
-*   **Notes (Integration with Assignment 2):**
-    *   Some operations require contacting the Assignment 2 file server: the web server opens a TCP socket to it as a client. 
+***Notes (Integration with Assignment 2):**
+    *Some operations require contacting the Assignment 2 file server: the web server opens a TCP socket to it as a client.
 
 ## Key Components
 
 ### Web Server (Node.js)
-*   **`Routes`**: Define the API endpoints and map them to specific controllers.
-*   **`Controllers`**: Handle the HTTP request lifecycle, input validation, and response formatting.
-*   **`Services`**: Encapsulate business logic and manage TCP communication with the C++ File Server.
-*   **`communicationModule`**: A dedicated service for handling raw TCP socket operations.
+
+***`Routes`**: Define the API endpoints and map them to specific controllers.
+***`Controllers`**: Handle the HTTP request lifecycle, input validation, and response formatting.
+***`Services`**: Encapsulate business logic and manage TCP communication with the C++ File Server.
+***`communicationModule`**: A dedicated service for handling raw TCP socket operations.
 
 ### File Server (C++)
-*   **`TcpServer`**: The main server class that listens for and accepts incoming TCP connections from the Web Server.
-*   **`App`**: The core application logic that parses client input and dispatches commands.
+
+***`TcpServer`**: The main server class that listens for and accepts incoming TCP connections from the Web Server.
+***`App`**: The core application logic that parses client input and dispatches commands.
 
 ### Interfaces (SOLID Design)
-*   **`ICommand`**: The interface for all commands, allowing new commands to be added easily (Open/Closed Principle).
-*   **`IInputDevice` / `IOutputDevice`**: Abstract away the I/O mechanism, allowing the app to seamlessly use either sockets or the console.
-*   **`IExecutioner`**: An interface for the threading model, which dictates how client connections are handled.
-*   **`IFileManeger`**: An interface for all file system operations, abstracting away the underlying file storage.
-*   **`ICompressor`**: An interface for compression, allowing different compression algorithms to be used.
+
+***`ICommand`**: The interface for all commands, allowing new commands to be added easily (Open/Closed Principle).
+***`IInputDevice` / `IOutputDevice`**: Abstract away the I/O mechanism, allowing the app to seamlessly use either sockets or the console.
+***`IExecutioner`**: An interface for the threading model, which dictates how client connections are handled.
+***`IFileManeger`**: An interface for all file system operations, abstracting away the underlying file storage.
+***`ICompressor`**: An interface for compression, allowing different compression algorithms to be used.
 
 ### Concrete Implementations
-*   **Commands**:
-    *   `AddCommand` (`POST`): Adds a file to the drive.
-    *   `GetCommand` (`GET`): Retrieves a file from the drive.
-    *   `DeleteCommand` (`DELETE`): Deletes a file from the drive.
-    *   `SearchCommand` (`SEARCH`): Searches for text in filenames and content.
-*   **Execution & I/O**:
-    *   `SimpleExecutioner`: A thread-per-client executioner.
-    *   `PollThreadExecutioner`: A thread pool executioner for efficient concurrency.
-    *   `SocketInput` / `SocketOutput`: Handle I/O over TCP sockets.
-*   **File Management & Compression**:
-    *   `LocalFileManeger`: A singleton that manages files on the local disk.
-    *   `RLECompressor`: Implements a simple Run-Length Encoding compression algorithm.
+
+***Commands**:
+    *`AddCommand` (`POST`): Adds a file to the drive.
+    *`GetCommand` (`GET`): Retrieves a file from the drive.
+    *`DeleteCommand` (`DELETE`): Deletes a file from the drive.
+    *`SearchCommand` (`SEARCH`): Searches for text in filenames and content.
+***Execution & I/O**:
+    *`SimpleExecutioner`: A thread-per-client executioner.
+    *`PollThreadExecutioner`: A thread pool executioner for efficient concurrency.
+    *`SocketInput` / `SocketOutput`: Handle I/O over TCP sockets.
+***File Management & Compression**:
+    *`LocalFileManeger`: A singleton that manages files on the local disk.
+    *`RLECompressor`: Implements a simple Run-Length Encoding compression algorithm.
 
 ## Design and Architecture
 
 The Drive Server project is built with a strong emphasis on modularity, extensibility, and maintainability, adhering closely to **SOLID principles** through an interface-driven design.
 
-### Key Architectural Concepts:
+### Key Architectural Concepts
 
-*   **Interface Segregation Principle (ISP) & Dependency Inversion Principle (DIP):**
-    *   The core functionality is abstracted behind interfaces suchs as `ICommand`, `IInputDevice`, `IOutputDevice`, `ICompressor`, `IFileManeger`, and `IExecutioner`. This ensures that high-level modules (like the `App` class and `TcpServer`) depend on abstractions, not concrete implementations.
-    *   This design allows for easy swapping of components (e.g., changing compression algorithms, switching between console and socket I/O, or replacing the threading model) without altering the core application logic.
+***Interface Segregation Principle (ISP) & Dependency Inversion Principle (DIP):**
+    *The core functionality is abstracted behind interfaces suchs as `ICommand`, `IInputDevice`, `IOutputDevice`, `ICompressor`, `IFileManeger`, and `IExecutioner`. This ensures that high-level modules (like the `App` class and `TcpServer`) depend on abstractions, not concrete implementations.
+    *This design allows for easy swapping of components (e.g., changing compression algorithms, switching between console and socket I/O, or replacing the threading model) without altering the core application logic.
 
-*   **Open/Closed Principle (OCP):**
-    *   The system is designed to be **open for extension but closed for modification**. New commands can be added, and existing functionality can be enhanced (e.g., output formats) without requiring changes to existing, tested code. This is primarily achieved through the `ICommand` interface and the command dispatch mechanism.
+***Open/Closed Principle (OCP):**
+    *The system is designed to be **open for extension but closed for modification**. New commands can be added, and existing functionality can be enhanced (e.g., output formats) without requiring changes to existing, tested code. This is primarily achieved through the `ICommand` interface and the command dispatch mechanism.
 
-*   **Single Responsibility Principle (SRP):**
-    *   Each class or module has a single, well-defined responsibility. For example, `IInputDevice` is solely responsible for receiving input, `ICompressor` for compression, and each `XCommand` class for executing its specific operation.
+***Single Responsibility Principle (SRP):**
+    *Each class or module has a single, well-defined responsibility. For example, `IInputDevice` is solely responsible for receiving input, `ICompressor` for compression, and each `XCommand` class for executing its specific operation.
 
-### Multi-threading Model:
+### Multi-threading Model
 
 The server is designed to handle multiple client connections concurrently to provide a responsive experience:
 
-*   **`TcpServer`:** Listens for incoming client connections. For each new connection, it accepts the client socket.
-*   **`IExecutioner` & `PollThreadExecutioner`:** The `TcpServer` delegates the handling of each client to an `IExecutioner`. The `PollThreadExecutioner` concrete implementation uses a **Thread Pool** pattern. It maintains a fixed number of worker threads that continuously poll a task queue.
-*   **Task Queue:** When a new client connects, the handler task is added to a thread-safe queue.
-*   **Worker Threads:** Available worker threads pick up tasks from the queue and execute them. This approach reuses threads, reducing the overhead of creating and destroying threads for every connection, and limits the maximum number of concurrent threads to prevent resource exhaustion.
+***`TcpServer`:** Listens for incoming client connections. For each new connection, it accepts the client socket.
+***`IExecutioner` & `PollThreadExecutioner`:** The `TcpServer` delegates the handling of each client to an `IExecutioner`. The `PollThreadExecutioner` concrete implementation uses a **Thread Pool** pattern. It maintains a fixed number of worker threads that continuously poll a task queue.
+***Task Queue:** When a new client connects, the handler task is added to a thread-safe queue.
+***Worker Threads:** Available worker threads pick up tasks from the queue and execute them. This approach reuses threads, reducing the overhead of creating and destroying threads for every connection, and limits the maximum number of concurrent threads to prevent resource exhaustion.

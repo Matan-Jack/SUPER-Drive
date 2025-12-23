@@ -1,0 +1,60 @@
+@startuml SystemArchitecture
+
+
+title "High-Level System Architecture"
+
+' Styling
+skinparam {
+    shadowing true
+    RoundCorner 20
+    DefaultFontName "Comic Sans MS, Segoe UI"
+    DefaultFontSize 16
+    ArrowColor #333333
+    ArrowThickness 2.5
+    BackgroundColor #f7fa94ff
+    nodesep 80
+    ranksep 50
+    pageMargin 20
+}
+
+' Define components with stereotypes for coloring
+node "Client Domain" #OrangeRed {
+    component Client #Orange
+}
+
+package "Server Infrastructure" #eff467ff {
+
+    node "Web Server (Node.js)" as WebServer <<WebServer>> {
+        component "HTTP API" as API #LimeGreen
+    }
+
+    node "File Server (C++)" as FileServer <<FileServer>> {
+        component "TCP Device" as TCP #RoyalBlue
+        component "LocalFileManager" as LFM #RoyalBlue
+    }
+
+    database "Disk Storage" as Disk <<Disk>>
+
+}
+
+' Define colors based on stereotypess
+skinparam node<<WebServer>> {
+    BackgroundColor #98FB98
+    BorderColor #2E8B57
+}
+skinparam node<<FileServer>> {
+    BackgroundColor #ADD8E6
+    BorderColor #4682B4
+}
+skinparam database<<Disk>> {
+    BackgroundColor #bcbabaff
+    BorderColor #4b4b4bff
+}
+
+' Relationships with details
+Client <-left-> API : "**     HTTP **"
+WebServer <-left-> TCP : "**TCP**"
+TCP <-down-> LFM : "** Data**"
+LFM <-down-> Disk : "** File System I/O**"
+
+@enduml

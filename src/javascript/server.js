@@ -8,6 +8,7 @@ const fileRoutes = require('./routes/fileRoutes');
 const searchRoutes = require('./routes/searchRoutes');
 // initiate the express object
 const app = express();
+app.set('json spaces', 2);
 
 // parse the command line arguments, first is the web port, second the ip address and third is the file server port.
 // parse int parses a string into an integer and the 10 represents a decimal base

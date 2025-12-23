@@ -45,7 +45,10 @@ async function postFile(req, res) {
     else return res.status(400).json({ error: "Invalid node type" });
 
     // Return success
-    return res.status(201).json({ file: node });
+    res
+    .status(201)
+    .location(`/api/files/${node.id}`)
+    .send();
 
   } catch (err) {
     console.error("Error creating file:", err);
@@ -164,7 +167,7 @@ async function patchFile(req, res) {
     }
 
     // Successful patch
-    return res.status(200).json(node);
+    return res.sendStatus(204);
 
   } catch (err) {
     console.error(err);

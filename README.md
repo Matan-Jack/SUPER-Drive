@@ -240,7 +240,7 @@ The web server exposes a RESTful JSON API under `/api/` (requests and responses 
 
 ### Logged in users
 
-Note that all API's that require are API's that require the user to be logged in
+Note that all API's that require logged in user are API's that require:
 
 ```bash
 -H "x-user-id: <owner_id>" 
@@ -291,7 +291,7 @@ curl -i -X GET http://localhost:3000/api/users/<user_id>
 - **Usage Example:** Retrives the user id of the logged in user based on username and password.
 
 ```bash
-curl -i -X GET http://localhost:3000/api/tokens \
+curl -i -X POST http://localhost:3000/api/tokens \
 -H "Content-Type: application/json" \
 -d '{"username": <username>, "password": <password>}'
 ```
@@ -321,13 +321,14 @@ curl -i -X GET http://localhost:3000/api/files
 - **Success Response:** `201 Created` (with `Location: /api/files/<id>`).
 - **Failure Response:** `400 Bad Request` (missing field).
 - **Usage Example:** The owner creates a file. Note that now on we'll refer to the file or directory's ID from the response as `<file_id>`.
+- **Note:** Expects a logged in user id to be sent via header.
 
 ```bash
 curl -i -X POST http://localhost:3000/api/files \
 -H "Content-Type: application/json" \
 -H "x-user-id: <owner_id>" \
 -d '{"name": <file name>, 
-[optional - file if not specified] "type": <file/directory>, 
+[optional - file if not specified] "type": <file/dir>, 
 [optional] "parentId": <parent id>, 
 "content": <content for files only>}'
 ```
@@ -342,9 +343,11 @@ curl -i -X POST http://localhost:3000/api/files \
 - **Success Response:** `200 OK` (JSON object).
 - **Failure Response:** `404 Not Found`.
 - **Usage Example:** Retrieve the metadata and content for `<file_id>`.
+- **Note:** Expects a logged in user id to be sent via header.
 
 ```bash
-curl -i -X GET http://localhost:3000/api/files/<file_id>
+curl -i -X GET http://localhost:3000/api/files/<file_id> \
+-H "x-user-id: <owner_id>" 
 ```
 
 ![Get file](./image/getfile.png)
@@ -358,10 +361,12 @@ curl -i -X GET http://localhost:3000/api/files/<file_id>
 - **Failure Response:** `404 Not Found` (id not found) or `400 Bad Request` (missing field or invalid).
 - **Usage Example:** Update one or more fields of the file or directory.
 You may update: parentId, name and content.
+- **Note:** Expects a logged in user id to be sent via header.
 
 ```bash
 curl -i -X PATCH http://localhost:3000/api/files/<file_id> \
 -H "Content-Type: application/json" \
+-H "x-user-id: <owner_id>" 
 -d '{"updatedfield": <value>}'
 ```
 
@@ -375,9 +380,11 @@ curl -i -X PATCH http://localhost:3000/api/files/<file_id> \
 - **Success Response:** `204 No Content`.
 - **Failure Response:** `404 Not Found`.
 - **Usage Example:** Delete a file or recursively delete a directory
+- **Note:** Expects a logged in user id to be sent via header.
 
 ```bash
-curl -i -X DELETE http://localhost:3000/api/files/<file_id>
+curl -i -X DELETE http://localhost:3000/api/files/<file_id> \
+-H "x-user-id: <owner_id>" 
 ```
 
 ![Delete file](./image/deletefile.png)
@@ -389,6 +396,7 @@ curl -i -X DELETE http://localhost:3000/api/files/<file_id>
 - **Description:** Returns all permission entries for the given file/directory.
 - **Success Response:** `200 OK` (JSON array/object).
 - **Usage Example:** Retrieve all permissions of a file or directory.
+- **Note:** Expects a logged in user id to be sent via header.
 
 ```bash
 curl -i -X GET http://localhost:3000/api/files/<file_id>/permissions \
@@ -406,6 +414,7 @@ curl -i -X GET http://localhost:3000/api/files/<file_id>/permissions \
 - **Success Response:** `201 Created`.
 - **Failure Response:** `400 Bad Request` / `404 Not Found`.
 - **Usage Example:** The owner (the one who created the file) gives the grantee read write access (`[read, write]`).
+- **Note:** Expects a logged in user id to be sent via header.
 
 ```bash
 curl -i -X POST http://localhost:3000/api/files/<file_id>/permissions \
@@ -424,6 +433,7 @@ curl -i -X POST http://localhost:3000/api/files/<file_id>/permissions \
 - **Success Response:** `204 No Content`.
 - **Failure Response:** `404 Not Found`.
 - **Usage Example:** The owner (the one who created the file) updates the grantee's access to read-write (`[read, write]`).
+- **Note:** Expects a logged in user id to be sent via header.
 
 ```bash
 curl -i -X PATCH http://localhost:3000/api/files/<file_id>/permissions/<grantee_id> \
@@ -442,6 +452,7 @@ curl -i -X PATCH http://localhost:3000/api/files/<file_id>/permissions/<grantee_
 - **Success Response:** `204 No Content`.
 - **Failure Response:** `404 Not Found`.
 - **Usage Example:** The owner (the one who created the file) revokes the grantee's permissions for the file.
+- **Note:** Expects a logged in user id to be sent via header.
 
 ```bash
 curl -i -X DELETE http://localhost:3000/api/files/<file_id>/permissions/<grantee_id> \

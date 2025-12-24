@@ -111,7 +111,7 @@ function getChildren(dirId) {
   if (dirNode.type !== 'dir') throw new Error('Node is not a directory');
 
   // Convert children IDs to node objects
-  return [...dirNode.children].map(id => fs.getNodeById(id));
+  return [...dirNode.children].map(id => fs.getNodeById(id)).filter(node => node);
 }
 
 function findMatchNmaes(pattern) {

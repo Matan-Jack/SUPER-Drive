@@ -12,8 +12,8 @@ async function postFile(req, res) {
   try {
     const { name, parentId, type, content } = req.body;
     const ownerId = req.headers['x-user-id'];
+    if (ownerId) res.setHeader('x-user-id', ownerId);
     // if no owner not allowed: if (!ownerId) return res.status(400).json({ error: "Missing user ID" });
-
     // Validate input
     if (!name || typeof name !== "string" || name.trim() === "") {
       return res.status(400).json({ error: "Invalid file name" });
@@ -43,7 +43,9 @@ async function postFile(req, res) {
       node = await createDir({ name, parentId, ownerId });
     }
     else return res.status(400).json({ error: "Invalid node type" });
-
+    if (parent){
+      parent.addChild(node.id)
+    }
     // Return success
     res
     .status(201)
@@ -63,7 +65,15 @@ async function postFile(req, res) {
 async function getFiles(req, res, next) {
   try {
     const topLevelFiles = getChildren(); // Empty call refer to root
-    res.status(200).json(topLevelFiles);
+    const result = topLevelFiles.map(node => ({
+        id: node.id,
+        name: node.name,
+        parentId: node.parentId,
+        ownerID: node.ownerID,
+        type: node.type,
+        children: node.type === 'dir' ? [...node.children] : undefined
+    }));
+    res.status(200).json(result);
   } catch (err) {
     res.status(500).json({ error : "Internal Server Error"});
   }
@@ -73,8 +83,9 @@ async function getFiles(req, res, next) {
  * GET /api/files/:id
  */
 async function getFile(req, res, next) {
+  const uId = req.headers['x-user-id'];
+  if (uId) res.setHeader('x-user-id', uId);
   const { id } = req.params;
-
   try {
     const node = getFileById(id);
     if (!node) {
@@ -84,13 +95,29 @@ async function getFile(req, res, next) {
     if (node.type === 'file') {
       // Use your service function to get content
       const content = await getFileContent(id);
-      return res.status(200).json({ metadata: node, content });
+
+      return res.status(200).json({
+        id: node.id,
+        name: node.name,
+        parentId: node.parentId,
+        ownerID: node.ownerID,
+        type: node.type,
+        content
+      });
     } else {
       // Directory node - include its children
       const children = getChildren(id);
-      return res.status(200).json({ ...node, children });
-    }
+      const childrenIds = children.map(child => child.id);
 
+      return res.status(200).json({
+        id: node.id,
+        name: node.name,
+        parentId: node.parentId,
+        ownerID: node.ownerID,
+        type: node.type,
+        children: childrenIds
+        });
+    }
   } catch (err) {
     console.error(err);
     return res.status(500).json({ error: "Internal Server Error" });
@@ -102,6 +129,8 @@ async function getFile(req, res, next) {
  */
 // PATCH /files/:id
 async function patchFile(req, res) {
+  const uId = req.headers['x-user-id'];
+  if (uId) res.setHeader('x-user-id', uId);
   // Extract route param
   const { id } = req.params;
 
@@ -180,6 +209,8 @@ async function patchFile(req, res) {
  * DELETE /api/files/:id
  */
 async function deleteFile(req, res, next) {
+  const uId = req.headers['x-user-id'];
+  if (uId) res.setHeader('x-user-id', uId);
   const { id } = req.params;
   if (!getFileById(id)) {
     return res.status(404).json({ "error" : "File Or Directory Not Found"});

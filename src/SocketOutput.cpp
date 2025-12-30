@@ -9,16 +9,11 @@ SocketOutput::SocketOutput(int sockfd)
     : sockfd(sockfd) {}
 
 bool SocketOutput::send(const string& msg) {
-    // we make a copy to msg so that we can ensure newline
-    string data = msg;
-    if (data.empty() || data.back() != '\n') {
-        data.push_back('\n');
-    }
     // return a pointer to the internal buffer of the msg
-    const char* buf = data.c_str();
+    const char* buf = msg.c_str();
 
     // first we send the size of the message as uint32_t in network byte order, then the actual message
-    size_t total = 0, len = data.size();
+    size_t total = 0, len = msg.size();
     uint32_t msgSize = htonl(static_cast<uint32_t>(len));
     total = ::send(sockfd, &msgSize, sizeof(msgSize), 0);
     if (total != sizeof(msgSize)) {

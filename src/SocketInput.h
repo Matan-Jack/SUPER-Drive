@@ -4,9 +4,9 @@
 #include <string>
 using namespace std;  
 /*
- * SocketInput reads line based input from a TCP socket.
- * It reads byte by byte until it encounters '\n', and returns
- * the line WITHOUT the trailing '\n'.
+ * SocketInput reads a length-prefixed message from a TCP socket.
+ * It reads a 4-byte (uint32_t) big-endian length, followed by that many bytes
+ * of payload.
  */
 class SocketInput : public IInputDevice {
 public:

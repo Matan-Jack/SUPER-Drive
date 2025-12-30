@@ -1,6 +1,5 @@
-// Sends one line based command to Exercise 2 server and receives one length prefixed response.
-// Response format (server -> client (web server)): [4 bytes length prefix][payload bytes...]
-// Requests (client -> server) are still line-based (must end with '\n').
+// Sends and receives length-prefixed messages to/from the C++ file server.
+// Protocol for both requests and responses: [4 bytes length prefix][payload bytes...]
 const net = require("net");
 
 let fileServerIp = null;
@@ -58,9 +57,8 @@ function readExactly(socket, state, n) {
 /**
  * One round-trip:
  * - connect
- * - send "<command>\n"
- * - receive 4 byte length prefix (uint32)
- * - receive payload of that exact length
+ * - send length-prefixed command
+ * - receive length-prefixed response
  * - return payload as UTF-8 string (raw)
  * NOTE: We assume the length prefix is big-endian (network byte order).
  *
@@ -99,10 +97,18 @@ function sendCommandAndReceiveRaw(command) {
     socket.on("connect", async () => {
       socket.setTimeout(0); // Clear the timeout on successful connection
       try {
-        const msg = command.endsWith("\n") ? command : command + "\n";
-        socket.write(msg);
-        const lenBuf = await readExactly(socket, state, 4);
-        const payloadLen = lenBuf.readUInt32BE(0);
+        // New protocol: send length-prefixed message
+        const commandBuf = Buffer.from(command, 'utf-8');
+        const lenBuf = Buffer.alloc(4);
+        lenBuf.writeUInt32BE(commandBuf.length, 0);
+
+        // Send length prefix, then the command
+        socket.write(lenBuf);
+        socket.write(commandBuf);
+
+        // Receive response (this part remains the same)
+        const resLenBuf = await readExactly(socket, state, 4);
+        const payloadLen = resLenBuf.readUInt32BE(0);
         const payloadBuf = await readExactly(socket, state, payloadLen);
         const raw = payloadBuf.toString("utf-8");
         finishOk(raw);

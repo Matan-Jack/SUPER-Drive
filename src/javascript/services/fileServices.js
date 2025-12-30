@@ -79,9 +79,6 @@ async function patchContent(id, content) {
     throw new Error("No such file");
   }
 
-  // File content must be exactly one line
-  const singleLineContent = content.split('\n')[0];
-
   // Delete existing file from file server
   let raw = await sendCommandAndReceiveRaw(`DELETE ${file.fileServerId}`);
   if (!raw.startsWith("204")) {
@@ -89,8 +86,9 @@ async function patchContent(id, content) {
   }
 
   // Recreate file with new content
+  // Pass the full content, as the C++ server is expected to handle it.
   raw = await sendCommandAndReceiveRaw(
-    `POST ${file.fileServerId} ${singleLineContent}`
+    `POST ${file.fileServerId} ${content}`
   );
 
   if (!raw.startsWith("201")) {

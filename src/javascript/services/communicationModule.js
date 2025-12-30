@@ -97,7 +97,7 @@ function sendCommandAndReceiveRaw(command) {
     socket.on("connect", async () => {
       socket.setTimeout(0); // Clear the timeout on successful connection
       try {
-        // New protocol: send length-prefixed message
+        // Send length-prefixed message
         const commandBuf = Buffer.from(command, 'utf-8');
         const lenBuf = Buffer.alloc(4);
         lenBuf.writeUInt32BE(commandBuf.length, 0);

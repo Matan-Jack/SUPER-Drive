@@ -1,7 +1,7 @@
 #include <gtest/gtest.h>
 
 #include "BaseCommandTests.h"
-#include "../src/DeleteCommand.h"
+#include "DeleteCommand.h"
 #include "MockFileManager.h"
 #include "MockOutput.h"
 

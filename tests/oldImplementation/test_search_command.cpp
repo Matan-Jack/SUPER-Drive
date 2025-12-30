@@ -1,6 +1,8 @@
 #include "BaseCommandTests.h"
-#include "../src/SearchCommand.h"
+#include "SearchCommand.h"
 #include <fstream>
+#include "CLIOutput.h"
+#include "LocalFileManeger.h"
 
 using namespace std;
 
@@ -10,13 +12,21 @@ using namespace std;
 class SearchCommandTests : public BaseCommandTests {
 protected:
     SearchCommand* cmd;
+    CLIOutput* out;
+    IFileManeger* fm;
 
 public:
     void SetUp() override {
         BaseCommandTests::SetUp();
-        cmd = new SearchCommand(comp); 
+        out = new CLIOutput();
+        LocalFileManeger::setDirPath(dirPath);
+        fm = LocalFileManeger::getInstance();
+        cmd = new SearchCommand(&comp, out, fm); 
     }
-    void TearDown() override { delete cmd; }
+    void TearDown() override { 
+        delete cmd;
+        delete out;
+    }
 
     /*
         The function createFiles implement all the files it gets from the vector argument.

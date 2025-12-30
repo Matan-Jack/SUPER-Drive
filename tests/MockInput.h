@@ -1,5 +1,5 @@
 #pragma once
-#include "../src/IInputDevice.h"
+#include "IInputDevice.h"
 #include <string>
 #include <queue>
 

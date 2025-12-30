@@ -1,5 +1,5 @@
 #pragma once
-#include "../src/IOutputDevice.h"
+#include "IOutputDevice.h"
 #include <string>
 #include <vector>
 

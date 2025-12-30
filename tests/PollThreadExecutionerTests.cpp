@@ -5,7 +5,7 @@
 #include <chrono>
 #include <vector>
 #include <thread>
-#include "../src/PollThreadExecutioner.h"
+#include "PollThreadExecutioner.h"
 using namespace std;
 
 class PollThreadExecutionerTests : public ::testing::Test {

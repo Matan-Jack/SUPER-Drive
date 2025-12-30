@@ -1,5 +1,5 @@
 #pragma once
-#include "../src/ICompressor.h"
+#include "ICompressor.h"
 
 using namespace std;
 

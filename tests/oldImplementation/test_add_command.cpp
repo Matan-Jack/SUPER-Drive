@@ -1,7 +1,9 @@
-#include "../src/AddCommand.h"
+#include "AddCommand.h"
 #include "BaseCommandTests.h"
 #include <fstream>
 #include <iostream>
+#include "CLIOutput.h"
+#include "LocalFileManeger.h"
 
 using namespace std;
 
@@ -11,13 +13,21 @@ using namespace std;
 class AddCommandTests : public BaseCommandTests {
 protected:
     AddCommand* cmd;
+    CLIOutput* out;
+    IFileManeger* fm;
 
 public:
     void SetUp() override {
         BaseCommandTests::SetUp();
-        cmd = new AddCommand(comp); 
+        out = new CLIOutput();
+        LocalFileManeger::setDirPath(dirPath);
+        fm = LocalFileManeger::getInstance();
+        cmd = new AddCommand(&comp, out, fm); 
     }
-    void TearDown() override {delete cmd; }
+    void TearDown() override {
+        delete cmd;
+        delete out;
+    }
 };
 
 /*-----------------------------------------

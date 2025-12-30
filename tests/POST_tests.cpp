@@ -2,7 +2,7 @@
 #include <string>
 
 #include "BaseCommandTests.h"
-#include "../src/AddCommand.h"
+#include "AddCommand.h"
 #include "MockFileManager.h"
 #include "MockOutput.h"
 

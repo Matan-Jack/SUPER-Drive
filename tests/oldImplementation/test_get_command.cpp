@@ -1,7 +1,9 @@
 #include "BaseCommandTests.h"
-#include "../src/GetCommand.h"
+#include "GetCommand.h"
 #include <iostream>
 #include <fstream>
+#include "CLIOutput.h"
+#include "LocalFileManeger.h"
 
 using namespace std;
 
@@ -11,14 +13,22 @@ using namespace std;
 class GetCommandTests : public BaseCommandTests {
 protected:
     GetCommand* cmd;
+    CLIOutput* out;
+    IFileManeger* fm;
 
 public:
     void SetUp() override {
         BaseCommandTests::SetUp();
         // Getting the right cmd pointer
-        cmd = new GetCommand(comp); 
+        out = new CLIOutput();
+        LocalFileManeger::setDirPath(dirPath);
+        fm = LocalFileManeger::getInstance();
+        cmd = new GetCommand(&comp, out, fm); 
     }
-    void TearDown() override { delete cmd; }
+    void TearDown() override { 
+        delete cmd;
+        delete out;
+    }
 };
 
 /*-----------------------------------------

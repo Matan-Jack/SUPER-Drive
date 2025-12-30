@@ -10,8 +10,8 @@
 #include <string>
 #include <cstdint>
 #include <arpa/inet.h>   // For htonl and ntohl
-#include "../src/SocketInput.h"
-#include "../src/SocketOutput.h"
+#include "SocketInput.h"
+#include "SocketOutput.h"
 
 class IOTests : public ::testing::Test {
 protected:

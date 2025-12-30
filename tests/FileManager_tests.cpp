@@ -4,7 +4,7 @@
 #include <sstream>
 #include <map>
 
-#include "../src/LocalFileManeger.h"
+#include "LocalFileManeger.h"
 #include "BaseCommandTests.h"
 
 using namespace std;

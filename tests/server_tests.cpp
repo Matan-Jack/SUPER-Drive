@@ -2,13 +2,13 @@
 #include <string>
 #include <map>
 #include "BaseCommandTests.h"
-#include "../src/App.h"
+#include "App.h"
 #include "MockInput.h"
 #include "MockOutput.h"
 #include "MockFileManager.h"
-#include "../src/GetCommand.h"
-#include "../src/AddCommand.h"
-#include "../src/DeleteCommand.h"
+#include "GetCommand.h"
+#include "AddCommand.h"
+#include "DeleteCommand.h"
 
 using namespace std;
 

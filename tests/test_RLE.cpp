@@ -1,5 +1,5 @@
 #include <gtest/gtest.h>
-#include "../src/RLECompressor.h"
+#include "RLECompressor.h"
 
 using namespace std;
 

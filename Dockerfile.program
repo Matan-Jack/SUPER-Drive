@@ -13,7 +13,7 @@ COPY src/ ./src/
 # - -std=c++17 enables C++17 features.
 # - -pthread is required for std::thread.
 # - -o DriveServer creates the executable.
-RUN g++ -std=c++17 -pthread -o DriveServer src/*.cpp
+RUN g++ -std=c++17 -Isrc/cpp -pthread -o DriveServer src/cpp/*.cpp
 
 # --- Stage 2: Final Stage ---
 # Use a lightweight base image for the final container

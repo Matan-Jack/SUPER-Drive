@@ -15,21 +15,21 @@ FetchContent_MakeAvailable(googletest)
 
 enable_testing()
 
-# === Collect all source files in src/ ===
-file(GLOB SRC_FILES "src/*.cpp")
+# Add include directories
+include_directories(src/cpp)
+include_directories(tests)
 
-# === Collect all test files in tests/ ===
-file(GLOB TEST_FILES "tests/*.cpp")
+# === Create a static library from the application sources ===
+file(GLOB APP_SRC_FILES "src/cpp/*.cpp")
+list(FILTER APP_SRC_FILES EXCLUDE REGEX ".*main.cpp")
+add_library(drive_lib STATIC ${APP_SRC_FILES})
 
-# === Exclude main.cpp if it exists in src/ ===
-list(FILTER SRC_FILES EXCLUDE REGEX ".*main.cpp")
-
-# === Create test executable ===
-add_executable(all_tests ${SRC_FILES} ${TEST_FILES})
-
-# === Link with gtest ===
-target_link_libraries(all_tests GTest::gtest_main)
-
-# === Discover tests ===
+# === Create the gtest executable ===
+file(GLOB_RECURSE GTEST_FILES "tests/*.cpp")
+list(FILTER GTEST_FILES EXCLUDE REGEX ".*/oldImplementation/.*")
+add_executable(all_tests ${GTEST_FILES})
+target_link_libraries(all_tests drive_lib GTest::gtest_main)
 include(GoogleTest)
 gtest_discover_tests(all_tests)
+
+

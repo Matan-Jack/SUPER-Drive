@@ -7,7 +7,8 @@ const {
   updatePermissionsHandler,
   deletePermissionsHandler
 } = require('../controllers/permissionsController');
-
+const auth = require('../middleware/authorization');
+router.use(auth);
 // GET /api/files/:id/permissions
 router.get('/', getPermissionsHandler);
 

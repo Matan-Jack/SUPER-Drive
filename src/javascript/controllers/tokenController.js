@@ -1,4 +1,5 @@
 const userService = require('../services/userServices');
+const jwt = require('jsonwebtoken');
 
 /**
  * POST /api/tokens
@@ -15,11 +16,12 @@ function checkUser(req, res) {
   const user = userService.findByCredentials(username, password);
 
   if (!user) {
-    return res.status(404).json({ error: 'Invalid credentials' });
+    return res.status(401).json({ error: 'Invalid credentials' });
   }
 
   // Success
-  res.status(200).json({ userId: user.id });
+  const token = jwt.sign({ userId: user.id }, process.env.JWT_SECRET, { expiresIn: '1h' });
+  res.status(200).json({ token });
 }
 
 module.exports = {

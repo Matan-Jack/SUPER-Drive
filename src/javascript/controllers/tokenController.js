@@ -18,9 +18,13 @@ function checkUser(req, res) {
   if (!user) {
     return res.status(401).json({ error: 'Invalid credentials' });
   }
-
+  const secret = process.env.JWT_SECRET;
+  if (!secret) {
+    console.error('JWT_SECRET is not defined');
+    return res.status(500).json({ error: 'Server configuration error' });
+  }
   // Success
-  const token = jwt.sign({ userId: user.id }, process.env.JWT_SECRET, { expiresIn: '1h' });
+  const token = jwt.sign({ userId: user.id }, secret, { expiresIn: '1h' });
   res.status(200).json({ token });
 }
 

@@ -14,7 +14,6 @@ function checkUser(req, res) {
 
   // Find user by credentials
   const user = userService.findByCredentials(username, password);
-
   if (!user) {
     return res.status(401).json({ error: 'Invalid credentials' });
   }

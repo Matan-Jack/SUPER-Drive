@@ -100,7 +100,7 @@ function createUser(req, res) {
   }
 
   // 8) Create
-  const user = userService.createUser({ usernameTrim, password, nameTrim, imageTrim });
+  const user = userService.createUser({ username: usernameTrim, password, name: nameTrim, imageTrim });
   res
     .status(201)
     .location(`/api/users/${user.id}`)

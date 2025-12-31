@@ -1,14 +1,15 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import "../styles/auth.css";
 import AuthCard from "../components/AuthCard";
 import FormField from "../components/FormField";
-import "../styles/auth.css";
 
 export default function LoginPage() {
   const navigate = useNavigate();
 
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
@@ -24,11 +25,9 @@ export default function LoginPage() {
     try {
       setLoading(true);
 
-      const res = await fetch("http://localhost:3000/api/tokens", {
+      const res = await fetch("http://localhost:8080/api/tokens", {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json"
-        },
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ username, password })
       });
 
@@ -38,10 +37,7 @@ export default function LoginPage() {
         throw new Error(data.error || "Login failed");
       }
 
-      // Save JWT
       localStorage.setItem("token", data.token);
-
-      // Go to main page after log in 
       navigate("/files");
     } catch (err) {
       setError(err.message);
@@ -52,27 +48,41 @@ export default function LoginPage() {
 
   return (
     <AuthCard title="Sign in" subtitle="Login to Drive system">
-      <FormField label="Username" error={error && !username ? error : null}>
+      <FormField label="Username">
         <input
           className="field-input"
           type="text"
           placeholder="Enter username"
           value={username}
-          onChange={e => { setUsername(e.target.value);
-                      setError("");}}
+          onChange={e => {
+            setUsername(e.target.value);
+            setError("");
+          }}
         />
       </FormField>
 
-      <FormField label="Password" error={error && !password ? error : null}>
-        <input
-          className="field-input"
-          type="password"
-          placeholder="Enter password"
-          value={password}
-          onChange={e => { setPassword(e.target.value);
-                      setError("");}}
-        />
+      <FormField label="Password">
+        <div className="password-wrapper">
+          <input
+            className="field-input"
+            type={showPassword ? "text" : "password"}
+            placeholder="Enter password"
+            value={password}
+            onChange={e => {
+            setPassword(e.target.value);
+            setError("");
+          }}
+          />
+
+          {password.length > 0 && (
+          <span
+            className={`password-eye ${showPassword ? "visible" : ""}`}
+            onClick={() => setShowPassword(prev => !prev)}
+          />
+          )}
+        </div>
       </FormField>
+
 
       {error && <div className="field-error">{error}</div>}
 
@@ -93,9 +103,10 @@ export default function LoginPage() {
           textAlign: "center",
           cursor: "pointer"
         }}
-        onClick={() => navigate("/users")}
+        onClick={() => navigate("/register")}
       >
-        Don’t have an account? <span style={{ color: "var(--g-blue)" }}>Register</span>
+        Don’t have an account?{" "}
+        <span style={{ color: "var(--g-blue)" }}>Register</span>
       </p>
     </AuthCard>
   );

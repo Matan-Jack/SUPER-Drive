@@ -1,11 +1,11 @@
 //the fields that a user needs to have
 class User {
-  constructor({ id, username, password, name, image }) {
+  constructor({ id, username, password, name, imageId }) {
     this.id = id;
     this.username = username;
     this.password = password;
     this.name = name;
-    this.image = image;
+    this.imageId = imageId;
   }
 }
 

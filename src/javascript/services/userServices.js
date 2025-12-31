@@ -5,9 +5,9 @@ const User = require('../models/User');
 // In-memory storage (Single Source of Truth)
 const users = new Map();
 
-function createUser({ username, password, name, image }) {
+function createUser({ username, password, name, imageId }) {
   const id = randomUUID();
-  const user = new User({ id, username, password, name, image });
+  const user = new User({ id, username, password, name, imageId });
   users.set(id, user);
   return user;
 }

@@ -22,23 +22,6 @@ services:
       - "3000:3000"
     depends_on:
       - server
-  
-  # -------------------------
-  # React Client
-  # -------------------------
-  react-client:
-    build:
-      context: ./React
-      dockerfile: Dockerfile.react
-    ports:
-      - "3001:3000"
-    volumes:
-      - ./React:/app
-    stdin_open: true
-    tty: true
-    depends_on:
-      - web-server
-
 
   # --------------------------------
   # Clients from Assignment 2 (kept, not used)

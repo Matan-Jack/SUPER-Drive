@@ -28,6 +28,22 @@ class FileNode extends Node {
     this.fileServerId = fileServerId;
   }
 }
+
+/*
+  The ImageNode class represents an image file converted to Base64 format.
+  It extends FileNode and adds:
+    - mimeType: The format (e.g., 'image/jpeg', 'image/png') 
+*/
+class ImageNode extends FileNode {
+  constructor(id, name, parentId, ownerID, fileServerId, mimeType) {
+    // Call the parent constructor (FileNode)
+    super(id, name, parentId, ownerID, fileServerId);
+    
+    // Specific to images
+    this.type = "image"; // Overwriting the "file" type for specific UI rendering
+    this.mimeType = mimeType;
+  }
+}
 /*  The DirectoryNode class represents a directory in the file system.
   It extends the Node class and adds:
     - children: A set of child node identifiers contained within the directory
@@ -47,4 +63,4 @@ class DirectoryNode extends Node {
   }
 }
 
-module.exports = { FileNode, DirectoryNode };
+module.exports = { FileNode, DirectoryNode, ImageNode };

@@ -1,8 +1,3 @@
-<<<<<<< HEAD
-export default function MainPage() {
-  return <div style={{ padding: 20 }}>Main page</div>;
-}
-=======
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import '../styles/MainPage.css';
@@ -29,4 +24,3 @@ const MainPage = () => {
 };
 
 export default MainPage;
->>>>>>> fc87065498f7e3e2242e55c9051f672ea5da8510

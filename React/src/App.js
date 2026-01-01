@@ -4,7 +4,6 @@ import LoginPage from "./pages/LoginPage";
 import MainPage from "./pages/MainPage";
 import NotFoundPage from "./pages/NotFoundPage";
 
-
 export default function App() {
   return (
     <BrowserRouter>

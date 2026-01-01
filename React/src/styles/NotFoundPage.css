@@ -29,7 +29,9 @@
      but a solid Google Blue or soft Gray is cleaner */
   color: #e8eaed; /* Very light gray, acting like a watermark */
   letter-spacing: -5px;
+  -webkit-user-select: none; /* Safari support */
   user-select: none; /* Can't select it like text */
+
 }
 
 /* The message text */

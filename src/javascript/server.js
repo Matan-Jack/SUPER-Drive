@@ -1,5 +1,4 @@
 const express = require('express');
-const cors = require('cors');  
 // import the comminication module 
 const communicationModule = require('./services/communicationModule');
 
@@ -34,12 +33,6 @@ if (!WEB_PORT || !FILE_SERVER_HOST || !FILE_SERVER_PORT) {
 }
 // configure the global variables that will be used to communicate with the file server 
 communicationModule.configure(FILE_SERVER_HOST, FILE_SERVER_PORT);
-app.use(cors({
-  origin: 'http://localhost:3001',
-  methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
-  allowedHeaders: ['Content-Type', 'Authorization']
-}));
-
 app.use(express.json());
 
 app.use('/api/users', userRoutes);
@@ -64,4 +57,3 @@ app.use((err, req, res, next) => {
 });
 
 app.listen(WEB_PORT);
-

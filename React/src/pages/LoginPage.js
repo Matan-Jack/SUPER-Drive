@@ -25,17 +25,16 @@ export default function LoginPage() {
     try {
       setLoading(true);
 
-      const res = await fetch("http://localhost:3000/api/tokens", {
+      const res = await fetch("/api/tokens", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ username, password })
       });
       const data = await res.json();
-
       if (!res.ok) {
-        throw new Error(data.error || "Login failed");
-      }
-
+        if (res.status === 401) {
+          throw new Error("Invalid username or password");}
+        throw new Error("Login failed"); }
       localStorage.setItem("token", data.token);
       navigate("/");
     } catch (err) {
@@ -46,7 +45,7 @@ export default function LoginPage() {
   }
 
   return (
-    <AuthCard title="Sign in" subtitle="Login to SUPER Drive">
+    <AuthCard title="Sign in" subtitle="Sign in to your SUPER Drive account">
       <FormField label="Username">
         <input
           className="field-input"

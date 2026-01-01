@@ -131,3 +131,36 @@
 .primary-btn:hover{
   background:var(--g-blue-hover); /* Darker blue on hover */
 }
+
+
+.primary-btn:disabled{
+  opacity:0.55;
+  cursor:not-allowed;
+}
+
+.server-error{
+  margin-top:10px;
+  padding:10px 12px;
+  background:rgba(217,48,37,0.06);
+  border:1px solid rgba(217,48,37,0.2);
+  color:var(--g-error);
+  border-radius:10px;
+  font-size:13px;
+}
+
+.success-box{
+  margin-top:10px;
+  padding:14px;
+  border:1px solid rgba(26,115,232,0.25);
+  background:rgba(26,115,232,0.06);
+  border-radius:10px;
+  color:var(--g-text);
+}
+
+.hint {
+  margin-top: 12px;
+  text-align: center;
+  font-size: 13px;
+  color:var(--g-muted);
+  opacity: 0.9;
+}

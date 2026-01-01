@@ -1,3 +1,4 @@
+const jwt = require('jsonwebtoken');
 const { createFile,
         createDir,
         getChildren, 
@@ -95,8 +96,8 @@ async function getFiles(req, res, next) {
  * GET /api/files/:id
  */
 async function getFile(req, res, next) {
-  const uId = req.headers['x-user-id'];
-  if (uId) res.setHeader('x-user-id', uId);
+  const ownerId = getUserIdFromToken(req);
+  if (!ownerId) return res.status(401).json({ error: "Unauthorized" });
   const { id } = req.params;
   try {
     const node = getFileById(id);
@@ -142,17 +143,14 @@ async function getFile(req, res, next) {
  */
 // PATCH /files/:id
 async function patchFile(req, res) {
-  const uId = req.headers['x-user-id'];
-  if (uId) res.setHeader('x-user-id', uId);
+  const ownerId = getUserIdFromToken(req);
+  if (!ownerId) return res.status(401).json({ error: "Unauthorized" });
   // Extract route param
   const { id } = req.params;
 
   // Extract allowed patch fields
   const { name, parentId, content } = req.body;
 
-  // Owner comes from header (auth already done earlier)
-  const ownerId = req.headers['x-user-id'];
-  res.set('x-user-id', ownerId);
 
   // Fetch node metadata from JS filesystem
   const node = getFileById(id);
@@ -229,8 +227,8 @@ async function patchFile(req, res) {
  * DELETE /api/files/:id
  */
 async function deleteFile(req, res, next) {
-  const uId = req.headers['x-user-id'];
-  if (uId) res.setHeader('x-user-id', uId);
+  const ownerId = getUserIdFromToken(req);
+  if (!ownerId) return res.status(401).json({ error: "Unauthorized" });
   const { id } = req.params;
   if (!getFileById(id)) {
     return res.status(404).json({ "error" : "File Or Directory Not Found"});

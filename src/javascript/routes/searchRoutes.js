@@ -5,6 +5,8 @@ const router = express.Router();
 const {
   searchContent
 } = require('../controllers/searchController');
+const auth = require('../middleware/authorization');
+router.use(auth);
 //if a get command with the relative path /:query arrives, call get user
 router.get('/:query', searchContent);
 // export the router as router 

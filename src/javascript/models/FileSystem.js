@@ -8,6 +8,16 @@ class FileSystem {
     this.root = new DirectoryNode("root", "/", null);
     this.nodes = new Map();
     this.nodes.set(this.root.id, this.root);
+
+    // Create a directory for server data that is not under the root
+    const serverData = new DirectoryNode("/server_data", "server_data", null, "system");
+    this.nodes.set(serverData.id, serverData);
+
+    // Create a directory for user images under the server_data directory
+    const usersImgDir = new DirectoryNode("/server_data/users_img", "users_img", serverData.id, "system");
+    this.nodes.set(usersImgDir.id, usersImgDir);
+    serverData.addChild(usersImgDir.id);
+
     // Map for fast conversion from fileServerId to nodeId
     this.fIdToIdMap = new Map();
   }

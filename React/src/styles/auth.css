@@ -131,3 +131,36 @@
 .primary-btn:hover{
   background:var(--g-blue-hover); /* Darker blue on hover */
 }
+
+
+.primary-btn:disabled {
+  opacity: 0.55;          /* Makes the button look faded/disabled */
+  cursor: not-allowed;   /* Shows a "not allowed" cursor when hovering */
+}
+
+.server-error {
+  margin-top: 10px;                      /* Space above the error box */
+  padding: 10px 12px;                    /* Inner spacing (top/bottom | left/right) */
+  background: rgba(217, 48, 37, 0.06);   /* Light red background (very soft) */
+  border: 1px solid rgba(217, 48, 37, 0.2); /* Slight red border */
+  color: var(--g-error);                 /* Error color (defined in CSS variables) */
+  border-radius: 10px;                   /* Rounded corners */
+  font-size: 13px;                       /* Slightly smaller text */
+}
+
+.success-box {
+  margin-top: 10px;                      /* Space above the box */
+  padding: 14px;                         /* Inner spacing */
+  border: 1px solid rgba(26, 115, 232, 0.25); /* Soft blue border */
+  background: rgba(26, 115, 232, 0.06);  /* Light blue background */
+  border-radius: 10px;                   /* Rounded corners */
+  color: var(--g-text);                  /* Default text color */
+}
+
+.hint {
+  margin-top: 12px;        /* Space above the hint */
+  text-align: center;      /* Centers the text horizontally */
+  font-size: 13px;         /* Small helper text */
+  color: var(--g-muted);   /* Muted/gray color (not error, not success) */
+  opacity: 0.9;            /* Slight transparency for softer appearance */
+}

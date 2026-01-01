@@ -37,7 +37,7 @@ export default function LoginPage() {
       }
 
       localStorage.setItem("token", data.token);
-      navigate("/files");
+      navigate("/");
     } catch (err) {
       setError(err.message);
     } finally {
@@ -46,7 +46,7 @@ export default function LoginPage() {
   }
 
   return (
-    <AuthCard title="Sign in" subtitle="Login to Drive system">
+    <AuthCard title="Sign in" subtitle="Login to SUPER Drive">
       <FormField label="Username">
         <input
           className="field-input"

@@ -36,6 +36,8 @@ export default function LoginPage() {
           throw new Error("Invalid username or password");}
         throw new Error("Login failed"); }
       localStorage.setItem("token", data.token);
+      if (!localStorage.getItem("token") || localStorage.getItem("token") != data.token){
+        throw new Error("Login failed"); }
       navigate("/");
     } catch (err) {
       setError(err.message);

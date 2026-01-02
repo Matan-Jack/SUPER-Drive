@@ -1,3 +1,4 @@
+const jwt = require('jsonwebtoken');
 const { createFile,
         createDir,
         getChildren, 
@@ -7,57 +8,69 @@ const { createFile,
         patchContent } = require('../services/fileServices');
 
 
-// POST api/files
+// Strategy Map for Node Creation
+const typeHandlers = {
+  file: async (data) => {
+    if (!data.content || typeof data.content !== "string") {
+      throw { status: 400, message: "File must have text content" };
+    }
+    return await createFile(data);
+  },
+
+  image: async (data) => {
+    if (!data.content || typeof data.content !== "string") {
+      throw { status: 400, message: "Image must have data content" };
+    }
+
+    // Validation: Check if content is a valid Base64 string
+    const base64Regex = /^([0-9a-zA-Z+/]{4})*(([0-9a-zA-Z+/]{2}==)|([0-9a-zA-Z+/]{3}=))?$/;
+    const isValidBase64 = base64Regex.test(data.content);
+
+    if (!isValidBase64) {
+      throw { status: 400, message: "Invalid Base64 encoding for image data" };
+    }
+
+    if (!data.mimeType) {
+      throw { status: 400, message: "Image must have a mimeType (e.g., image/png)" };
+    }
+
+    return await createFile(data);
+  },
+
+  dir: async (data) => {
+    return await createDir(data);
+  }
+};
+
 async function postFile(req, res) {
   try {
-    const { name, parentId, type, content } = req.body;
+    const { name, parentId, type = 'file' } = req.body;
     const ownerId = req.headers['x-user-id'];
-    if (ownerId) res.setHeader('x-user-id', ownerId);
-    // if no owner not allowed: if (!ownerId) return res.status(400).json({ error: "Missing user ID" });
-    // Validate input
-    if (!name || typeof name !== "string" || name.trim() === "") {
-      return res.status(400).json({ error: "Invalid file name" });
+
+    // Validate inputs
+    if (!name?.trim()) return res.status(400).json({ error: "Invalid name" });
+
+    let parent = parentId ? getFileById(parentId) : null;
+    if (parentId && (!parent || parent.type !== "dir")) {
+      return res.status(400).json({ error: "Invalid parent directory" });
     }
-    
-    let parent = null;
-    if (parentId) {
-      // Check if parent exists and is a directory
-      parent = getFileById(parentId);
-      if (!parent) {
-        return res.status(404).json({ error: "Parent directory not found" });
-      }
-      if (parent.type !== "dir") {
-        return res.status(400).json({ error: "Parent ID is not a directory" });
-      }
-    }
-    
-    // Call service to create file
-    let node = null;
-    if (!type || type === 'file') {
-      if (!content || typeof content !== "string" || content.trim() === "") {
-        return res.status(400).json({ error: "File must have content" });
-      }
-      node = await createFile({ name, parentId, ownerId, content });
-    }
-    else if (type === 'dir') {
-      node = await createDir({ name, parentId, ownerId });
-    }
-    else return res.status(400).json({ error: "Invalid node type" });
-    if (parent){
-      parent.addChild(node.id)
-    }
-    // Return success
-    res
-    .status(201)
-    .location(`/api/files/${node.id}`)
-    .send();
+
+    // Handle file based on type
+    const handler = typeHandlers[type];
+    if (!handler) return res.status(400).json({ error: "Invalid node type" });
+
+    const node = await handler({ ...req.body, ownerId });
+
+    if (parent) parent.addChild(node.id);
+
+    return res.status(201).location(`/api/files/${node.id}`).send();
 
   } catch (err) {
-    console.error("Error creating file:", err);
+    if (err.status) return res.status(err.status).json({ error: err.message });
+    console.error("Creation error:", err);
     return res.status(500).json({ error: "Internal server error" });
   }
 }
-
 
 /*
  * GET /api/files
@@ -83,8 +96,8 @@ async function getFiles(req, res, next) {
  * GET /api/files/:id
  */
 async function getFile(req, res, next) {
-  const uId = req.headers['x-user-id'];
-  if (uId) res.setHeader('x-user-id', uId);
+  const ownerId = getUserIdFromToken(req);
+  if (!ownerId) return res.status(401).json({ error: "Unauthorized" });
   const { id } = req.params;
   try {
     const node = getFileById(id);
@@ -92,7 +105,7 @@ async function getFile(req, res, next) {
       return res.status(404).json({ error: "Node not found" });
     }
 
-    if (node.type === 'file') {
+    if (node.type === 'file' || node.type === 'image') {
       // Use your service function to get content
       const content = await getFileContent(id);
 
@@ -102,6 +115,7 @@ async function getFile(req, res, next) {
         parentId: node.parentId,
         ownerID: node.ownerID,
         type: node.type,
+        mimeType: node.mimeType,
         content
       });
     } else {
@@ -129,17 +143,14 @@ async function getFile(req, res, next) {
  */
 // PATCH /files/:id
 async function patchFile(req, res) {
-  const uId = req.headers['x-user-id'];
-  if (uId) res.setHeader('x-user-id', uId);
+  const ownerId = getUserIdFromToken(req);
+  if (!ownerId) return res.status(401).json({ error: "Unauthorized" });
   // Extract route param
   const { id } = req.params;
 
   // Extract allowed patch fields
   const { name, parentId, content } = req.body;
 
-  // Owner comes from header (auth already done earlier)
-  const ownerId = req.headers['x-user-id'];
-  res.set('x-user-id', ownerId);
 
   // Fetch node metadata from JS filesystem
   const node = getFileById(id);
@@ -179,22 +190,29 @@ async function patchFile(req, res) {
       node.parentId = parentId;
     }
 
-    /* ---------- PATCH CONTENT (FILES ONLY) ---------- */
+        /* ---------- PATCH CONTENT (FILES AND IMAGES) ---------- */
     if (content !== undefined) {
-      // Only files may have content
-      if (node.type !== "file") {
-        return res.status(400).json({ error: "Only files have content" });
+      // Allow both "file" and "image" types to have content
+      if (node.type !== "file" && node.type !== "image") {
+        return res.status(400).json({ error: "Node type have no content" });
       }
 
-      // Validate content type
+      // Validate that content is a non-empty string
       if (typeof content !== "string" || content.trim() === "") {
         return res.status(400).json({ error: "Content must be a non-empty string" });
       }
 
-      // File server cannot PATCH → service handles delete + post
+      // Specific validation if the node is an image
+      if (node.type === "image") {
+        const base64Regex = /^([0-9a-zA-Z+/]{4})*(([0-9a-zA-Z+/]{2}==)|([0-9a-zA-Z+/]{3}=))?$/;
+        if (!base64Regex.test(content)) {
+          return res.status(400).json({ error: "Invalid Base64 encoding for image data" });
+        }
+      }
+
+      // Service handles the delete-and-repost cycle on the C++ server
       await patchContent(id, content);
     }
-
     // Successful patch
     return res.sendStatus(204);
 
@@ -209,8 +227,8 @@ async function patchFile(req, res) {
  * DELETE /api/files/:id
  */
 async function deleteFile(req, res, next) {
-  const uId = req.headers['x-user-id'];
-  if (uId) res.setHeader('x-user-id', uId);
+  const ownerId = getUserIdFromToken(req);
+  if (!ownerId) return res.status(401).json({ error: "Unauthorized" });
   const { id } = req.params;
   if (!getFileById(id)) {
     return res.status(404).json({ "error" : "File Or Directory Not Found"});

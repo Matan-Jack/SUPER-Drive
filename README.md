@@ -467,7 +467,7 @@ curl -i -X DELETE http://localhost:3000/api/files/<file_id>/permissions/<grantee
 
 - **Description:** Searches for `query` in both node names and file contents, returning matching files/directories.
 - **Success Response:** `200 OK` (JSON array; empty array if no matches).
-- **Usage Example:** Returns all files and dirctories that include <query> in their name or content.
+- **Usage Example:** Returns all files and dirctories that include query in their name or content.
 
 ```bash
 curl -i -X GET http://localhost:3000/api/search/<query>

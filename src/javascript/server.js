@@ -10,6 +10,15 @@ const searchRoutes = require('./routes/searchRoutes');
 const app = express();
 app.set('json spaces', 2);
 
+// -------------------------
+// Hard limit for incoming JSON payload size (request body)
+// base64 image is inside JSON, and Express must accept it.
+// 4MB is a *transport* limit (not the final "image bytes" limit).
+// -------------------------
+const MAX_JSON_PAYLOAD_BYTES = 4 * 1024 * 1024; // 4MB
+app.use(express.json({ limit: MAX_JSON_PAYLOAD_BYTES })); // or { limit: "4mb" }
+
+
 // parse the command line arguments, first is the web port, second the ip address and third is the file server port.
 // parse int parses a string into an integer and the 10 represents a decimal base
 const WEB_PORT = parseInt(process.argv[2], 10);
@@ -36,9 +45,15 @@ app.use('/api', (req, res) => {
 });
 
 app.use((err, req, res, next) => {
+  // Express/body-parser uses this for JSON limit violations
+  if (err?.type === "entity.too.large") {
+    return res.status(400).json({
+      error:
+        "Upload is too large. Please choose a smaller image.",
+    });
+  }
   console.error(err.stack);
   res.status(500).json({ error: 'Internal server error' });
 });
 
 app.listen(WEB_PORT);
-

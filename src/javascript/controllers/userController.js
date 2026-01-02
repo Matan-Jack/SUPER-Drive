@@ -1,10 +1,11 @@
 // controllers/userController.js
 const userService = require('../services/userServices');
+const fileService = require('../services/fileServices');
 
 /**
  * POST /api/users
  */
-function createUser(req, res) {
+async function createUser(req, res) {
   const { username, password, name, image } = req.body;
 
   // 1) Required fields
@@ -99,8 +100,29 @@ function createUser(req, res) {
     return res.status(400).json({ error: 'Invalid image: file too large (max 2MB)' });
   }
 
-  // 8) Create
-  const user = userService.createUser({ usernameTrim, password, nameTrim, imageTrim });
+  // 8) Create image file
+  const imageExtension = m[2];
+  const imageName = `profile_${usernameTrim}.${imageExtension}`;
+  let imageFile;
+  try {
+    imageFile = await fileService.createFile({
+      name: imageName,
+      parentId: '/server_data/users_img',
+      ownerId: null,
+      content: base64,
+    });
+  } catch (err) {
+    console.error("Error creating image file:", err);
+    return res.status(500).json({ error: "Failed to create image file" });
+  }
+
+  // 9) Create user
+  const user = userService.createUser({
+    username: usernameTrim,
+    password: password,
+    name: nameTrim,
+    imageId: imageFile.id,
+  });
   res
     .status(201)
     .location(`/api/users/${user.id}`)

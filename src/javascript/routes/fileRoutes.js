@@ -10,6 +10,8 @@ const {
   patchFile,
   deleteFile,
 } = require('../controllers/fileController');
+const auth = require('../middleware/authorization');
+router.use(auth);
 //if a post command with the relative path / arrives, call create file
 router.post('/', postFile);
 //if a get command with the relative path / arrives, call get files

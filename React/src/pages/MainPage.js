@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from 'react';
-import WelcomeView from '../components/WelcomeView'; // Import the new component
+import WelcomeView from '../components/WelcomeView';
+import { checkAuth } from "../services/auth";
 
-// Placeholder for the "Logged In" view (You can extract this later too)
+// Placeholder for the "Logged In" view
 const DashboardView = () => {
   return (
     <div className="main-container">
@@ -15,16 +16,19 @@ const MainPage = () => {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
 
-  const checkAuth = async () => {
-    // Simulating a check
-    const userIsLoggedIn = false; // Change to true to test the DashboardView
-    
-    setIsAuthenticated(userIsLoggedIn);
-    setIsLoading(false);
-  };
-
   useEffect(() => {
-    checkAuth();
+    async function verifyAuth() {
+      try {
+        await checkAuth();     
+        setIsAuthenticated(true);       
+      } catch (err) {
+        setIsAuthenticated(false);      
+      } finally {
+        setIsLoading(false);             
+      }
+    }
+
+    verifyAuth();
   }, []);
 
   if (isLoading) {

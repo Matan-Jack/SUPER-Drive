@@ -6,6 +6,8 @@ const userRoutes = require('./routes/userRoutes');
 const tokenRoutes = require('./routes/tokenRoutes');
 const fileRoutes = require('./routes/fileRoutes');
 const searchRoutes = require('./routes/searchRoutes');
+const authRoutes = require('./routes/authRoutes');
+
 // initiate the express object
 const app = express();
 app.set('json spaces', 2);
@@ -39,7 +41,7 @@ app.use('/api/users', userRoutes);
 app.use('/api/tokens', tokenRoutes);
 app.use('/api/files', fileRoutes);
 app.use('/api/search', searchRoutes);
-
+app.use('/api/auth', authRoutes);
 app.use('/api', (req, res) => {
   res.status(404).json({ error: 'API endpoint not found' });
 });

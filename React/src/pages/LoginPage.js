@@ -3,6 +3,8 @@ import { useNavigate } from "react-router-dom";
 import "../styles/auth.css";
 import AuthCard from "../components/AuthCard";
 import FormField from "../components/FormField";
+import { checkAuth } from "../services/auth";
+
 
 export default function LoginPage() {
   const navigate = useNavigate();
@@ -36,11 +38,11 @@ export default function LoginPage() {
           throw new Error("Invalid username or password");}
         throw new Error("Login failed"); }
       localStorage.setItem("token", data.token);
-      if (!localStorage.getItem("token") || localStorage.getItem("token") != data.token){
-        throw new Error("Login failed"); }
+      await checkAuth();
       navigate("/");
     } catch (err) {
       setError(err.message);
+      localStorage.removeItem("token");
     } finally {
       setLoading(false);
     }

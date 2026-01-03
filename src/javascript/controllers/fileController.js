@@ -96,7 +96,7 @@ async function getFiles(req, res, next) {
  * GET /api/files/:id
  */
 async function getFile(req, res, next) {
-  const ownerId = getUserIdFromToken(req);
+  const ownerId = req.user.userId;
   if (!ownerId) return res.status(401).json({ error: "Unauthorized" });
   const { id } = req.params;
   try {
@@ -143,7 +143,7 @@ async function getFile(req, res, next) {
  */
 // PATCH /files/:id
 async function patchFile(req, res) {
-  const ownerId = getUserIdFromToken(req);
+  const ownerId = req.user.userId;
   if (!ownerId) return res.status(401).json({ error: "Unauthorized" });
   // Extract route param
   const { id } = req.params;
@@ -227,7 +227,7 @@ async function patchFile(req, res) {
  * DELETE /api/files/:id
  */
 async function deleteFile(req, res, next) {
-  const ownerId = getUserIdFromToken(req);
+  const ownerId = req.user.userId;
   if (!ownerId) return res.status(401).json({ error: "Unauthorized" });
   const { id } = req.params;
   if (!getFileById(id)) {

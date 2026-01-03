@@ -81,7 +81,8 @@ async function createUser(req, res) {
       error: 'Invalid image: must be a base64 data URL (png/jpg/jpeg/gif/webp)'
     });
   }
-  // Extracting the Base64 itself: only the part after base64,
+  const mimeType = m[1];
+  const imageExtension = m[2];
   const base64 = m[3];
   // Attempt to decode the Base64: If it's not real base64, cut in the middle, etc. - it will throw an error and we'll catch it.
   let buf;
@@ -101,7 +102,6 @@ async function createUser(req, res) {
   }
 
   // 8) Create image file
-  const imageExtension = m[2];
   const imageName = `profile_${usernameTrim}.${imageExtension}`;
   let imageFile;
   try {
@@ -110,6 +110,8 @@ async function createUser(req, res) {
       parentId: '/server_data/users_img',
       ownerId: null,
       content: base64,
+      type: 'image',
+      mimeType: mimeType,
     });
   } catch (err) {
     console.error("Error creating image file:", err);

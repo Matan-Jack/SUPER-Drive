@@ -1,6 +1,9 @@
 // services/authService.js
 export async function checkAuth() {
   const token = localStorage.getItem("token");
+  if (!token) {
+    throw new Error("Not authenticated");
+  }
 
   const res = await fetch("/api/auth/check", {
     method: "GET",

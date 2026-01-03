@@ -1,4 +1,5 @@
 const jwt = require('jsonwebtoken');
+const userService = require('../services/userServices');
 
 function authorization(req, res, next) {
   const authHeader = req.headers.authorization;
@@ -11,6 +12,10 @@ function authorization(req, res, next) {
 
   try {
     const decoded = jwt.verify(token, process.env.JWT_SECRET);
+    const user = userService.getUserById(decoded.userId);
+    if (!user) {
+      return res.status(401).json({ error: 'Invalid token' });
+    }
     req.user = decoded; // { userId: ... }
     next();
   } catch (err) {

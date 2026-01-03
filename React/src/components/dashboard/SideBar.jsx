@@ -1,5 +1,5 @@
 import React from 'react';
-import './SideBar.css';
+import './dashboard_style/SideBar.css';
 
 const SideBar = ({ user, onNewFile }) => {
   return (
@@ -8,8 +8,11 @@ const SideBar = ({ user, onNewFile }) => {
         <div className="user-avatar-sidebar">{user.name.charAt(0).toUpperCase()}</div>
         <span>Hello, {user.name}</span>
       </div>
-      <button className="new-button" onClick={onNewFile}>
+      <button className="new-button">
         <span className="plus-icon">+</span> New
+      </button>
+      <button className="new-button" onClick={onNewFile}>
+        <span className="plus-icon">🛠️</span> Dev: new file
       </button>
       <nav className="navigation">
         <ul>

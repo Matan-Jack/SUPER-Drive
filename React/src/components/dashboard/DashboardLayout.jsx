@@ -1,7 +1,7 @@
 import React from 'react';
 import TopBar from './TopBar';
 import SideBar from './SideBar';
-import './DashboardLayout.css';
+import './dashboard_style/DashboardLayout.css';
 
 const DashboardLayout = ({ children, user, onNewFile }) => {
   return (

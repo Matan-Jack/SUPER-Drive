@@ -1,5 +1,5 @@
 import React from 'react';
-import './FileList.css';
+import './dashboard_style/FileList.css';
 
 const FileList = ({ files }) => {
   if (!files || files.length === 0) {

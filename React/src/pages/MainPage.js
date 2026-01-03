@@ -2,16 +2,9 @@ import React, { useState, useEffect } from 'react';
 import WelcomeView from '../components/WelcomeView';
 import { checkAuth } from "../services/auth";
 import { getUserById } from "../services/userService";
+import DashboardView from './DashboardView';
+import '../styles/MainPage.css';
 
-// UI only
-const DashboardView = ({ user }) => {
-  return (
-    <div className="main-container">
-      <h1>My Files</h1>
-      <p>Hello {user.name}</p>
-    </div>
-  );
-};
 
 const MainPage = () => {
   const [isAuthenticated, setIsAuthenticated] = useState(false);

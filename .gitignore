@@ -8,3 +8,4 @@ node_modules/
 src/test_*
 *.pdf
 src/javascript/node_modules/
+drive_data/

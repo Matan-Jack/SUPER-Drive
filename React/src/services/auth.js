@@ -1,4 +1,9 @@
 // services/authService.js
+
+export function getToken() {
+  return localStorage.getItem("token");
+}
+
 export async function checkAuth() {
   const token = localStorage.getItem("token");
   if (!token) {

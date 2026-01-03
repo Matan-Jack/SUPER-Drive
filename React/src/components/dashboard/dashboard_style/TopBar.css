@@ -1,0 +1,52 @@
+.top-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 15px 25px;
+  background-color: #ffffff;
+  border-bottom: 1px solid #dadce0;
+  color: #5f6368;
+}
+
+.top-bar .logo {
+  font-size: 22px;
+  font-weight: 400;
+  color: #202124;
+}
+
+.top-bar .search-bar {
+  flex-grow: 1;
+  margin: 0 50px;
+  max-width: 700px;
+}
+
+.top-bar .search-bar input {
+  width: 100%;
+  padding: 10px 15px;
+  border: none;
+  border-radius: 8px;
+  background-color: #f1f3f4;
+  font-size: 16px;
+  color: #202124;
+  outline: none;
+}
+
+.top-bar .search-bar input::placeholder {
+  color: #5f6368;
+}
+
+
+.top-bar .sign-out {
+  background-color: #1a73e8;
+  color: white;
+  border: none;
+  border-radius: 4px;
+  padding: 10px 20px;
+  cursor: pointer;
+  font-size: 16px;
+  transition: background-color 0.2s ease-in-out;
+}
+
+.top-bar .sign-out:hover {
+  background-color: #1669e4;
+}

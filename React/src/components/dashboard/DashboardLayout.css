@@ -1,0 +1,21 @@
+.dashboard-layout {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  font-family: 'Roboto', sans-serif;
+  background-color: #f6f6f6;
+}
+
+.dashboard-layout .content-area {
+  display: flex;
+  flex: 1;
+}
+
+.dashboard-layout .main-content {
+  flex: 1;
+  padding: 20px;
+  background-color: #ffffff;
+  margin: 20px;
+  border-radius: 8px;
+  box-shadow: 0 1px 2px 0 rgba(60,64,67,0.3), 0 1px 3px 1px rgba(60,64,67,0.15);
+}

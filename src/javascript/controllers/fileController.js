@@ -45,7 +45,7 @@ const typeHandlers = {
 async function postFile(req, res) {
   try {
     const { name, parentId, type = 'file' } = req.body;
-    const ownerId = req.headers['x-user-id'];
+    const ownerId = req.user.userId;
 
     // Validate inputs
     if (!name?.trim()) return res.status(400).json({ error: "Invalid name" });

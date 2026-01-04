@@ -5,8 +5,10 @@ const { createFile,
         getFileById, 
         getFileContent, 
         deleteNode, 
-        patchContent } = require('../services/fileServices');
+        patchContent,
+      } = require('../services/fileServices');
 
+const VALID_FLAGS = new Set(["star", "trash"]); 
 
 // Strategy Map for Node Creation
 const typeHandlers = {
@@ -79,13 +81,16 @@ async function getFiles(req, res, next) {
   try {
     const topLevelFiles = getChildren(); // Empty call refer to root
     const result = topLevelFiles.map(node => ({
-        id: node.id,
-        name: node.name,
-        parentId: node.parentId,
-        ownerID: node.ownerID,
-        type: node.type,
-        children: node.type === 'dir' ? [...node.children] : undefined
-    }));
+      id: node.id,
+      name: node.name,
+      parentId: node.parentId,
+      ownerID: node.ownerID,
+      type: node.type,
+      flags: node.flags || [],
+      lastAccessedAt: node.lastAccessedAt || 0,
+      children: node.type === 'dir' ? [...node.children] : undefined
+}));
+
     res.status(200).json(result);
   } catch (err) {
     res.status(500).json({ error : "Internal Server Error"});
@@ -106,9 +111,9 @@ async function getFile(req, res, next) {
     }
 
     if (node.type === 'file' || node.type === 'image') {
+      node.lastAccessedAt = Date.now();
       // Use your service function to get content
       const content = await getFileContent(id);
-
       return res.status(200).json({
         id: node.id,
         name: node.name,
@@ -116,20 +121,24 @@ async function getFile(req, res, next) {
         ownerID: node.ownerID,
         type: node.type,
         mimeType: node.mimeType,
+        flags: node.flags || [],
+        lastAccessedAt: node.lastAccessedAt || 0,
         content
       });
     } else {
       // Directory node - include its children
       const children = getChildren(id);
       const childrenIds = children.map(child => child.id);
-
+      node.lastAccessedAt = Date.now();
       return res.status(200).json({
         id: node.id,
         name: node.name,
         parentId: node.parentId,
         ownerID: node.ownerID,
         type: node.type,
-        children: childrenIds
+        flags: node.flags || [],
+        lastAccessedAt: node.lastAccessedAt || 0,
+        children: childrenIds,
         });
     }
   } catch (err) {
@@ -149,7 +158,7 @@ async function patchFile(req, res) {
   const { id } = req.params;
 
   // Extract allowed patch fields
-  const { name, parentId, content } = req.body;
+  const { name, parentId, content, addFlags, removeFlags } = req.body;
 
 
   // Fetch node metadata from JS filesystem
@@ -213,6 +222,48 @@ async function patchFile(req, res) {
       // Service handles the delete-and-repost cycle on the C++ server
       await patchContent(id, content);
     }
+
+      /* ---------- PATCH FLAGS ---------- */
+    if (addFlags !== undefined || removeFlags !== undefined) {
+      if (addFlags !== undefined && !Array.isArray(addFlags)) {
+        return res.status(400).json({ error: "addFlags must be an array" });
+      }
+      if (removeFlags !== undefined && !Array.isArray(removeFlags)) {
+        return res.status(400).json({ error: "removeFlags must be an array" });
+      }
+
+      if (!Array.isArray(node.flags)) node.flags = [];
+      const set = new Set(node.flags);
+
+      if (Array.isArray(addFlags)) {
+        for (const f of addFlags) {
+          if (typeof f !== "string" || !VALID_FLAGS.has(f)) {
+            return res.status(400).json({ error: `Invalid flag: ${f}` });
+          }
+          set.add(f);
+        }
+      }
+
+      if (Array.isArray(removeFlags)) {
+        for (const f of removeFlags) {
+          if (typeof f !== "string" || !VALID_FLAGS.has(f)) {
+            return res.status(400).json({ error: `Invalid flag: ${f}` });
+          }
+          set.delete(f);
+        }
+      }
+
+      node.flags = [...set];
+    }
+
+    const isTrashOperation =
+      (Array.isArray(addFlags) && addFlags.includes("trash")) ||
+      (Array.isArray(removeFlags) && removeFlags.includes("trash"));
+
+    if (!isTrashOperation) {
+      node.lastAccessedAt = Date.now();
+    }
+    
     // Successful patch
     return res.sendStatus(204);
 

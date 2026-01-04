@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { useDashboard } from '../../context/DashboardContext';
+import { useDashboard } from './context/DashboardContext';
 import { createFile } from '../../services/fileService';
 import './dashboard_style/NewButton.css';
 import { FaFolder, FaFile, FaUpload } from 'react-icons/fa';
@@ -50,7 +50,7 @@ const NewButton = () => {
     
     if (result) {
       try {
-        await createFile({ ...result, type: 'directory' });
+        await createFile({ ...result, type: 'dir' });
         await fetchFiles();
       } catch (error) {
         console.error('Failed to create directory:', error);

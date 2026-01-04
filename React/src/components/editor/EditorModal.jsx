@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import ReactDOM from 'react-dom';
-import { useDashboard } from '../../context/DashboardContext';
+import { useDashboard } from '../dashboard/context/DashboardContext';
 import './EditorModal.css';
 
 const EditorModal = () => {

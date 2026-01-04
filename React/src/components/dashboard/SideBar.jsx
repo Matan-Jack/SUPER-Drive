@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { getFile, createFile } from '../../services/fileService';
-import { useDashboard } from '../../context/DashboardContext';
+import { useDashboard } from './context/DashboardContext';
 import './dashboard_style/SideBar.css';
 import NewButton from './NewButton';
 

@@ -1,4 +1,5 @@
 import React from 'react';
+import { useDashboard } from './context/DashboardContext';
 import { FaFile, FaFolder, FaImage } from 'react-icons/fa';
 import './dashboard_style/FileList.css';
 
@@ -12,7 +13,13 @@ const FileIcon = ({ file }) => {
   return <FaFile />;
 };
 
-const FileList = ({ files }) => {
+const FileList = () => {
+  const { files, isLoading } = useDashboard();
+
+  if (isLoading) {
+    return <p>Loading files...</p>;
+  }
+
   if (!files || files.length === 0) {
     return <p>No files to display.</p>;
   }

@@ -10,7 +10,7 @@ const NewButton = () => {
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const dropdownRef = useRef(null);
   const fileInputRef = useRef(null);
-  const { promptEditor, fetchFiles, promptForName } = useDashboard(); 
+  const { promptEditor, fetchFiles, promptForName, navigationState } = useDashboard(); 
 
   useEffect(() => {
     const handleClickOutside = (event) => {
@@ -31,11 +31,18 @@ const NewButton = () => {
 
   const handleCreateFileClick = async () => {
     setIsDropdownOpen(false); // Close dropdown immediately
-    const result = await promptEditor({ data: { name: 'new-file.txt', content: '' } }); 
+    const result = await promptEditor({ 
+      data: { name: 'new-file.txt', content: '' }, 
+      initialMode: 'edit' 
+    }); 
     
     if (result) {
       try {
-        await createFile({ ...result, type: 'file' });
+        await createFile({ 
+          ...result, 
+          type: 'file', 
+          parentId: navigationState.currentFolderId 
+        });
         await fetchFiles();
       } catch (error) {
         console.error('Failed to create file:', error);
@@ -50,7 +57,11 @@ const NewButton = () => {
     
     if (result) {
       try {
-        await createFile({ ...result, type: 'dir' });
+        await createFile({ 
+          ...result, 
+          type: 'dir',
+          parentId: navigationState.currentFolderId
+        });
         await fetchFiles();
       } catch (error) {
         console.error('Failed to create directory:', error);
@@ -91,6 +102,7 @@ const NewButton = () => {
         content: base64Content,
         type: 'image',
         mimeType: mimeType,
+        parentId: navigationState.currentFolderId
       });
 
       await fetchFiles();

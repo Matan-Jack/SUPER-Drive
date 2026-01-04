@@ -1,5 +1,16 @@
 import React from 'react';
+import { FaFile, FaFolder, FaImage } from 'react-icons/fa';
 import './dashboard_style/FileList.css';
+
+const FileIcon = ({ file }) => {
+  if (file.type === 'dir') {
+    return <FaFolder />;
+  }
+  if (file.type === 'image') {
+    return <FaImage />;
+  }
+  return <FaFile />;
+};
 
 const FileList = ({ files }) => {
   if (!files || files.length === 0) {
@@ -13,7 +24,7 @@ const FileList = ({ files }) => {
         {files.map(file => (
           <div key={file.id} className="file-item">
             <div className="file-icon">
-              {file.type === 'dir' ? '📁' : '📄'}
+              <FileIcon file={file} />
             </div>
             <p className="file-name">{file.name}</p>
           </div>

@@ -56,3 +56,27 @@ export const createFile = async (fileName, content) => {
   }
 };
 
+export const getFile = async (fileId) => {
+  try {
+    const token = getToken();
+    if (!token) throw new Error('No token found');
+
+    const response = await fetch(`${API_URL}/files/${fileId}`, {
+      headers: {
+        'Authorization': `Bearer ${token}`,
+      },
+    });
+
+    if (!response.ok) {
+      throw new Error('Failed to fetch file');
+    }
+
+    const file = await response.json();
+    return file;
+  } catch (error) {
+    console.error(`Error fetching file ${fileId}:`, error);
+    throw error;
+  }
+};
+
+

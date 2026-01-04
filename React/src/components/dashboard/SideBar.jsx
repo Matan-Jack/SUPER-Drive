@@ -1,9 +1,26 @@
 import React, { useState, useEffect } from 'react';
-import { getFile } from '../../services/fileService';
+import { getFile, createFile } from '../../services/fileService';
+import { useDashboard } from '../../context/DashboardContext';
 import './dashboard_style/SideBar.css';
+import NewButton from './NewButton';
 
-const SideBar = ({ user, onNewFile }) => {
+const SideBar = ({ user }) => {
   const [pfpImage, setPfpImage] = useState(null);
+  const { fetchFiles } = useDashboard(); 
+
+  // Dev Function, remove in production
+  const handleDevCreateFile = async () => {
+    try {
+      console.log('Dev: Creating dummy file...');
+      await createFile({ name: 'new_file.txt', content: 'Lorem ipsum dolor sit amet.', type: 'file' });
+      
+      // This calls the function in DashboardView -> updates state -> re-renders FileList
+      await fetchFiles(); 
+      console.log('Dev: File created and list refreshed.');
+    } catch (error) {
+      console.error('Failed to create file:', error);
+    }
+  };
 
   useEffect(() => {
     const fetchPfp = async () => {
@@ -39,12 +56,13 @@ const SideBar = ({ user, onNewFile }) => {
         </div>
         <span>Hello, {user.name}</span>
       </div>
-      <button className="new-button">
-        <span className="plus-icon">+</span> New
-      </button>
-      <button className="new-button" onClick={onNewFile}>
+
+      <NewButton />
+
+      <button className="dev-button" onClick={handleDevCreateFile}>
         <span className="plus-icon">🛠️</span> Dev: new file
       </button>
+
       <nav className="navigation">
         <ul>
           <li><a href="#my-drive">My Drive</a></li>

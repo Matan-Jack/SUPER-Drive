@@ -25,26 +25,23 @@ export const getFiles = async () => {
   }
 };
 
-export const createFile = async (fileName, content) => {
+export const createFile = async (fileData) => {
   try {
     const token = getToken();
     if (!token) throw new Error('No token found');
-    
+
     const response = await fetch(`${API_URL}/files`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
         'Authorization': `Bearer ${token}`,
       },
-      body: JSON.stringify({
-        name: fileName,
-        type: 'file',
-        content: content,
-      }),
+      body: JSON.stringify(fileData),
     });
 
     if (!response.ok) {
-      throw new Error('Failed to create file');
+      const errorText = await response.text();
+      throw new Error(`Failed to create file: ${response.status} - ${errorText}`);
     }
 
     // The backend sends 201 Created but no json body for this request.

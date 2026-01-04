@@ -2,11 +2,13 @@ import React, { useState, useEffect } from 'react';
 import DashboardLayout from '../components/dashboard/DashboardLayout';
 import FileList from '../components/dashboard/FileList';
 import { getFiles, createFile } from '../services/fileService';
+import DashboardContext from '../context/DashboardContext'; // Import the Context
 
 const DashboardView = ({ user }) => {
   const [files, setFiles] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
 
+  // YOUR IMPLEMENTATION STAYS HERE
   const fetchFiles = async () => {
     try {
       const fetchedFiles = await getFiles();
@@ -23,18 +25,23 @@ const DashboardView = ({ user }) => {
   }, []);
 
   const handleCreateFile = async () => {
-    try {
-      await createFile('new_file.txt', 'Lorem ipsum dolor sit amet.');
-      await fetchFiles(); // Re-fetch files after creation
-    } catch (error) {
-      console.error('Failed to create file:', error);
-    }
+    // Creation for the new file, not implemented yet.
+    console.log('File Created');
+  };
+
+  // Bundle the functions to the context
+  const contextValue = {
+    fetchFiles,
+    handleCreateFile
   };
 
   return (
-    <DashboardLayout user={user} onNewFile={handleCreateFile}>
-      {isLoading ? <p>Loading files...</p> : <FileList files={files} />}
-    </DashboardLayout>
+    // Wrap the layout with the context
+    <DashboardContext.Provider value={contextValue}>
+      <DashboardLayout user={user}>
+        {isLoading ? <p>Loading files...</p> : <FileList files={files} />}
+      </DashboardLayout>
+    </DashboardContext.Provider>
   );
 };
 

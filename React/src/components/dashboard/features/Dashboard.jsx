@@ -7,7 +7,7 @@ import NamePrompt from '../../editor/NamePrompt';
 import FolderPickerModal from '../../editor/FolderPickerModal';
 
 const Dashboard = () => {
-    const { isPickerOpen, fileToMove, confirmMove, cancelMove } = useDashboard();
+    const { files, isLoading, isPickerOpen, fileToMove, confirmMove, cancelMove } = useDashboard();
     return (
         <>
             <FileViewerModal />
@@ -20,7 +20,7 @@ const Dashboard = () => {
                 />
             )}
             <DashboardLayout>
-                <FileList />
+                <FileList files={files} isLoading={isLoading} />
             </DashboardLayout>
         </>
     );

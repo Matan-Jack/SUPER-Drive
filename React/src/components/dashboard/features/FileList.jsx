@@ -1,12 +1,9 @@
 import React from 'react';
-import { useDashboard } from '../context/DashboardContext';
 import FileItem from '../file/FileItem';
 import LoadingIndicator from './LoadingIndicator';
 import '../dashboard_style/FileList.css';
 
-const FileList = () => {
-  const { files, isLoading } = useDashboard();
-
+const FileList = ({ files, isLoading }) => {
   return (
     <div className="file-list-container">
       {isLoading && <LoadingIndicator />}

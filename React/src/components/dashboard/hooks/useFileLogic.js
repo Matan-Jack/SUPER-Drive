@@ -1,130 +1,157 @@
-import { useState, useEffect, useCallback, useMemo } from 'react';
-import { getRootFiles, getFile, deleteFile as deleteFileService, moveFile, getFavorites, getRecent, getTrash, getSharedWithMe } from '../../../services/fileService';
+import { useState, useCallback, useEffect, useMemo } from 'react';
+import { 
+  getRootFiles, 
+  getFile, 
+  deleteFile as deleteFileService, 
+  moveFile as moveFileService 
+} from '../../../services/fileService';
 
 const useFileLogic = () => {
-  const [currentFiles, setCurrentFiles] = useState([]);
-  const [navigationState, setNavigationState] = useState({
-    root: 'drive', // 'drive', 'favorites', 'recent', 'trash'
-    currentFolderId: null,
-    path: []
-  });
-  const [isLoading, setIsLoading] = useState(true);
+  // -------------------------------------------------------------------------
+  // 1. STATE MANAGEMENT
+  // -------------------------------------------------------------------------
+  
+  // Navigation State
+  const [files, setFiles] = useState([]);
+  const [currentFolderId, setCurrentFolderId] = useState(null); // null = Root
+  const [path, setPath] = useState([]); // Breadcrumbs: [{ id, name }]
+  const [isLoading, setIsLoading] = useState(false);
+
+  // Action State (Move/Picker)
   const [isPickerOpen, setIsPickerOpen] = useState(false);
   const [fileToMove, setFileToMove] = useState(null);
 
-  const fetchFiles = useCallback(async (folderId = null, root = 'drive') => {
+  // -------------------------------------------------------------------------
+  // 2. THE ENGINE (Data Fetcher)
+  // -------------------------------------------------------------------------
+  
+  // This is the Source of Truth. It simply loads whatever ID you give it.
+  const refreshView = useCallback(async (folderId = currentFolderId) => {
     setIsLoading(true);
     try {
-      if (folderId) {
-        const folder = await getFile(folderId);
-        setCurrentFiles(folder.children || []);
+      let data;
+      // If folderId is null/undefined, we are at Root
+      if (!folderId) {
+        data = await getRootFiles(); 
       } else {
-        switch (root) {
-          case 'drive':
-            setCurrentFiles(await getRootFiles());
-            break;
-          case 'favorites':
-            setCurrentFiles(await getFavorites());
-            break;
-          case 'shared':
-            setCurrentFiles(await getSharedWithMe());
-            break;
-          case 'recent':
-            setCurrentFiles(await getRecent());
-            break;
-          case 'trash':
-            setCurrentFiles(await getTrash());
-            break;
-          default:
-            setCurrentFiles([]);
-        }
+        const folder = await getFile(folderId);
+        // Ensure we handle cases where API returns the array directly or inside a property
+        data = folder.children || folder || []; 
       }
+      setFiles(Array.isArray(data) ? data : []); // Safety check
+      setCurrentFolderId(folderId);
     } catch (error) {
       console.error('Failed to fetch files:', error);
-      setCurrentFiles([]);
+      setFiles([]);
     } finally {
       setIsLoading(false);
     }
-  }, []);
+  }, [currentFolderId]);
 
-  const navigateTo = useCallback((folder) => {
-    setNavigationState(prevState => ({
-      ...prevState,
-      currentFolderId: folder.id,
-      path: [...prevState.path, { id: folder.id, name: folder.name }],
-    }));
-  }, []);
-
-  const navigateToPathIndex = useCallback((pathIndex) => {
-    setNavigationState(prevState => {
-      const newPath = prevState.path.slice(0, pathIndex + 1);
-      const newFolderId = newPath.length > 0 ? newPath[newPath.length - 1].id : null;
-      return { ...prevState, currentFolderId: newFolderId, path: newPath };
-    });
-  }, []);
-
-  const navigateToRoot = useCallback((root = 'drive') => {
-    setNavigationState({
-      root,
-      currentFolderId: null,
-      path: [],
-    });
-  }, []);
-
+  // Initial Load (Mount at Root)
   useEffect(() => {
-    fetchFiles(navigationState.currentFolderId, navigationState.root);
-  }, [navigationState.currentFolderId, navigationState.root, fetchFiles]);
+    refreshView(null);
+  }, []); // Run once on mount
+
+  const injectFiles = useCallback((data) => {
+    setCurrentFolderId(null);
+    setPath([]);
+    setFiles(Array.isArray(data) ? data : []); // Safety check
+  }, []);
+
+  // -------------------------------------------------------------------------
+  // 3. NAVIGATION DRIVERS
+  // -------------------------------------------------------------------------
+
+  // Forward: Drill down into a folder (Push to history)
+  const enterFolder = useCallback((folder) => {
+    const newPath = [...path, { id: folder.id, name: folder.name }];
+    setPath(newPath);
+    refreshView(folder.id);
+  }, [path, refreshView]);
+
+  // Backward: Jump to a specific breadcrumb (Slice history)
+  const navigateBreadcrumb = useCallback((index) => {
+    // Keep everything up to the clicked index
+    const newPath = path.slice(0, index + 1);
+    const targetFolder = newPath[newPath.length - 1];
+    
+    setPath(newPath);
+    refreshView(targetFolder.id);
+  }, [path, refreshView]);
+
+  // Reset: Go to Root (Clear history)
+  const navigateRoot = useCallback(() => {
+    setPath([]);
+    refreshView(null);
+  }, [refreshView]);
+
+  // -------------------------------------------------------------------------
+  // 4. FILE ACTIONS (Integrated)
+  // -------------------------------------------------------------------------
 
   const deleteFile = useCallback(async (fileId) => {
     try {
       await deleteFileService(fileId);
-      await fetchFiles(navigationState.currentFolderId, navigationState.root);
+      refreshView(); // Auto-refresh current view
     } catch (error) {
       console.error('Failed to delete file:', error);
     }
-  }, [fetchFiles, navigationState.currentFolderId, navigationState.root]);
+  }, [refreshView]);
 
-  const handleMoveFile = (file) => {
+  // --- Move / Picker Logic ---
+  
+  const handleMoveFile = useCallback((file) => {
     setFileToMove(file);
     setIsPickerOpen(true);
-  };
+  }, []);
 
-  const confirmMove = async (destinationId) => {
+  const confirmMove = useCallback(async (destinationId) => {
     if (!fileToMove) return;
-
     try {
-      await moveFile(fileToMove.id, destinationId);
+      await moveFileService(fileToMove.id, destinationId);
       setIsPickerOpen(false);
       setFileToMove(null);
-      await fetchFiles(navigationState.currentFolderId, navigationState.root);
+      refreshView(); // Auto-refresh after move
     } catch (error) {
       console.error('Error confirming move:', error);
     }
-  };
+  }, [fileToMove, refreshView]);
 
-  const cancelMove = () => {
+  const cancelMove = useCallback(() => {
     setIsPickerOpen(false);
     setFileToMove(null);
-  };
+  }, []);
 
-  const moveFileDirectly = async (fileId, destinationId) => {
+  const moveFileDirectly = useCallback(async (fileId, destinationId) => {
     try {
-      await moveFile(fileId, destinationId);
-      await fetchFiles(navigationState.currentFolderId, navigationState.root);
+      await moveFileService(fileId, destinationId);
+      refreshView();
     } catch (error) {
       console.error('Error moving file:', error);
     }
-  };
+  }, [refreshView]);
+
+  // -------------------------------------------------------------------------
+  // 5. EXPORT
+  // -------------------------------------------------------------------------
 
   return useMemo(() => ({
-    files: currentFiles,
+    // State
+    files,
+    path,
+    currentFolderId,
     isLoading,
-    navigationState,
-    navigateTo,
-    navigateToPathIndex,
-    navigateToRoot,
+    
+    // Navigation
+    enterFolder,
+    navigateBreadcrumb,
+    navigateRoot,
+    refreshView,
+    injectFiles,
+
+    // Actions
     deleteFile,
-    fetchFiles: () => fetchFiles(navigationState.currentFolderId, navigationState.root),
     isPickerOpen,
     fileToMove,
     handleMoveFile,
@@ -132,16 +159,9 @@ const useFileLogic = () => {
     cancelMove,
     moveFileDirectly,
   }), [
-    currentFiles,
-    isLoading,
-    navigationState,
-    navigateTo,
-    navigateToPathIndex,
-    navigateToRoot,
-    deleteFile,
-    fetchFiles,
-    isPickerOpen,
-    fileToMove,
+    files, path, currentFolderId, isLoading,
+    enterFolder, navigateBreadcrumb, navigateRoot, refreshView,
+    deleteFile, isPickerOpen, fileToMove, handleMoveFile, confirmMove, cancelMove, moveFileDirectly
   ]);
 };
 

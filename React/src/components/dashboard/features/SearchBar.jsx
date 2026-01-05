@@ -1,9 +1,11 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { FaFolder, FaFile, FaFileImage } from 'react-icons/fa';
 import useDebouncedSearch from '../hooks/useDebouncedSearch';
+import { useDashboard } from '../context/DashboardContext';
 import '../dashboard_style/TopBar.css';
 
 const SearchBar = () => {
+  const { navigateToSearch } = useDashboard();
   const [query, setQuery] = useState('');
   const [showSuggestions, setShowSuggestions] = useState(false);
   const searchRef = useRef(null);
@@ -33,14 +35,25 @@ const SearchBar = () => {
     return <FaFile className="suggestion-icon" />;
   };
 
+  const handleSearchNow = () => {
+    if (query.trim()) {
+      navigateToSearch(query);
+      setShowSuggestions(false);
+    }
+  };
+
   return (
     <div className="search-bar" ref={searchRef}>
-      <input
-        type="text"
-        placeholder="Search"
-        value={query}
-        onChange={(e) => setQuery(e.target.value)}
-      />
+      <div className="search-input-container">
+        <input
+          type="text"
+          placeholder="Search"
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          onKeyDown={(e) => e.key === 'Enter' && handleSearchNow()}
+        />
+        <button className="search-now-btn" onClick={handleSearchNow}>Search Now</button>
+      </div>
 
       {showSuggestions && (
         <div className="search-suggestions">

@@ -1,4 +1,3 @@
-
 /*
   The Node class represents a generic node in a file system hierarchy.
   Its have:
@@ -15,6 +14,11 @@ class Node {
     this.ownerID = ownerID;
     this.permissions = new Map();
     this.type = type;
+    // Flags are per user
+    this.flagsByUser = new Map();
+    // System folders (Star/Trash) so we can hide them from Home if needed
+    this.isSystem = false;
+    this.lastAccessedAt = Date.now();    // timestamp (ms)
   }
 }
 /*

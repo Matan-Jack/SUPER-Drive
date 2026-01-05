@@ -6,6 +6,12 @@ class User {
     this.password = password;
     this.name = name;
     this.imageId = imageId;
+
+    this.homeDirId = null;
+    this.trashDirId = null;
+    this.starDirId = null;
+
+    this.sharedWithMe = new Set();
   }
 }
 

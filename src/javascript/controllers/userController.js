@@ -125,6 +125,39 @@ async function createUser(req, res) {
     name: nameTrim,
     imageId: imageFile.id,
   });
+
+   // 10) Create user folders: home + system (Star/Trash)
+  try {
+    const home = await fileService.createDir({
+      name: usernameTrim,
+      parentId: 'root',
+      ownerId: user.id
+    });
+
+    const trash = await fileService.createDir({
+      name: 'Trash',
+      parentId: home.id,
+      ownerId: user.id
+    });
+    trash.isSystem = true;
+
+    const star = await fileService.createDir({
+      name: 'Star',
+      parentId: home.id,
+      ownerId: user.id
+    });
+    star.isSystem = true;
+
+    userService.updateUserDirs(user.id, {
+      homeDirId: home.id,
+      trashDirId: trash.id,
+      starDirId: star.id
+    });
+  } catch (e) {
+    console.error("Failed creating default user folders:", e);
+    return res.status(500).json({ error: "Failed creating user folders" });
+  }
+
   res
     .status(201)
     .location(`/api/users/${user.id}`)

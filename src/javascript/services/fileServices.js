@@ -6,6 +6,88 @@ const { sendCommandAndReceiveRaw } = require('./communicationModule');
 // In-memory storage (Single Source of Truth)
 const fs = new FileSystem()
 
+// lastAccessedAt helpers
+function touchAccessByNode(node) {
+  if (node) node.lastAccessedAt = Date.now();
+}
+
+function touchAccess(id) {
+  // Updates lastAccessedAt timestamp when a node is opened or interacted with
+  // Used for "Recent" view ordering
+  const node = fs.getNodeById(id);
+  if (node) node.lastAccessedAt = Date.now();
+  return node;
+}
+
+// flags per user helpers
+const VALID_FLAGS = new Set(["star", "trash"]);
+
+function peekNodeById(id) {
+  return fs.getNodeById(id);
+}
+
+function getUserFlagSet(node, userId) {
+  if (!node.flagsByUser) node.flagsByUser = new Map();
+  let s = node.flagsByUser.get(userId);
+  if (!s) {
+    s = new Set();
+    node.flagsByUser.set(userId, s);
+  }
+  return s;
+}
+
+function hasFlag(node, userId, flag) {
+  // Checks whether a specific user has a given flag on the node
+  const s = node.flagsByUser?.get(userId);
+  return s ? s.has(flag) : false;
+}
+
+function addFlag(nodeId, userId, flag) {
+  // Adds a per-user flag to a node (e.g. star / trash)
+  if (!VALID_FLAGS.has(flag)) throw new Error("Invalid flag");
+  const node = fs.getNodeById(nodeId);
+  if (!node) throw new Error("Node not found");
+  const set = getUserFlagSet(node, userId);
+  set.add(flag);
+  return node;
+}
+
+function removeFlag(nodeId, userId, flag) {
+  // Removes a per-user flag from a node
+  if (!VALID_FLAGS.has(flag)) throw new Error("Invalid flag");
+  const node = fs.getNodeById(nodeId);
+  if (!node) throw new Error("Node not found");
+  const set = getUserFlagSet(node, userId);
+  set.delete(flag);
+  return node;
+}
+
+function collectSubtreeNodes(rootDirId) {
+  // Collects all nodes under a directory (DFS traversal)
+  const root = fs.getNodeById(rootDirId);
+  if (!root || root.type !== "dir") return [];
+
+  const out = [];
+  const stack = [root];
+  const visited = new Set();
+
+  while (stack.length) {
+    const cur = stack.pop();
+    if (!cur || visited.has(cur.id)) continue;
+    visited.add(cur.id);
+
+    out.push(cur);
+
+    if (cur.type === "dir") {
+      for (const childId of cur.children) {
+        const child = fs.getNodeById(childId);
+        if (child) stack.push(child);
+      }
+    }
+  }
+  return out;
+} 
+
 async function createFile({ name, parentId, ownerId: ownerID, content, type, mimeType }) {
   const id = randomUUID();
   const fId = randomUUID();
@@ -23,9 +105,12 @@ async function createFile({ name, parentId, ownerId: ownerID, content, type, mim
       // Create standard FileNode
       node = new FileNode(id, name, parentId, ownerID, fId);
     }
+    //create counts as "recent"
+    touchAccessByNode(node);
 
     fs.addNode(node);
     return node;
+
   } else {
     throw new Error(`File Server Error: ${raw}`);
   }
@@ -35,6 +120,9 @@ async function createDir({ name, parentId, ownerId: ownerID }) {
   const id = randomUUID();
   // Correctly pass ownerID to the constructor
   const dir = new DirectoryNode(id, name, parentId, ownerID);
+
+  //create counts as "recent"
+  touchAccessByNode(dir);
 
   fs.addNode(dir);
   return dir;
@@ -46,6 +134,9 @@ async function getFileContent(id) {
   // Validate the file
   if (!file) throw new Error("File node not found");
   if (!(file instanceof FileNode)) throw new Error("Node is not a file");
+
+  //open counts as "recent"
+  touchAccessByNode(file);
 
   // Retrieve content from the file server
   const raw = await sendCommandAndReceiveRaw(`GET ${file.fileServerId}`);
@@ -64,7 +155,10 @@ async function getFileContent(id) {
 
 
 function getFileById(id) {
-  return fs.getNodeById(id);
+  const node= fs.getNodeById(id);
+  //open counts as "recent"
+  if (node) touchAccessByNode(node);
+  return node;
 }
 
 async function deleteNode(id) {
@@ -95,6 +189,9 @@ async function patchContent(id, content) {
   if (!file)  throw new Error("No such file");
   if (!(file instanceof FileNode)) throw new Error("Node is not a file");
 
+  // edit counts as "recent"
+  touchAccessByNode(file);
+
   // Delete existing file from file server
   let raw = await sendCommandAndReceiveRaw(`DELETE ${file.fileServerId}`);
   if (!raw.startsWith("204")) {
@@ -118,6 +215,9 @@ function getChildren(dirId) {
 
   if (!dirNode) throw new Error('Directory not found');
   if (dirNode.type !== 'dir') throw new Error('Node is not a directory');
+
+  // entering a directory counts as "recent"
+  touchAccessByNode(dirNode); 
 
   // Convert children IDs to node objects
   return [...dirNode.children].map(id => fs.getNodeById(id)).filter(node => node);
@@ -197,5 +297,11 @@ module.exports = {
   getFileContent,
   patchContent, 
   getChildren,
-  searchPattern
+  searchPattern,
+  touchAccess,
+  hasFlag,
+  addFlag,
+  removeFlag,
+  collectSubtreeNodes,
+  peekNodeById,
 };

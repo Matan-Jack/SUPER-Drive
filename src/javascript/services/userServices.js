@@ -12,6 +12,37 @@ function createUser({ username, password, name, imageId }) {
   return user;
 }
 
+function updateUserDirs(userId, { homeDirId, trashDirId, starDirId }) {
+  const u = users.get(userId);
+  if (!u) return null;
+  u.homeDirId = homeDirId;
+  u.trashDirId = trashDirId;
+  u.starDirId = starDirId;
+  return u;
+}
+
+function addSharedNode(userId, nodeId) {
+  const u = users.get(userId);
+  if (!u) return false;
+  if (!u.sharedWithMe) u.sharedWithMe = new Set();
+  u.sharedWithMe.add(nodeId);
+  return true;
+}
+
+function removeSharedNode(userId, nodeId) {
+  const u = users.get(userId);
+  if (!u) return false;
+  if (!u.sharedWithMe) u.sharedWithMe = new Set();
+  u.sharedWithMe.delete(nodeId);
+  return true;
+}
+
+function getSharedNodeIds(userId) {
+  const u = users.get(userId);
+  if (!u || !u.sharedWithMe) return [];
+  return [...u.sharedWithMe];
+}
+
 function getUserById(id) {
   const user = users.get(id);
   if (!user) {
@@ -45,6 +76,10 @@ function findByUsername(username) {
 
 module.exports = {
   createUser,
+  updateUserDirs,
+  addSharedNode,
+  removeSharedNode,
+  getSharedNodeIds,
   getUserById,
   findByCredentials,
   findByUsername,

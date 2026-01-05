@@ -1,49 +1,16 @@
-.file-list {
+.file-list-container {
+  position: relative;
   padding: 20px;
 }
 
-.file-list h2 {
+.file-list-container h2 {
   font-size: 20px;
   color: #202124;
   margin-bottom: 20px;
 }
 
-.file-grid {
+.file-list-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
   gap: 20px;
-}
-
-.file-item {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  padding: 15px;
-  border: 1px solid #dadce0;
-  border-radius: 8px;
-  background-color: #ffffff;
-  box-shadow: 0 1px 2px 0 rgba(60,64,67,0.1), 0 1px 3px 1px rgba(60,64,67,0.05);
-  transition: all 0.2s ease-in-out;
-  cursor: pointer;
-}
-
-.file-item:hover {
-  box-shadow: 0 1px 3px 0 rgba(60,64,67,0.2), 0 4px 8px 3px rgba(60,64,67,0.1);
-  transform: translateY(-2px);
-}
-
-.file-icon {
-  font-size: 48px;
-  margin-bottom: 10px;
-}
-
-.file-name {
-  font-size: 14px;
-  color: #202124;
-  text-align: center;
-  word-break: break-all;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  width: 100%;
 }

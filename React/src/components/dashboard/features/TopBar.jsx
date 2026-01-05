@@ -1,5 +1,5 @@
 import React from 'react';
-import './dashboard_style/TopBar.css';
+import '../dashboard_style/TopBar.css';
 
 const TopBar = () => {
   return (

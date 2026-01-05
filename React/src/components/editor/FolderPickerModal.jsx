@@ -20,6 +20,7 @@ const FolderPickerModal = ({ fileToMove, onConfirm, onCancel }) => {
         </div>
         <div className="folder-picker-breadcrumbs">
           <Breadcrumbs
+            root={navigationState.root}
             path={navigationState.path}
             onNavigateToPath={navigateToPathIndex}
             onNavigateToRoot={navigateToRoot}

@@ -1,22 +1,28 @@
 import React from 'react';
-import { useDashboard } from './context/DashboardContext';
 import './dashboard_style/Breadcrumbs.css';
 
-const Breadcrumbs = () => {
-  const { navigationState, navigateToPathIndex, navigateToRoot } = useDashboard();
-  const { path } = navigationState;
+const rootDisplayNames = {
+  drive: 'My Drive',
+  shared: 'Shared With Me',
+  favorites: 'Favorites',
+  recent: 'Recent',
+  trash: 'Trash',
+};
+
+const Breadcrumbs = ({ root, path, onNavigateToPath, onNavigateToRoot }) => {
+  const rootName = rootDisplayNames[root] || 'My Drive';
 
   return (
     <nav className="breadcrumbs">
-      <button className="breadcrumb-btn" onClick={navigateToRoot}>
-        Root
+      <button className="breadcrumb-btn" onClick={() => onNavigateToRoot(root)}>
+        {rootName}
       </button>
       {path.map((folder, index) => (
         <React.Fragment key={folder.id}>
           <span className="breadcrumb-separator">{'>'}</span>
           <button 
             className="breadcrumb-btn" 
-            onClick={() => navigateToPathIndex(index)}
+            onClick={() => onNavigateToPath(index)}
           >
             {folder.name}
           </button>

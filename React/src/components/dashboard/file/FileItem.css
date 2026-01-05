@@ -17,6 +17,11 @@
   box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
 }
 
+.file-card.drag-over {
+  border: 2px dashed #4285F4; /* Blue outline */
+  background-color: #e8f0fe; /* Light blue background */
+}
+
 .file-icon-large {
   color: #5f6368;
   margin-bottom: 10px;

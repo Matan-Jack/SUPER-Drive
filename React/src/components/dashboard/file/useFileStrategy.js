@@ -5,7 +5,7 @@ import ImageView from './renderers/ImageView';
 import UnknownView from './renderers/UnknownView';
 
 export const useFileStrategy = (file) => {
-  const { handleFileUpdate, deleteFile, handleFileRename, navigateTo } = useDashboard();
+  const { handleFileUpdate, deleteFile, handleFileRename, navigateTo, handleMoveFile } = useDashboard();
 
   switch (file.type) {
     case 'dir':
@@ -15,6 +15,7 @@ export const useFileStrategy = (file) => {
         menuItems: [
           { label: 'Enter', action: () => navigateTo(file) },
           { label: 'Rename', action: () => handleFileRename(file) },
+          { label: 'Move', action: () => handleMoveFile(file) },
           { label: 'Delete', action: () => deleteFile(file.id) },
         ],
       };
@@ -25,6 +26,7 @@ export const useFileStrategy = (file) => {
         menuItems: [
           { label: 'Download', action: () => console.log('Downloading image...') },
           { label: 'Rename', action: () => handleFileRename(file) },
+          { label: 'Move', action: () => handleMoveFile(file) },
           { label: 'Delete', action: () => deleteFile(file.id) },
         ],
       };
@@ -35,6 +37,7 @@ export const useFileStrategy = (file) => {
         menuItems: [
           { label: 'Download', action: () => console.log('Downloading file...') },
           { label: 'Rename', action: () => handleFileRename(file) },
+          { label: 'Move', action: () => handleMoveFile(file) },
           { label: 'Delete', action: () => deleteFile(file.id) },
         ],
       };
@@ -43,6 +46,7 @@ export const useFileStrategy = (file) => {
         Component: UnknownView,
         onBodyClick: () => console.log("Unknown file type clicked:", file.name),
         menuItems: [
+          { label: 'Move', action: () => handleMoveFile(file) },
           { label: 'Delete', action: () => deleteFile(file.id) },
         ],
       };

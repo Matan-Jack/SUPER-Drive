@@ -125,3 +125,49 @@ export const deleteFile = async (fileId) => {
     throw error;
   }
 };
+
+export const moveFile = async (fileId, newParentId) => {
+  try {
+    const token = getToken();
+    if (!token) throw new Error('No token found');
+
+    const response = await fetch(`${API_URL}/files/${fileId}`, {
+      method: 'PATCH',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${token}`,
+      },
+      body: JSON.stringify({ parentId: newParentId }),
+    });
+
+    if (!response.ok) {
+      const errorText = await response.text();
+      throw new Error(`Failed to move file: ${response.status} - ${errorText}`);
+    }
+
+    return { success: true };
+  } catch (error) {
+    console.error(`Error moving file ${fileId}:`, error);
+    throw error;
+  }
+};
+
+export const getFavorites = async () => {
+  // Placeholder until API is ready
+  return getRootFiles();
+};
+
+export const getSharedWithMe = async () => {
+  // Placeholder until API is ready
+  return getRootFiles();
+};
+
+export const getRecent = async () => {
+  // Placeholder until API is ready
+  return getRootFiles();
+};
+
+export const getTrash = async () => {
+  // Placeholder until API is ready
+  return getRootFiles();
+};

@@ -1,11 +1,14 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { FaStar, FaTrash, FaEllipsisV } from 'react-icons/fa';
 import { useFileStrategy } from './useFileStrategy';
+import { useDashboard } from '../context/DashboardContext';
 import './FileItem.css';
 
 const FileItem = ({ file }) => {
   const strategy = useFileStrategy(file);
+  const { moveFileDirectly } = useDashboard();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [isDragOver, setIsDragOver] = useState(false);
   const menuRef = useRef(null);
 
   const handleMenuClick = (e) => {
@@ -36,8 +39,45 @@ const FileItem = ({ file }) => {
     };
   }, []);
 
+  const handleDragStart = (e) => {
+    e.dataTransfer.setData('text/plain', file.id);
+    e.dataTransfer.effectAllowed = 'move';
+  };
+
+  const handleDragOver = (e) => {
+    e.preventDefault();
+    if (file.type === 'dir') {
+      setIsDragOver(true);
+    }
+  };
+
+  const handleDragLeave = (e) => {
+    e.preventDefault();
+    setIsDragOver(false);
+  };
+
+  const handleDrop = (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setIsDragOver(false);
+    if (file.type === 'dir') {
+      const draggedFileId = e.dataTransfer.getData('text/plain');
+      if (draggedFileId && draggedFileId !== file.id) {
+        moveFileDirectly(draggedFileId, file.id);
+      }
+    }
+  };
+
   return (
-    <div className="file-card" onClick={strategy.onBodyClick}>
+    <div 
+      className={`file-card ${isDragOver ? 'drag-over' : ''}`} 
+      onClick={strategy.onBodyClick}
+      draggable="true"
+      onDragStart={handleDragStart}
+      onDragOver={handleDragOver}
+      onDragLeave={handleDragLeave}
+      onDrop={handleDrop}
+    >
       <div className="file-actions">
         <div className="actions-left">
           <button className="action-btn trash-btn" onClick={handleTrashClick}><FaTrash /></button>

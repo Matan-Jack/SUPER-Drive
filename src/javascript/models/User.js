@@ -7,9 +7,11 @@ class User {
     this.name = name;
     this.imageId = imageId;
 
-    this.homeDirId = homeDirId;   // "home directory of the user"
-    this.trashDirId = trashDirId; // "trash directory" for UI
-    this.starDirId = starDirId; // "star directory" for UI
+    this.homeDirId = null;
+    this.trashDirId = null;
+    this.starDirId = null;
+
+    this.sharedWithMe = new Set();
   }
 }
 

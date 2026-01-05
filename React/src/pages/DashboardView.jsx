@@ -1,41 +1,13 @@
-import React, { useState, useEffect } from 'react';
-import DashboardLayout from '../components/dashboard/DashboardLayout';
-import FileList from '../components/dashboard/FileList';
-import { getFiles, createFile } from '../services/fileService';
+import React from 'react';
+import { DashboardProvider } from '../components/dashboard/context/DashboardContext';
+import Dashboard from '../components/dashboard/features/Dashboard';
 
 const DashboardView = ({ user }) => {
-  const [files, setFiles] = useState([]);
-  const [isLoading, setIsLoading] = useState(true);
-
-  const fetchFiles = async () => {
-    try {
-      const fetchedFiles = await getFiles();
-      setFiles(fetchedFiles);
-    } catch (error) {
-      console.error('Failed to fetch files:', error);
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
-  useEffect(() => {
-    fetchFiles();
-  }, []);
-
-  const handleCreateFile = async () => {
-    try {
-      await createFile('new_file.txt', 'Lorem ipsum dolor sit amet.');
-      await fetchFiles(); // Re-fetch files after creation
-    } catch (error) {
-      console.error('Failed to create file:', error);
-    }
-  };
-
-  return (
-    <DashboardLayout user={user} onNewFile={handleCreateFile}>
-      {isLoading ? <p>Loading files...</p> : <FileList files={files} />}
-    </DashboardLayout>
-  );
+    return (
+        <DashboardProvider user={user}>
+            <Dashboard />
+        </DashboardProvider>
+    );
 };
 
 export default DashboardView;

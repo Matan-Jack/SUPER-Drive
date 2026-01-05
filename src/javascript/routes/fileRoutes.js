@@ -8,6 +8,7 @@ const {
   getFiles,
   getFile,
   patchFile,
+  patchFlags,
   deleteFile,
 } = require('../controllers/fileController');
 const auth = require('../middleware/authorization');
@@ -16,6 +17,8 @@ router.use(auth);
 router.post('/', postFile);
 //if a get command with the relative path / arrives, call get files
 router.get('/', getFiles);
+//if patch command with the relative path /:id/flags arrives, call patch flags
+router.patch('/:id/flags', patchFlags);
 //if a get command with the relative path /:id arrives, call get info
 router.get('/:id', getFile);
 //if a patch command with the relative path /:id arrives, call edit file

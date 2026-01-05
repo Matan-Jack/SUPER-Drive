@@ -1,4 +1,3 @@
-
 /*
   The Node class represents a generic node in a file system hierarchy.
   Its have:

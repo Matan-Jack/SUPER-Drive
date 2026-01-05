@@ -1,5 +1,4 @@
-import React, { createContext, useContext, useCallback } from 'react';
-import useNavigation from '../hooks/useNavigation';
+import React, { createContext, useContext } from 'react';
 import useFileLogic from '../hooks/useFileLogic';
 import useEditorLogic from '../hooks/useEditorLogic';
 import useNamePromptLogic from '../hooks/useNamePromptLogic';
@@ -10,18 +9,19 @@ const DashboardContext = createContext(null);
 export const useDashboard = () => useContext(DashboardContext);
 
 export const DashboardProvider = ({ children, user }) => {
-  const { navigationState, navigateTo, displayFiles, handleNavigate } = useNavigation();
-
-  const refreshFiles = useCallback(() => {
-    navigateTo(navigationState.path);
-  }, [navigationState.path, navigateTo]);
-
-  const fileLogic = useFileLogic(refreshFiles);
+  const fileLogic = useFileLogic();
   const editorLogic = useEditorLogic();
   const namePromptLogic = useNamePromptLogic();
 
+  // Helper: we need this internally for the wrapper functions below
+  const { refreshView } = fileLogic; 
+
+  // --- Wrapper Actions (Complex Logic that combines API + UI) ---
+
   const handleFileUpdate = async (file) => {
     let originalContent = null;
+    
+    // Fetch full content if it's a text file
     if (file.type !== 'dir') {
       try {
         const fullFile = await getFile(file.id);
@@ -32,6 +32,7 @@ export const DashboardProvider = ({ children, user }) => {
       }
     }
 
+    // Open Editor Modal
     const result = await editorLogic.promptEditor({
       data: { ...file, content: originalContent },
       initialMode: 'view',
@@ -39,6 +40,7 @@ export const DashboardProvider = ({ children, user }) => {
 
     if (!result) return;
 
+    // Prepare Patch Payload
     const payload = {};
     if (result.name !== file.name) {
       payload.name = result.name;
@@ -47,10 +49,11 @@ export const DashboardProvider = ({ children, user }) => {
       payload.content = result.content;
     }
 
+    // Save Changes
     if (Object.keys(payload).length > 0) {
       try {
         await patchFile(file.id, payload);
-        refreshFiles();
+        refreshView();
       } catch (error) {
         console.error("Failed to update file", error);
       }
@@ -66,21 +69,19 @@ export const DashboardProvider = ({ children, user }) => {
     if (result && result.name && result.name !== file.name) {
       try {
         await patchFile(file.id, { name: result.name });
-        refreshFiles();
+        refreshView();
       } catch (error) {
         console.error("Failed to rename file", error);
       }
     }
   };
 
+  // --- Construct Context ---
   const contextValue = {
     user,
-    navigationState,
-    navigateTo,
-    displayFiles,
-    refreshFiles,
-    handleNavigate,
-    ...fileLogic,
+    // Spread the new Logic Hook directly
+    // This exposes: files, path, enterFolder, navigateBreadcrumb, loadCustomFiles, etc.
+    ...fileLogic,     
     ...editorLogic,
     ...namePromptLogic,
     handleFileUpdate,

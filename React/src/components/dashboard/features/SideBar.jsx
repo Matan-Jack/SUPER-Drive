@@ -1,20 +1,21 @@
 import React, { useState, useEffect } from 'react';
 import { getFile } from '../../../services/fileService';
 import { useDashboard } from '../context/DashboardContext';
-import { FaHome, FaRegClock, FaStar, FaTrash, FaUsers } from 'react-icons/fa'; // Import necessary icons
+import { FaHome, FaRegClock, FaStar, FaTrash, FaUsers } from 'react-icons/fa'; 
 import '../dashboard_style/SideBar.css';
 import NewButton from './NewButton';
 
 const SideBar = ({ user }) => {
   const [pfpImage, setPfpImage] = useState(null);
-  const { navigateTo } = useDashboard(); 
+  
+  // 1. Get navigateRoot from the context (this resets view to My Drive)
+  const { navigateRoot } = useDashboard(); 
 
   useEffect(() => {
     const fetchPfp = async () => {
       if (user?.imageId) {
         try {
           const file = await getFile(user.imageId);
-          console.log(file.type);
           if (file?.type === 'image') {
             const imageUrl = `data:${file.mimeType};base64,${file.content}`;
             setPfpImage(imageUrl);
@@ -51,11 +52,12 @@ const SideBar = ({ user }) => {
           <li>
             <button 
               className='nav-button'
-              onClick={() => navigateTo([])}
+              onClick={navigateRoot} // 2. Connected to the new function
             >
               <FaHome className="sidebar-icon" /> My Drive
             </button>
           </li>
+          {/* Other buttons remain placeholders for now */}
           <li>
             <button 
               className='nav-button'

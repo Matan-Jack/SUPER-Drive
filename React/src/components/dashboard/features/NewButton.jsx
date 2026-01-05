@@ -10,7 +10,14 @@ const NewButton = () => {
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const dropdownRef = useRef(null);
   const fileInputRef = useRef(null);
-  const { promptEditor, refreshFiles, promptForName, navigationState } = useDashboard(); 
+
+  // 1. Get currentFolderId and refreshView from the new context
+  const { 
+    promptEditor, 
+    promptForName, 
+    currentFolderId, 
+    refreshView 
+  } = useDashboard(); 
 
   useEffect(() => {
     const handleClickOutside = (event) => {
@@ -30,7 +37,7 @@ const NewButton = () => {
   };
 
   const handleCreateFileClick = async () => {
-    setIsDropdownOpen(false); // Close dropdown immediately
+    setIsDropdownOpen(false);
     const result = await promptEditor({ 
       data: { name: 'new-file.txt', content: '' }, 
       initialMode: 'edit' 
@@ -38,16 +45,15 @@ const NewButton = () => {
     
     if (result) {
       try {
-        const parentId = navigationState.path.length > 0 ? navigationState.path[navigationState.path.length - 1].id : null;
+        // 2. Use currentFolderId directly
         await createFile({ 
           ...result, 
           type: 'file', 
-          parentId
+          parentId: currentFolderId 
         });
-        await refreshFiles();
+        await refreshView(); // Refresh the specific folder view
       } catch (error) {
         console.error('Failed to create file:', error);
-        // Optionally, show an error to the user
       }
     }
   };
@@ -58,16 +64,15 @@ const NewButton = () => {
     
     if (result) {
       try {
-        const parentId = navigationState.path.length > 0 ? navigationState.path[navigationState.path.length - 1].id : null;
+        // 2. Use currentFolderId directly
         await createFile({ 
           ...result, 
           type: 'dir',
-          parentId
+          parentId: currentFolderId 
         });
-        await refreshFiles();
+        await refreshView();
       } catch (error) {
         console.error('Failed to create directory:', error);
-        // Optionally, show an error to the user
       }
     }
   };
@@ -81,7 +86,7 @@ const NewButton = () => {
     const file = event.target.files[0];
     if (!file) return;
 
-    event.target.value = null; // Reset file input
+    event.target.value = null; 
 
     try {
       const dataUrl = await new Promise((resolve, reject) => {
@@ -99,19 +104,18 @@ const NewButton = () => {
       const mimeType = match[1];
       const base64Content = match[3];
 
-      const parentId = navigationState.path.length > 0 ? navigationState.path[navigationState.path.length - 1].id : null;
+      // 2. Use currentFolderId directly
       await createFile({
         name: file.name,
         content: base64Content,
         type: 'image',
         mimeType: mimeType,
-        parentId
+        parentId: currentFolderId
       });
 
-      await refreshFiles();
+      await refreshView();
     } catch (error) {
       console.error('Failed to upload image:', error);
-      // Optionally, show an error to the user
     }
   };
 

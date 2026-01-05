@@ -5,14 +5,16 @@ import ImageView from './renderers/ImageView';
 import UnknownView from './renderers/UnknownView';
 
 export const useFileStrategy = (file) => {
-  const { handleFileUpdate, deleteFile, handleFileRename, navigateTo, handleMoveFile, navigationState } = useDashboard();
+  const { 
+    handleFileUpdate, 
+    deleteFile, 
+    handleFileRename, 
+    enterFolder,      // Replaces navigateTo
+    handleMoveFile 
+  } = useDashboard();
 
   const handleDirectoryClick = () => {
-    const currentPath = navigationState.path;
-    const newPath = currentPath.length === 0
-      ? [{ id: file.id, name: file.name }]
-      : [...currentPath, { id: file.id, name: file.name }];
-    navigateTo(newPath);
+    enterFolder(file);
   };
 
   switch (file.type) {

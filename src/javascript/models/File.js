@@ -15,8 +15,11 @@ class Node {
     this.ownerID = ownerID;
     this.permissions = new Map();
     this.type = type;
-    this.flags = [];            // ["star","trash"]
-    this.lastAccessedAt = Date.now();;    // timestamp (ms)
+    // Flags are per user
+    this.flagsByUser = new Map();
+    // System folders (Star/Trash) so we can hide them from Home if needed
+    this.isSystem = false;
+    this.lastAccessedAt = Date.now();    // timestamp (ms)
   }
 }
 /*

@@ -1,5 +1,5 @@
 import React from 'react';
-import './dashboard_style/LoadingIndicator.css';
+import '../dashboard_style/LoadingIndicator.css';
 
 const LoadingIndicator = () => {
   return (

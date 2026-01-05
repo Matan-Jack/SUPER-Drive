@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { useDashboard } from './context/DashboardContext';
-import { createFile } from '../../services/fileService';
-import './dashboard_style/NewButton.css';
+import { useDashboard } from '../context/DashboardContext';
+import { createFile } from '../../../services/fileService';
+import '../dashboard_style/NewButton.css';
 import { FaFolder, FaFile, FaUpload } from 'react-icons/fa';
 
 const dataUrlRe = /^data:(image\/(png|jpeg|jpg|gif|webp));base64,(.+)$/i;

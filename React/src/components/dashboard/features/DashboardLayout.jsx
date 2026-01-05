@@ -1,9 +1,9 @@
 import React from 'react';
-import { useDashboard } from './context/DashboardContext';
+import { useDashboard } from '../context/DashboardContext';
 import TopBar from './TopBar';
 import SideBar from './SideBar';
 import Breadcrumbs from './Breadcrumbs';
-import './dashboard_style/DashboardLayout.css';
+import '../dashboard_style/DashboardLayout.css';
 
 const DashboardLayout = ({ children }) => {
   const { user, navigationState, navigateToPathIndex, navigateToRoot } = useDashboard();

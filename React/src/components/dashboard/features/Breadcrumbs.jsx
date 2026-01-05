@@ -1,5 +1,5 @@
 import React from 'react';
-import './dashboard_style/Breadcrumbs.css';
+import '../dashboard_style/Breadcrumbs.css';
 
 const rootDisplayNames = {
   drive: 'My Drive',

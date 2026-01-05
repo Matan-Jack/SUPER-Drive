@@ -1,6 +1,6 @@
 import React from 'react';
 import useFileLogic from '../dashboard/hooks/useFileLogic';
-import Breadcrumbs from '../dashboard/Breadcrumbs';
+import Breadcrumbs from '../dashboard/features/Breadcrumbs';
 import './FolderPicker.css';
 
 const FolderPickerModal = ({ fileToMove, onConfirm, onCancel }) => {

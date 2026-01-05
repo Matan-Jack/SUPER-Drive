@@ -1,8 +1,8 @@
 import React from 'react';
-import { useDashboard } from './context/DashboardContext';
-import FileItem from './file/FileItem';
+import { useDashboard } from '../context/DashboardContext';
+import FileItem from '../file/FileItem';
 import LoadingIndicator from './LoadingIndicator';
-import './dashboard_style/FileList.css';
+import '../dashboard_style/FileList.css';
 
 const FileList = () => {
   const { files, isLoading } = useDashboard();

@@ -1,8 +1,8 @@
 import React, { useState, useEffect } from 'react';
-import { getFile } from '../../services/fileService';
-import { useDashboard } from './context/DashboardContext';
+import { getFile } from '../../../services/fileService';
+import { useDashboard } from '../context/DashboardContext';
 import { FaHome, FaRegClock, FaStar, FaTrash, FaUsers } from 'react-icons/fa'; // Import necessary icons
-import './dashboard_style/SideBar.css';
+import '../dashboard_style/SideBar.css';
 import NewButton from './NewButton';
 
 const SideBar = ({ user }) => {

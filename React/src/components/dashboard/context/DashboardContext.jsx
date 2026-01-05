@@ -1,4 +1,5 @@
-import React, { createContext, useContext } from 'react';
+import React, { createContext, useContext, useCallback } from 'react';
+import useNavigation from '../hooks/useNavigation';
 import useFileLogic from '../hooks/useFileLogic';
 import useEditorLogic from '../hooks/useEditorLogic';
 import useNamePromptLogic from '../hooks/useNamePromptLogic';
@@ -9,7 +10,13 @@ const DashboardContext = createContext(null);
 export const useDashboard = () => useContext(DashboardContext);
 
 export const DashboardProvider = ({ children, user }) => {
-  const fileLogic = useFileLogic();
+  const { navigationState, navigateTo, displayFiles, handleNavigate } = useNavigation();
+
+  const refreshFiles = useCallback(() => {
+    navigateTo(navigationState.path);
+  }, [navigationState.path, navigateTo]);
+
+  const fileLogic = useFileLogic(refreshFiles);
   const editorLogic = useEditorLogic();
   const namePromptLogic = useNamePromptLogic();
 
@@ -43,7 +50,7 @@ export const DashboardProvider = ({ children, user }) => {
     if (Object.keys(payload).length > 0) {
       try {
         await patchFile(file.id, payload);
-        await fileLogic.fetchFiles();
+        refreshFiles();
       } catch (error) {
         console.error("Failed to update file", error);
       }
@@ -59,7 +66,7 @@ export const DashboardProvider = ({ children, user }) => {
     if (result && result.name && result.name !== file.name) {
       try {
         await patchFile(file.id, { name: result.name });
-        await fileLogic.fetchFiles();
+        refreshFiles();
       } catch (error) {
         console.error("Failed to rename file", error);
       }
@@ -68,6 +75,11 @@ export const DashboardProvider = ({ children, user }) => {
 
   const contextValue = {
     user,
+    navigationState,
+    navigateTo,
+    displayFiles,
+    refreshFiles,
+    handleNavigate,
     ...fileLogic,
     ...editorLogic,
     ...namePromptLogic,

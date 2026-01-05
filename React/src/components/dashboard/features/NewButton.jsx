@@ -10,7 +10,7 @@ const NewButton = () => {
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const dropdownRef = useRef(null);
   const fileInputRef = useRef(null);
-  const { promptEditor, fetchFiles, promptForName, navigationState } = useDashboard(); 
+  const { promptEditor, refreshFiles, promptForName, navigationState } = useDashboard(); 
 
   useEffect(() => {
     const handleClickOutside = (event) => {
@@ -38,12 +38,13 @@ const NewButton = () => {
     
     if (result) {
       try {
+        const parentId = navigationState.path.length > 0 ? navigationState.path[navigationState.path.length - 1].id : null;
         await createFile({ 
           ...result, 
           type: 'file', 
-          parentId: navigationState.currentFolderId 
+          parentId
         });
-        await fetchFiles();
+        await refreshFiles();
       } catch (error) {
         console.error('Failed to create file:', error);
         // Optionally, show an error to the user
@@ -57,12 +58,13 @@ const NewButton = () => {
     
     if (result) {
       try {
+        const parentId = navigationState.path.length > 0 ? navigationState.path[navigationState.path.length - 1].id : null;
         await createFile({ 
           ...result, 
           type: 'dir',
-          parentId: navigationState.currentFolderId
+          parentId
         });
-        await fetchFiles();
+        await refreshFiles();
       } catch (error) {
         console.error('Failed to create directory:', error);
         // Optionally, show an error to the user
@@ -97,15 +99,16 @@ const NewButton = () => {
       const mimeType = match[1];
       const base64Content = match[3];
 
+      const parentId = navigationState.path.length > 0 ? navigationState.path[navigationState.path.length - 1].id : null;
       await createFile({
         name: file.name,
         content: base64Content,
         type: 'image',
         mimeType: mimeType,
-        parentId: navigationState.currentFolderId
+        parentId
       });
 
-      await fetchFiles();
+      await refreshFiles();
     } catch (error) {
       console.error('Failed to upload image:', error);
       // Optionally, show an error to the user

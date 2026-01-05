@@ -6,7 +6,8 @@ import Breadcrumbs from './Breadcrumbs';
 import '../dashboard_style/DashboardLayout.css';
 
 const DashboardLayout = ({ children }) => {
-  const { user, navigationState, navigateToPathIndex, navigateToRoot } = useDashboard();
+  const { user, navigationState, handleNavigate } = useDashboard();
+
   return (
     <div className="dashboard-layout">
       <TopBar />
@@ -14,10 +15,8 @@ const DashboardLayout = ({ children }) => {
         <SideBar user={user} />
         <main className="main-content">
           <Breadcrumbs 
-            root={navigationState.root}
             path={navigationState.path} 
-            onNavigateToPath={navigateToPathIndex} 
-            onNavigateToRoot={navigateToRoot} 
+            onNavigate={handleNavigate} 
           />
           {children}
         </main>

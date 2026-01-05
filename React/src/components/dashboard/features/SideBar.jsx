@@ -7,7 +7,7 @@ import NewButton from './NewButton';
 
 const SideBar = ({ user }) => {
   const [pfpImage, setPfpImage] = useState(null);
-  const { navigateToRoot, navigationState } = useDashboard(); 
+  const { navigateTo } = useDashboard(); 
 
   useEffect(() => {
     const fetchPfp = async () => {
@@ -50,40 +50,40 @@ const SideBar = ({ user }) => {
         <ul>
           <li>
             <button 
-              className={`nav-button ${navigationState.root === 'drive' ? 'active' : ''}`}
-              onClick={() => navigateToRoot('drive')}
+              className='nav-button'
+              onClick={() => navigateTo([])}
             >
               <FaHome className="sidebar-icon" /> My Drive
             </button>
           </li>
           <li>
             <button 
-              className={`nav-button ${navigationState.root === 'recent' ? 'active' : ''}`}
-              onClick={() => navigateToRoot('recent')}
+              className='nav-button'
+              onClick={() => console.log("Navigate to Recent (not implemented)")}
             >
               <FaRegClock className="sidebar-icon" /> Recent
             </button>
           </li>
           <li>
             <button 
-              className={`nav-button ${navigationState.root === 'shared' ? 'active' : ''}`}
-              onClick={() => navigateToRoot('shared')}
+              className='nav-button'
+              onClick={() => console.log("Navigate to Shared (not implemented)")}
             >
               <FaUsers className="sidebar-icon" /> Shared With Me
             </button>
           </li>
           <li>
             <button 
-              className={`nav-button ${navigationState.root === 'favorites' ? 'active' : ''}`}
-              onClick={() => navigateToRoot('favorites')}
+              className='nav-button'
+              onClick={() => console.log("Navigate to Favorites (not implemented)")}
             >
               <FaStar className="sidebar-icon" /> Favorites
             </button>
           </li>
           <li>
             <button 
-              className={`nav-button ${navigationState.root === 'trash' ? 'active' : ''}`}
-              onClick={() => navigateToRoot('trash')}
+              className='nav-button'
+              onClick={() => console.log("Navigate to Trash (not implemented)")}
             >
               <FaTrash className="sidebar-icon" /> Trash
             </button>

@@ -121,7 +121,6 @@ async function getFile(req, res, next) {
     } else {
       // Directory node - include its children
       const children = getChildren(id);
-      const childrenIds = children.map(child => child.id);
 
       return res.status(200).json({
         id: node.id,
@@ -129,7 +128,7 @@ async function getFile(req, res, next) {
         parentId: node.parentId,
         ownerID: node.ownerID,
         type: node.type,
-        children: childrenIds
+        children: children
         });
     }
   } catch (err) {

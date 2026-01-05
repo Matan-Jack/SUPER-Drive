@@ -1,7 +1,9 @@
 import React from 'react';
+import { useDashboard } from '../context/DashboardContext';
 import '../dashboard_style/TopBar.css';
-
+import logo from '../../../logo.png'; 
 const TopBar = () => {
+  const { navigateToRoot } = useDashboard();
   const handleSignOut = () => {
     // Remove the token from local storage
     localStorage.removeItem('token');
@@ -11,7 +13,10 @@ const TopBar = () => {
 
   return (
     <div className="top-bar">
-      <div className="logo">Drive</div>
+      <div className="logo" onClick={() => navigateToRoot('drive')} style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+        <img src={logo} alt="Logo" style={{ maxHeight: '35px', objectFit: 'contain' }} />
+        <span style={{ color: '#1a73e8', fontWeight: 'bold' }}>SUPER Drive</span>
+      </div>
       <div className="search-bar">
         <input type="text" placeholder="Search" />
       </div>

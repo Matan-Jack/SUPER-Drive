@@ -2,7 +2,7 @@
   width: 250px;
   background-color: #f8f9fa;
   padding: 20px;
-  border-right: 1px solid #dadce0;
+  /*border-right: 1px solid #dadce0;*/
   display: flex;
   flex-direction: column;
   color: #5f6368;

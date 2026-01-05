@@ -2,9 +2,8 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 15px 25px;
-  background-color: #ffffff;
-  border-bottom: 1px solid #dadce0;
+  padding: 15px;
+  background-color:  #f8f9fa;
   color: #5f6368;
 }
 
@@ -12,6 +11,7 @@
   font-size: 22px;
   font-weight: 400;
   color: #202124;
+  cursor: pointer;
 }
 
 .top-bar .search-bar {
@@ -23,12 +23,18 @@
 .top-bar .search-bar input {
   width: 100%;
   padding: 10px 15px;
-  border: none;
+  border: 1px solid #dadce0;
   border-radius: 8px;
-  background-color: #f1f3f4;
+  background-color: #ffffff;
   font-size: 16px;
   color: #202124;
   outline: none;
+  box-shadow: 0 1px 2px 0 rgba(60,64,67,0.3), 0 1px 3px 1px rgba(60,64,67,0.15);
+  transition: box-shadow 0.2s ease-in-out;
+}
+
+.top-bar .search-bar input:focus {
+  box-shadow: 0 1px 3px 0 rgba(60,64,67,0.3), 0 4px 8px 3px rgba(60,64,67,0.15);
 }
 
 .top-bar .search-bar input::placeholder {
@@ -39,12 +45,13 @@
 .top-bar .sign-out {
   background-color: #1a73e8;
   color: white;
-  border: none;
+  border: 1px solid #1b1a1a13;
   border-radius: 4px;
   padding: 10px 20px;
   cursor: pointer;
   font-size: 16px;
-  transition: background-color 0.2s ease-in-out;
+  box-shadow: 0 1px 2px 0 rgba(60,64,67,0.3), 0 1px 3px 1px rgba(60,64,67,0.15);
+  transition: box-shadow 0.2s ease-in-out;
 }
 
 .top-bar .sign-out:hover {

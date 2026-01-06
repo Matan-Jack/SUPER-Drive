@@ -5,7 +5,7 @@ import logo from '../../../logo.png';
 import SearchBar from './SearchBar';
 
 const TopBar = () => {
-  const { navigateToRoot } = useDashboard();
+  const { navigateRoot } = useDashboard();
 
   const handleSignOut = () => {
     // Remove the token from local storage
@@ -16,7 +16,7 @@ const TopBar = () => {
 
   return (
     <div className="top-bar">
-      <div className="logo" onClick={() => navigateToRoot('drive')} style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+      <div className="logo" onClick={() => navigateRoot('drive')} style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
         <img src={logo} alt="Logo" style={{ maxHeight: '35px', objectFit: 'contain' }} />
         <span style={{ color: '#1a73e8', fontWeight: 'bold' }}>SUPER Drive</span>
       </div>

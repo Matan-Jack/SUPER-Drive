@@ -10,7 +10,7 @@ const SearchBar = () => {
   const [showSuggestions, setShowSuggestions] = useState(false);
   const searchRef = useRef(null);
 
-  const { results, isLoading } = useDebouncedSearch(query, 300);
+  const { results, isLoading } = useDebouncedSearch(query, 200);
 
 
   useEffect(() => {

@@ -1,11 +1,11 @@
 .side-bar {
   width: 250px;
-  background-color: #f8f9fa;
+  background-color: var(--color-bg-app);
   padding: 20px;
-  /*border-right: 1px solid #dadce0;*/
+  /*border-right: 1px solid var(--color-border);*/
   display: flex;
   flex-direction: column;
-  color: #5f6368;
+  color: var(--color-text-secondary);
 }
 
 .side-bar .user-info-sidebar {
@@ -19,7 +19,7 @@
     width: 40px;
     height: 40px;
     border-radius: 50%;
-    background-color: #1a73e8;
+    background-color:var(--color-primary);
     color: white;
     display: flex;
     align-items: center;
@@ -39,7 +39,7 @@
     margin-left: 15px;
     font-size: 24px;
     font-weight: 500;
-    color: #202124;
+    color: var(--color-text-primary);
 }
 
 .side-bar .navigation ul {
@@ -62,19 +62,19 @@
   border: none;
   text-align: left;
   font-size: 16px;
-  color: #5f6368;
+  color: var(--color-text-secondary);
   border-radius: 8px;
   cursor: pointer;
   transition: background-color 0.2s ease-in-out;
 }
 
 .nav-button:hover {
-  background-color: #e8f0fe;
+  background-color: var( --color-bg-hover);
   color: #1a73e8;
 }
 
 .nav-button.active {
-  background-color: #e8f0fe;
+  background-color: var( --color-bg-hover);
   color: #1a73e8;
   font-weight: 600;
 }

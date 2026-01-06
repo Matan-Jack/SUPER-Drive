@@ -5,7 +5,7 @@
 
 .file-list-container h2 {
   font-size: 20px;
-  color: #202124;
+  color: var(--color-text-primary);
   margin-bottom: 20px;
 }
 

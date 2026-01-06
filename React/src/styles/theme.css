@@ -1,0 +1,37 @@
+:root {
+  /* Surfaces */
+  --color-bg-app: #f8f9fa;          /* app background */
+  --color-bg-surface: #ffffff;      /* cards / inputs */
+  --color-bg-muted: #f1f3f4;        /* muted panels (breadcrumbs, hover in menus) */
+  --color-bg-hover: #e8f0fe;        /* hover highlight */
+  --color-overlay: rgba(255, 255, 255, 0.7);
+
+  /* Text */
+  --color-text-primary: #202124;
+  --color-text-secondary: #5f6368;
+
+  /* Border */
+  --color-border: #dadce0;
+
+  /* Brand */
+  --color-primary: #1a73e8;
+  --color-primary-hover: #1669e4;
+
+  /* Icons (Google-like palette you already used) */
+  --color-icon-file: #4285F4;
+  --color-icon-folder: #FBBC05;
+  --color-icon-upload: #34A853;
+
+  /* Shadows */
+  --shadow-sm: 0 1px 2px 0 rgba(60,64,67,0.3), 0 1px 3px 1px rgba(60,64,67,0.15);
+  --shadow-md: 0 1px 3px 0 rgba(60,64,67,0.3), 0 4px 8px 3px rgba(60,64,67,0.15);
+
+  /* Radius */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-pill: 24px;
+
+  /* Spinner */
+  --spinner-track: #f3f3f3;
+  --spinner-head: #3498db;
+}

@@ -1,34 +1,22 @@
-:root{
-  /* Global color variables available everywhere in the app */
-
-  --g-blue:#1a73e8;          /* Main brand blue color (buttons, focus, logo) */
-  --g-blue-hover:#1765cc;    /* Slightly darker blue when hovering buttons */
-  --g-border:#dadce0;        /* Light gray border color */
-  --g-text:#202124;          /* Main text color (almost black) */
-  --g-muted:#5f6368;         /* Muted gray text (labels, hints) */
-  --g-bg:#f8f9fa;            /* Page background color */
-  --g-error:#d93025;         /* Red color for error messages */
-}
-
 .auth-page{
-  min-height:100vh;          /* Make the page at least full screen height */
-  display:flex;              /* Enable flexbox layout */
-  align-items:center;        /* Center content vertically */
-  justify-content:center;    /* Center content horizontally */
-  background:var(--g-bg);    /* Light gray background */
-  font-family: Arial, Helvetica, sans-serif; /* Default font */
-  color:var(--g-text);       /* Default text color */
-  padding:24px;              /* Space around content (mobile friendly) */
+  min-height:100vh;                           /* Make the page at least full screen height */
+  display:flex;                               /* Enable flexbox layout */
+  align-items:center;                         /* Center content vertically */
+  justify-content:center;                     /* Center content horizontally */
+  background:var(--color-bg-app);             /* Light gray background */
+  font-family: Arial, Helvetica, sans-serif;  /* Default font */
+  color:var(--color-text-primary);;           /* Default text color */
+  padding:24px;                               /* Space around content (mobile friendly) */
 }
 
 .auth-card{
-  width:100%;                /* Take full width on small screens */
-  max-width:420px;           /* Limit width on large screens */
-  background:#fff;           /* White card background */
-  border:1px solid var(--g-border); /* Light border */
-  border-radius:12px;        /* Rounded corners */
-  padding:28px;              /* Inner spacing */
-  box-shadow:0 1px 2px rgba(0,0,0,0.06); /* Soft shadow */
+  width:100%;                                 /* Take full width on small screens */
+  max-width:420px;                            /* Limit width on large screens */
+  background:var(--color-bg-surface);         /* White card background */
+  border:1px solid var(--color-border);       /* Light border */
+  border-radius:var(--radius-md);             /* Rounded corners */
+  padding:28px;                               /* Inner spacing */
+  box-shadow:var(--shadow-sm);                /* Soft shadow */
 }
 
 .auth-header{ 
@@ -36,10 +24,10 @@
 }
 
 .auth-logo{
-  font-weight:700;           /* Bold text */
-  letter-spacing:.2px;       /* Slight spacing between letters */
-  color:var(--g-blue);       /* Blue brand color */
-  margin-bottom:10px;        /* Space below logo */
+  font-weight:700;                    /* Bold text */
+  letter-spacing:.2px;                /* Slight spacing between letters */
+  color: var(--color-primary);        /* Blue brand color */
+  margin-bottom:10px;                 /* Space below logo */
 }
 
 .auth-title{
@@ -49,9 +37,9 @@
 }
 
 .auth-subtitle{
-  margin:0;                  /* Remove default margins */
-  color:var(--g-muted);      /* Muted gray text */
-  font-size:13px;            /* Smaller text */
+  margin:0;                               /* Remove default margins */
+  color:var(--color-text-secondary);      /* Muted gray text */
+  font-size:13px;                         /* Smaller text */
 }
 
 .field{
@@ -59,14 +47,14 @@
 }
 
 .field-label{
-  display:block;             /* Force label onto its own line */
-  font-size:12px;            /* Small label text */
-  color:var(--g-muted);      /* Gray color */
-  margin-bottom:6px;         /* Space before input */
+  display:block;                          /* Force label onto its own line */
+  font-size:12px;                         /* Small label text */
+  color:var(--color-text-secondary);      /* Gray color */
+  margin-bottom:6px;                      /* Space before input */
 }
 
 .field-error{
-  color:var(--g-error);      /* Red error text */
+  color:var(--color-error);      /* Red error text */
   font-size:12px;            /* Small text */
   margin-bottom:6px;         /* Space below error */
 }
@@ -76,15 +64,15 @@
   display: block;            /* Full width element */
   width: 100%;               /* Take full available width */
   padding:10px 12px;         /* Inner spacing */
-  border:1px solid var(--g-border); /* Light border */
-  border-radius:8px;         /* Rounded corners */
+  border:1px solid var(--color-border); /* Light border */
+  border-radius:var(--radius-sm);         /* Rounded corners */
   font-size:14px;            /* Text size */
   outline:none;              /* Remove default browser outline */
 }
 
 .field-input:focus{
-  border-color:var(--g-blue); /* Blue border on focus */
-  box-shadow:0 0 0 3px rgba(26,115,232,0.15); /* Glow effect */
+  border-color:var(--color-primary);; /* Blue border on focus */
+  box-shadow: var(--focus-ring);      /* Glow effect */
 }
 
 .file-input-hidden{
@@ -98,22 +86,22 @@
 }
 
 .file-btn{
-  display: inline-block;     /* Button-like behavior */
-  padding: 8px 12px;         /* Inner spacing */
-  border: 1px solid var(--g-border); /* Border */
-  border-radius: 999px;      /* Fully rounded */
-  cursor: pointer;           /* Pointer cursor */
-  background: white;         /* White background */
-  font-size: 13px;           /* Smaller text */
+  display: inline-block;                      /* Button-like behavior */
+  padding: 8px 12px;                          /* Inner spacing */
+  border: 1px solid var(--color-border);      /* Border */
+  border-radius: var(--radius-circle);        /* Fully rounded */
+  cursor: pointer;                            /* Pointer cursor */
+  background: var(--color-bg-surface);        /* White background */
+  font-size: 13px;                            /* Smaller text */
 }
 
 .file-btn:hover{
-  border-color: var(--g-blue); /* Highlight on hover */
+  border-color: var(--color-primary); /* Highlight on hover */
 }
 
 .file-name{
-  font-size: 13px;           /* Small text */
-  color: var(--g-muted);     /* Muted color */
+  font-size: 13px;                        /* Small text */
+  color: var(--color-text-secondary);     /* Muted color */
 }
 
 .primary-btn{
@@ -121,46 +109,46 @@
   margin-top:18px;           /* Space above button */
   padding:10px 12px;         /* Inner spacing */
   border:none;               /* No border */
-  border-radius:999px;       /* Rounded button */
-  background:var(--g-blue);  /* Blue background */
+  border-radius:var(--radius-circle);       /* Rounded button */
+  background:var(--color-primary);  /* Blue background */
   color:white;               /* White text */
   font-weight:600;           /* Bold text */
   cursor:pointer;            /* Pointer cursor */
 }
 
 .primary-btn:hover{
-  background:var(--g-blue-hover); /* Darker blue on hover */
+  background:var(--color-primary-hover); /* Darker blue on hover */
 }
 
 
 .primary-btn:disabled {
   opacity: 0.55;          /* Makes the button look faded/disabled */
-  cursor: not-allowed;   /* Shows a "not allowed" cursor when hovering */
+  cursor: not-allowed;    /* Shows a "not allowed" cursor when hovering */
 }
 
 .server-error {
-  margin-top: 10px;                      /* Space above the error box */
-  padding: 10px 12px;                    /* Inner spacing (top/bottom | left/right) */
-  background: rgba(217, 48, 37, 0.06);   /* Light red background (very soft) */
-  border: 1px solid rgba(217, 48, 37, 0.2); /* Slight red border */
-  color: var(--g-error);                 /* Error color (defined in CSS variables) */
-  border-radius: 10px;                   /* Rounded corners */
-  font-size: 13px;                       /* Slightly smaller text */
+  margin-top: 10px;                            /* Space above the error box */
+  padding: 10px 12px;                          /* Inner spacing (top/bottom | left/right) */
+  background:var(--color-error-bg);            /* Light red background (very soft) */
+  border: 1px solid var(--color-error-border); /* Slight red border */
+  color: var(--color-error);                   /* Error color (defined in CSS variables) */
+  border-radius: 10px;                         /* Rounded corners */
+  font-size: 13px;                             /* Slightly smaller text */
 }
 
 .success-box {
-  margin-top: 10px;                      /* Space above the box */
-  padding: 14px;                         /* Inner spacing */
-  border: 1px solid rgba(26, 115, 232, 0.25); /* Soft blue border */
-  background: rgba(26, 115, 232, 0.06);  /* Light blue background */
-  border-radius: 10px;                   /* Rounded corners */
-  color: var(--g-text);                  /* Default text color */
+  margin-top: 10px;                               /* Space above the box */
+  padding: 14px;                                  /* Inner spacing */
+  border: 1px solid var(--color-success-border);  /* Soft blue border */
+  background: var(--color-success-bg);            /* Light blue background */
+  border-radius: var(--radius-sm);                /* Rounded corners */
+  color: var(--color-text-primary);               /* Default text color */
 }
 
 .hint {
-  margin-top: 12px;        /* Space above the hint */
-  text-align: center;      /* Centers the text horizontally */
-  font-size: 13px;         /* Small helper text */
-  color: var(--g-muted);   /* Muted/gray color (not error, not success) */
-  opacity: 0.9;            /* Slight transparency for softer appearance */
+  margin-top: 12px;                      /* Space above the hint */
+  text-align: center;                    /* Centers the text horizontally */
+  font-size: 13px;                       /* Small helper text */
+  color: var(--color-text-secondary);;   /* Muted/gray color (not error, not success) */
+  opacity: 0.9;                          /* Slight transparency for softer appearance */
 }

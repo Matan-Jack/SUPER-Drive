@@ -4,17 +4,17 @@
   left: 0;
   right: 0;
   bottom: 0;
-  background-color: rgba(255, 255, 255, 0.7);
+  background-color: var(--color-overlay);
   display: flex;
   justify-content: center;
   align-items: center;
   z-index: 20;
-  border-radius: 8px; /* Match container */
+  border-radius: var(--radius-sm); /* Match container */
 }
 
 .loading-spinner {
-  border: 5px solid #f3f3f3;
-  border-top: 5px solid #3498db;
+  border: 5px solid var(--spinner-track);
+  border-top: 5px solid var(--spinner-head);
   border-radius: 50%;
   width: 50px;
   height: 50px;

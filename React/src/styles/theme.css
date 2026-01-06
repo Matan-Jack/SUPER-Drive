@@ -15,7 +15,7 @@
 
   /* Brand */
   --color-primary: #1a73e8;
-  --color-primary-hover: #1669e4;
+  --color-primary-hover: #0453ca;
 
   /* Icons (Google-like palette you already used) */
   --color-icon-file: #4285F4;
@@ -30,8 +30,27 @@
   --radius-sm: 8px;
   --radius-md: 12px;
   --radius-pill: 24px;
+  --radius-circle: 999px;
+
 
   /* Spinner */
   --spinner-track: #f3f3f3;
   --spinner-head: #3498db;
+
+  /* Feedback / States */
+    
+  --color-error: #d93025;
+  --color-error-bg: rgba(217, 48, 37, 0.06);
+  --color-error-border: rgba(217, 48, 37, 0.2);
+
+  --color-success-bg: rgba(26, 115, 232, 0.06);
+  --color-success-border: rgba(26, 115, 232, 0.25);
+
+  /* Focus */
+  --focus-ring: 0 0 0 3px rgba(26, 115, 232, 0.15);
+
+  /* Not-found / decorative */
+  --color-watermark: #e8eaed;     /* very light gray (404 background text) */
+  --color-primary-active: #165bb5; /* pressed state for primary buttons */
+
 }

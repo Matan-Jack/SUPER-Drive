@@ -2,7 +2,6 @@
   width: 250px;
   background-color: var(--color-bg-app);
   padding: 20px;
-  /*border-right: 1px solid var(--color-border);*/
   display: flex;
   flex-direction: column;
   color: var(--color-text-secondary);
@@ -20,7 +19,7 @@
     height: 40px;
     border-radius: 50%;
     background-color:var(--color-primary);
-    color: white;
+    color: var(--color-bg-surface);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -63,20 +62,25 @@
   text-align: left;
   font-size: 16px;
   color: var(--color-text-secondary);
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
   cursor: pointer;
   transition: background-color 0.2s ease-in-out;
 }
 
 .nav-button:hover {
-  background-color: var( --color-bg-hover);
-  color: #1a73e8;
+  background-color: var(--color-bg-hover);
+  color: var(--color-primary);;
 }
 
 .nav-button.active {
-  background-color: var( --color-bg-hover);
-  color: #1a73e8;
+  background-color: var(--color-bg-hover);
+  color: var(--color-primary);;
   font-weight: 600;
+}
+
+.nav-button:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
 }
 
 .sidebar-icon {

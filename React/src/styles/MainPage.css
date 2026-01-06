@@ -1,5 +1,3 @@
-/* Import Google Font (Roboto) for that authentic look */
-@import url('https://fonts.googleapis.com/css2?family=Roboto:wght@400;500&display=swap');
 
 .main-container {
   display: flex;
@@ -7,24 +5,23 @@
   align-items: center;
   justify-content: center;
   height: 100vh;
-  background-color: #ffffff;
-  font-family: 'Roboto', -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
-  color: #202124;
+  background-color: var(--color-bg-surface);
+  color:  var(--color-text-primary);
 }
 
 /* The Header - "Welcome to Super Drive" */
-#wecome-header {
+#welcome-header {
   font-size: 32px;
   font-weight: 400;   /* Google style is often not fully bold */
   margin-bottom: 8px;
-  color: #1f1f1f;
+  color: var(--color-text-primary);
   letter-spacing: -0.5px;
 }
 
 /* The Paragraph - "Please log in..." */
 .subtitle {
   font-size: 16px;
-  color: #5f6368;     /* Google's secondary text gray */
+  color: var(--color-text-secondary);    /* Google's secondary text gray */
   margin-bottom: 40px; /* Space between text and button */
   line-height: 1.5;
 }

@@ -1,5 +1,4 @@
-/* Import Roboto if not already imported in App.css */
-@import url('https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap');
+
 
 .not-found-container {
   height: 100vh;
@@ -7,9 +6,9 @@
   display: flex;
   justify-content: center;
   align-items: center;
-  background-color: #ffffff;
-  font-family: 'Roboto', sans-serif;
+  background-color: var(--color-bg-surface);
   text-align: center;
+  color: var(--color-text-primary);
 }
 
 .content-wrapper {
@@ -27,7 +26,7 @@
   line-height: 1;
   /* Google's Yellow, Red, Green, Blue pattern could go here, 
      but a solid Google Blue or soft Gray is cleaner */
-  color: #e8eaed; /* Very light gray, acting like a watermark */
+  color: var(--color-watermark);/* Very light gray, acting like a watermark */
   letter-spacing: -5px;
   -webkit-user-select: none; /* Safari support */
   user-select: none; /* Can't select it like text */
@@ -37,7 +36,7 @@
 /* The message text */
 .error-message {
   font-size: 22px;
-  color: #202124; /* Google dark gray */
+  color: var(--color-text-primary); /* Google dark gray */
   margin-top: -20px; /* Pull it up to overlap the 404 slightly */
   margin-bottom: 30px;
   font-weight: 400;
@@ -46,25 +45,25 @@
 
 /* The Google Style Button */
 .google-blue-btn {
-  background-color: #1a73e8; /* Official Google Blue */
-  color: white;
+  background-color:var(--color-primary); /* Official Google Blue */
+  color:  var(--color-bg-surface);
   border: none;
   padding: 12px 24px;
   font-size: 14px;
   font-weight: 500;
-  border-radius: 4px;
+  border-radius: var(--radius-sm);
   cursor: pointer;
   transition: background-color 0.2s, box-shadow 0.2s;
   letter-spacing: 0.25px;
 }
 
 .google-blue-btn:hover {
-  background-color: var(--g-blue-hover); /* Slightly darker on hover */
-  box-shadow: 0 1px 3px rgba(60, 64, 67, 0.3); /* Subtle lift */
+  background-color: var(--color-primary-hover); /* Slightly darker on hover */
+  box-shadow:var(--shadow-sm); /* Subtle lift */
 }
 
 .google-blue-btn:active {
-  background-color: #165bb5;
+  background-color: var(--color-primary-active);
 }
 
 /* Simple fade in animation */

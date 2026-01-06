@@ -2,8 +2,9 @@
   display: flex;
   align-items: center;
   padding: 10px 20px;
-  background-color: #f1f3f4;
+  background-color: var(--color-bg-muted);;
   border-bottom: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
 }
 
 .breadcrumb-btn {
@@ -23,6 +24,8 @@
 
 .breadcrumb-btn:hover {
   text-decoration: underline;
+  color: var(--color-text-primary);
+
 }
 
 .breadcrumb-separator {

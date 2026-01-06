@@ -31,7 +31,7 @@
   flex: 1;
   padding: 10px 15px;
   border: 1px solid var(--color-border);
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
   background-color: var(--color-bg-surface);
   font-size: 16px;
   color: var(--color-text-primary);
@@ -50,7 +50,7 @@
 
 .search-now-btn {
   background-color: var(--color-primary);
-  color: white;
+  color: var(--color-bg-surface);
   border: none;
   border-radius: 4px;
   padding: 10px 15px;
@@ -66,9 +66,9 @@
 
 .top-bar .sign-out {
   background-color: var(--color-primary);
-  color: white;
+  color:  var(--color-bg-surface);
   border: none;
-  border-radius: 4px;
+  border-radius: var(--radius-sm);
   padding: 10px 15px;
   cursor: pointer;
   font-weight: 500;
@@ -89,9 +89,9 @@
   background-color: var(--color-bg-surface);
   border: 1px solid var(--color-border);
   border-top: none;
-  border-bottom-left-radius: 8px;
-  border-bottom-right-radius: 8px;
-  box-shadow: 0 4px 6px rgba(32,33,36,0.28);
+  border-bottom-left-radius: var(--radius-sm);
+  border-bottom-right-radius: var(--radius-sm);
+  box-shadow: var(--shadow-md);
   z-index: 1000;
   max-height: 300px;
   overflow-y: auto;

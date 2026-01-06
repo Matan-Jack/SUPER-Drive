@@ -1,28 +1,23 @@
 import React from 'react';
 import '../dashboard_style/Breadcrumbs.css';
+import { FaHome } from 'react-icons/fa';
 
-const rootDisplayNames = {
-  drive: 'My Drive',
-  shared: 'Shared With Me',
-  favorites: 'Favorites',
-  recent: 'Recent',
-  trash: 'Trash',
-};
-
-const Breadcrumbs = ({ root, path, onNavigateToPath, onNavigateToRoot }) => {
-  const rootName = rootDisplayNames[root] || 'My Drive';
-
+const Breadcrumbs = ({ path, onNavigate, onNavigateRoot }) => {
   return (
     <nav className="breadcrumbs">
-      <button className="breadcrumb-btn" onClick={() => onNavigateToRoot(root)}>
-        {rootName}
-      </button>
+      <button 
+        className="breadcrumb-btn home-btn" 
+        onClick={onNavigateRoot}
+        title="Go to Root"
+      >
+      <FaHome /> {'|'}
+       </button>
       {path.map((folder, index) => (
         <React.Fragment key={folder.id}>
-          <span className="breadcrumb-separator">{'>'}</span>
+          {index > 0 && <span className="breadcrumb-separator">{'>'}</span>}
           <button 
             className="breadcrumb-btn" 
-            onClick={() => onNavigateToPath(index)}
+            onClick={() => onNavigate(index)}
           >
             {folder.name}
           </button>

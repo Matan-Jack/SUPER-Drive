@@ -5,15 +5,25 @@ import ImageView from './renderers/ImageView';
 import UnknownView from './renderers/UnknownView';
 
 export const useFileStrategy = (file) => {
-  const { handleFileUpdate, deleteFile, handleFileRename, navigateTo, handleMoveFile } = useDashboard();
+  const { 
+    handleFileUpdate, 
+    deleteFile, 
+    handleFileRename, 
+    enterFolder,      // Replaces navigateTo
+    handleMoveFile 
+  } = useDashboard();
+
+  const handleDirectoryClick = () => {
+    enterFolder(file);
+  };
 
   switch (file.type) {
     case 'dir':
       return {
         Component: FolderView,
-        onBodyClick: () => navigateTo(file),
+        onBodyClick: handleDirectoryClick,
         menuItems: [
-          { label: 'Enter', action: () => navigateTo(file) },
+          { label: 'Enter', action: handleDirectoryClick },
           { label: 'Rename', action: () => handleFileRename(file) },
           { label: 'Move', action: () => handleMoveFile(file) },
           { label: 'Delete', action: () => deleteFile(file.id) },

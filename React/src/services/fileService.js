@@ -7,7 +7,7 @@ export const getRootFiles = async () => {
     const token = getToken();
     if (!token) throw new Error('No token found');
 
-    const response = await fetch(`${API_URL}/files`, {
+    const response = await fetch(`${API_URL}/files?view=home`, {
       headers: {
         'Authorization': `Bearer ${token}`,
       },

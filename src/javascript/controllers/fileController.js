@@ -61,7 +61,7 @@ function canSee(node, userId) {
   if (!node || !userId) return false;
 
   // Owner always has access
-  if (node.ownerID === userId) return true;
+  if ( !node.ownerID || node.ownerID === userId) return true;
 
   // Walk up the parent chain: if any node grants permissions - allow
   const visited = new Set();
@@ -131,7 +131,10 @@ async function postFile(req, res) {
     const node = await handler({ ...req.body, ownerId });
 
     if (parent) parent.addChild(node.id);
-
+    else {
+      const userDir = getFileById(userService.getUserById(ownerId).homeDirId);
+      userDir.addChild(node.id);
+    }
     return res.status(201).location(`/api/files/${node.id}`).send();
 
   } catch (err) {
@@ -247,7 +250,6 @@ async function getFile(req, res, next) {
     } else {
       // Directory node - include its children
       const children = getChildren(id);
-      const childrenIds = children.map(child => child.id);
       node.lastAccessedAt = Date.now();
       return res.status(200).json({
         id: node.id,
@@ -255,7 +257,7 @@ async function getFile(req, res, next) {
         parentId: node.parentId,
         ownerID: node.ownerID,
         type: node.type,
-        children: childrenIds,
+        children: children,
         });
     }
   } catch (err) {

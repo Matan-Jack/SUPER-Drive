@@ -85,6 +85,7 @@ function collectSubtreeNodes(rootDirId) {
       }
     }
   }
+  out.shift()
   return out;
 } 
 

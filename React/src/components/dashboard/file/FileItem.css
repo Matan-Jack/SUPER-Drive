@@ -2,28 +2,28 @@
   position: relative;
   width: 150px;
   height: 150px;
-  border: 1px solid #dadce0;
-  border-radius: 8px;
-  background-color: #fff;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background-color: var(--color-bg-surface);
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  overflow: visible; /* Allow menu to overflow */
-  transition: box-shadow 0.2s ease-in-out;
+  overflow: visible;
+  transition: box-shadow 0.2s ease-in-out, background-color 0.2s;
 }
 
 .file-card:hover {
-  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+  box-shadow: var(--shadow-md);
 }
 
 .file-card.drag-over {
-  border: 2px dashed #4285F4; /* Blue outline */
-  background-color: #e8f0fe; /* Light blue background */
+  border: 2px dashed var(--color-primary);
+  background-color: var(--color-bg-hover);
 }
 
 .file-icon-large {
-  color: #5f6368;
+  color: var(--color-text-secondary);
   margin-bottom: 10px;
 }
 
@@ -31,15 +31,18 @@
   width: 100%;
   text-align: center;
   padding: 5px;
-  background-color: #f8f9fa;
-  border-top: 1px solid #dadce0;
+  background-color: var(--color-bg-muted);
   position: absolute;
   bottom: 0;
+  box-shadow: inset 0 1px 0 var(--color-border);
+  border-bottom-left-radius: var(--radius-sm);
+  border-bottom-right-radius: var(--radius-sm);
+
 }
 
 .file-name-text {
   font-size: 14px;
-  color: #202124;
+  color: var(--color-text-primary);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -55,47 +58,51 @@
   align-items: center;
 }
 
-.actions-left, .actions-right {
+.actions-left,
+.actions-right {
   display: flex;
   align-items: center;
-  position: relative; /* For menu positioning */
+  position: relative;
 }
 
 .action-btn {
   background: none;
   border: none;
-  color: #5f6368;
+  color: var(--color-text-secondary);
   cursor: pointer;
   padding: 8px;
   border-radius: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: transform 0.2s ease-in-out, color 0.2s ease-in-out;
+  transition: transform 0.2s ease-in-out, color 0.2s ease-in-out,
+    background-color 0.2s;
 }
 
 .action-btn:hover {
   transform: scale(1.2);
+  background-color: var(--color-bg-hover);
 }
 
 .star-btn:hover {
-  color: #fbd814;
+  color: #fbd814; /* intentional accent */
 }
 
 .trash-btn:hover {
-  color: #e53935;
+  color: #e53935; /* intentional danger */
 }
 
 .file-item-menu {
   position: absolute;
   top: 100%;
   right: 0;
-  background-color: white;
-  border-radius: 8px;
-  box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+  background-color: var(--color-bg-surface);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-md);
   z-index: 10;
   padding: 8px 0;
   min-width: 150px;
+  border: 1px solid var(--color-border);
 }
 
 .menu-item-btn {
@@ -107,8 +114,9 @@
   border: none;
   cursor: pointer;
   font-size: 14px;
+  color: var(--color-text-primary);
 }
 
 .menu-item-btn:hover {
-  background-color: #f1f3f4;
+  background-color: var(--color-bg-hover);
 }

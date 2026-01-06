@@ -111,7 +111,7 @@
   border:none;               /* No border */
   border-radius:var(--radius-circle);       /* Rounded button */
   background:var(--color-primary);  /* Blue background */
-  color:white;               /* White text */
+  color:var(--color-bg-surface);               /* White text */
   font-weight:600;           /* Bold text */
   cursor:pointer;            /* Pointer cursor */
 }

@@ -52,5 +52,54 @@
   /* Not-found / decorative */
   --color-watermark: #e8eaed;     /* very light gray (404 background text) */
   --color-primary-active: #165bb5; /* pressed state for primary buttons */
+  /* Disabled */
+  --color-disabled-bg: #7eace9;
+
+  /* Code / preview */
+  --color-code-bg: #f8f9fa;
+
+}
+
+[data-theme="dark"] {
+  /* Surfaces */
+  --color-bg-app: #202124;
+  --color-bg-surface: #303134;
+  --color-bg-muted: #3c4043;
+  --color-bg-hover: #3c4043;
+  --color-overlay: rgba(32, 33, 36, 0.75);
+
+  /* Text */
+  --color-text-primary: #e8eaed;
+  --color-text-secondary: #9aa0a6;
+
+  /* Border */
+  --color-border: #5f6368;
+
+  /* Brand */
+  --color-primary: #8ab4f8;
+  --color-primary-hover: #669df6;
+  --color-primary-active: #4d8df3;
+
+  /* Icons */
+  --color-icon-file: #8ab4f8;
+  --color-icon-folder: #fdd663;
+  --color-icon-upload: #81c995;
+
+  /* Feedback */
+  --color-error: #f28b82;
+  --color-error-bg: rgba(242, 139, 130, 0.12);
+  --color-error-border: rgba(242, 139, 130, 0.35);
+
+  --color-success-bg: rgba(138, 180, 248, 0.12);
+  --color-success-border: rgba(138, 180, 248, 0.35);
+
+  --shadow-sm: 0 1px 2px rgba(0,0,0,0.6);
+  --shadow-md: 0 4px 8px rgba(0,0,0,0.8);
+
+  /* Watermark */
+  --color-watermark: #5f6368;
+  --color-disabled-bg: #5f6368;
+  --color-code-bg: #202124;
+
 
 }

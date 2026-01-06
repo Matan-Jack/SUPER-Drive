@@ -1,11 +1,15 @@
 import React from 'react';
 import { useDashboard } from '../context/DashboardContext';
 import '../dashboard_style/TopBar.css';
-import logo from '../../../logo.png'; 
+import logoLight from '../../../logo-light.png'; 
+import logoDark from '../../../logo-dark.png'; 
 import SearchBar from './SearchBar';
+import ThemeToggle from "./ThemeToggle";
+import { useTheme } from "../context/ThemeContext";
 
 const TopBar = () => {
   const { navigateRoot } = useDashboard();
+  const { theme } = useTheme();
 
   const handleSignOut = () => {
     // Remove the token from local storage
@@ -13,14 +17,15 @@ const TopBar = () => {
     // Navigate to the main page and force a reload to clear all state
     window.location.href = '/';
   };
-
+  const logoSrc = theme === "dark" ? logoDark : logoLight;
   return (
     <div className="top-bar">
       <div className="logo" onClick={() => navigateRoot('drive')} style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-        <img src={logo} alt="Logo" style={{ maxHeight: '35px', objectFit: 'contain' }} />
-        <span style={{ color: '#1a73e8', fontWeight: 'bold' }}>SUPER Drive</span>
+        <img src={logoSrc} alt="Logo" style={{ maxHeight: '35px', objectFit: 'contain' }} />
+        <span style={{ color: 'var(--color-primary)', fontWeight: 'bold' }}>SUPER Drive</span>
       </div>
       <SearchBar />
+      <ThemeToggle />
       <button className="sign-out" onClick={handleSignOut}>Sign Out</button>
     </div>
   );

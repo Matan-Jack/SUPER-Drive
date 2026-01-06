@@ -4,6 +4,7 @@ import "../styles/auth.css";
 import AuthCard from "../components/AuthCard";
 import FormField from "../components/FormField";
 import { checkAuth } from "../services/auth";
+import ThemeToggle from "../components/dashboard/features/ThemeToggle";
 
 
 export default function LoginPage() {
@@ -49,6 +50,7 @@ export default function LoginPage() {
   }
 
   return (
+    
     <AuthCard title="Sign in" subtitle="Sign in to your SUPER Drive account">
       <FormField label="Username">
         <input
@@ -108,7 +110,7 @@ export default function LoginPage() {
         onClick={() => navigate("/register")}
       >
         Don’t have an account?{" "}
-        <span style={{ color: "var(--g-blue)" }}>Register</span>
+        <span style={{ color: "var(--color-primary)" }}>Register</span>
       </p>
     </AuthCard>
   );

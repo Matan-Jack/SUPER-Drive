@@ -5,6 +5,7 @@ import confetti from "canvas-confetti";
 import AuthCard from "../components/AuthCard";
 import FormField from "../components/FormField";
 import "../styles/auth.css";
+import ThemeToggle from "../components/dashboard/features/ThemeToggle";
 
 /**
  * ===========================
@@ -358,9 +359,14 @@ export default function RegisterPage() {
   // ===========================
   if (success) {
     return (
+      <>
+      <div style={{ position: "absolute", top: "20px", right: "20px" }}>
+        <ThemeToggle />
+      </div>
       <AuthCard title="Congratulations!" subtitle="Your registration was successful.">
         <div className="success-box">Redirecting to login…</div>
       </AuthCard>
+      </>
     );
   }
 
@@ -368,6 +374,10 @@ export default function RegisterPage() {
   // Main UI (unchanged)
   // ===========================
   return (
+    <>
+    <div style={{ position: "absolute", top: "20px", right: "20px" }}>
+      <ThemeToggle />
+    </div>
     <AuthCard title="Create account" subtitle="Register to SUPER Drive system">
       <form onSubmit={onSubmit}>
         {serverErr ? <div className="server-error">{serverErr}</div> : null}
@@ -454,5 +464,6 @@ export default function RegisterPage() {
         {!formValid ? <div className="hint">Fill all fields correctly to enable registration.</div> : null}
       </form>
     </AuthCard>
+    </>
   );
 }

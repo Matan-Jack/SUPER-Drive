@@ -50,7 +50,10 @@ export default function LoginPage() {
   }
 
   return (
-    
+    <>
+      <div style={{ position: "absolute", top: "20px", right: "20px" }}>
+        <ThemeToggle />
+      </div>
     <AuthCard title="Sign in" subtitle="Sign in to your SUPER Drive account">
       <FormField label="Username">
         <input
@@ -113,5 +116,6 @@ export default function LoginPage() {
         <span style={{ color: "var(--color-primary)" }}>Register</span>
       </p>
     </AuthCard>
+    </>
   );
 }

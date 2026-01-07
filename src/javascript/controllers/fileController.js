@@ -1,442 +1,165 @@
-const jwt = require('jsonwebtoken');
-const userService = require('../services/userServices');
-const { createFile,
-        createDir,
-        getChildren, 
-        getFileById, 
-        getFileContent, 
-        deleteNode, 
-        patchContent,
-        addFlag,
-        removeFlag,
-        hasFlag,
-        collectSubtreeNodes,
-        peekNodeById,
-      } = require('../services/fileServices');
+// controllers/fileController.js
+const fileServices = require('../services/fileServices');
+const userServices = require('../services/userServices');
+const { validateAndParseImageDataUrl } = require('../services/validationService');
 
-// Strategy Map for Node Creation
-const typeHandlers = {
-  file: async (data) => {
-    if (!data.content || typeof data.content !== "string") {
-      throw { status: 400, message: "File must have text content" };
-    }
-    return await createFile(data);
-  },
-
-  image: async (data) => {
-    if (!data.content || typeof data.content !== "string") {
-      throw { status: 400, message: "Image must have data content" };
-    }
-
-    // Validation: Check if content is a valid Base64 string
-    const base64Regex = /^([0-9a-zA-Z+/]{4})*(([0-9a-zA-Z+/]{2}==)|([0-9a-zA-Z+/]{3}=))?$/;
-    const isValidBase64 = base64Regex.test(data.content);
-
-    if (!isValidBase64) {
-      throw { status: 400, message: "Invalid Base64 encoding for image data" };
-    }
-
-    if (!data.mimeType) {
-      throw { status: 400, message: "Image must have a mimeType (e.g., image/png)" };
-    }
-
-    return await createFile(data);
-  },
-
-  dir: async (data) => {
-    return await createDir(data);
-  }
-};
 
 /**
- * Returns true if the user can access this node.
- * Access is granted if:
- *  - user is the owner, OR
- *  - user has a direct permission entry on this node, OR
- *  - user has permission on any ancestor directory (folder-sharing inheritance).
- *
- * Note: This is "allow-only" logic (no explicit deny).
+ * Retrieves a list of files based on a view type ('default', 'favorite', 'recent').
  */
-function canSee(node, userId) {
-  if (!node || !userId) return false;
+async function getFiles(req, res) {
+  const userId = req.user.userId;
+  if (!userId) return res.status(401).json({ error: "Unauthorized" });
 
-  // Owner always has access
-  if ( !node.ownerID || node.ownerID === userId) return true;
-
-  // Walk up the parent chain: if any node grants permissions - allow
-  const visited = new Set();
-  let cur = node;
-
-  while (cur && !visited.has(cur.id) && cur.id !== 'root') {
-    visited.add(cur.id);
-
-    const p = cur.permissions?.get?.(userId);
-    if (Array.isArray(p) && p.some(Boolean)) return true;
-
-    // Move to parent
-    cur = cur.parentId ? peekNodeById(cur.parentId) : null;
-  }
-
-  return false;
-}
-function canWrite(node, userId) {
-  if (!node || !userId) return false;
-
-  // owner can always write
-  if (node.ownerID === userId) return true;
-
-  const visited = new Set();
-  let cur = node;
-
-  while (cur && !visited.has(cur.id) && cur.id !== 'root') {
-    visited.add(cur.id);
-
-    const p = cur.permissions?.get?.(userId); // [read, write]
-    if (Array.isArray(p) && p[1] === true) return true;
-
-    cur = cur.parentId ? peekNodeById(cur.parentId) : null;
-  }
-  return false;
-}
-
-
-async function postFile(req, res) {
+  const { view } = req.query;
+  let files;
   try {
-    const { name, parentId, type = 'file' } = req.body;
-    const ownerId = req.user.userId;
-
-    // Validate inputs
-    if (!name?.trim()) return res.status(400).json({ error: "Invalid name" });
-
-    let parent = parentId ? getFileById(parentId) : null;
-    if (parentId && (!parent || parent.type !== "dir")) {
-      return res.status(400).json({ error: "Invalid parent directory" });
+    const validViews = ['favorite', 'recent', 'home', undefined];
+    if (view && !validViews.includes(view)) {
+      return res.status(400).json({ error: 'Invalid view parameter.' });
     }
-
-    if (parent) {
-    // Must have write permission on the directory
-    if (!canWrite(parent, ownerId)) {
-      return res.status(403).json({ error: "Forbidden" });
-    }
-    // only the directory owner may create children
-    if (parent.ownerID !== ownerId) {
-      return res.status(403).json({ error: "Only the folder owner can create items here" });
-    }
-    }
-
-    // Handle file based on type
-    const handler = typeHandlers[type];
-    if (!handler) return res.status(400).json({ error: "Invalid node type" });
-
-    const node = await handler({ ...req.body, ownerId });
-
-    if (parent) parent.addChild(node.id);
-    else {
-      const userDir = getFileById(userService.getUserById(ownerId).homeDirId);
-      userDir.addChild(node.id);
-    }
-    return res.status(201).location(`/api/files/${node.id}`).send();
-
-  } catch (err) {
-    if (err.status) return res.status(err.status).json({ error: err.message });
-    console.error("Creation error:", err);
-    return res.status(500).json({ error: "Internal server error" });
-  }
-}
-
-/*
- * GET /api/files
- */
-async function getFiles(req, res, next) {
-  try {
-    const userId = req.user.userId;
-    const view = String(req.query.view || "home").toLowerCase();
-
-    const u = userService.getUserById(userId);
-    if (!u || !u.homeDirId) {
-      return res.status(400).json({ error: "User home directory not initialized" });
-    }
-    //subtree of my home (NO global scan)
-    const all = collectSubtreeNodes(u.homeDirId).filter(n => canSee(n, userId));
-
-    // hide system folders (Star/Trash dirs) in home/recent/shared/starred/trash
-    const visible = all.filter(n => !(n.type === "dir" && n.isSystem === true));
-
-    // [NEW] Shared = from user.sharedWithMe (NO global scan)
-    const sharedIds = userService.getSharedNodeIds(userId);
-    const sharedAll = sharedIds.map(id => peekNodeById(id)).filter(Boolean);
-    const sharedVisible = sharedAll.filter(n => canSee(n, userId));
-
-    // [NEW] Union mine+shared for recent/starred/trash
-    const union = [...new Map([...visible, ...sharedVisible].map(n => [n.id, n])).values()];
-
-    const isTrashed = (n) => hasFlag(n, userId, "trash");
-    const isStarred = (n) => hasFlag(n, userId, "star");
-
-    let out = [];
     switch (view) {
-      case "home":
-        out = visible.filter(n => !isTrashed(n));
+      case 'favorite':
+        files = fileServices.getFavoriteFiles(userId);
         break;
-
-      case "recent":
-        out = union
-          .filter(n => !isTrashed(n))
-          .slice()
-          .sort((a, b) => (b.lastAccessedAt ?? 0) - (a.lastAccessedAt ?? 0));
+      case 'recent':
+        files = fileServices.getRecentFiles(userId);
         break;
-
-      case "shared":
-        out = sharedVisible.filter(n => !isTrashed(n));
-        break;
-
-      case "starred":
-        out = union.filter(n => isStarred(n) && !isTrashed(n));
-        break;
-
-      case "trash":
-        out = union.filter(n => isTrashed(n));
-        break;
-
       default:
-        return res.status(400).json({ error: "Invalid view" });
+        files = fileServices.getTopLevelFiles(userId);
+        break;
     }
-    const result = out.map(node => ({
-      id: node.id,
-      name: node.name,
-      parentId: node.parentId,
-      ownerID: node.ownerID,
-      type: node.type,
-      mimeType: node.mimeType,
-      lastAccessedAt: node.lastAccessedAt,
-      children: node.type === 'dir' ? [...node.children] : undefined
-}));
-
-    res.status(200).json(result);
-  } catch (err) {
-    res.status(500).json({ error : "Internal Server Error"});
+    res.status(200).json(files);
+  } catch (error) {
+    res.status(500).json({ error: 'Failed to retrieve files', message: error.message });
   }
 }
 
 /**
- * GET /api/files/:id
+ * Retrieves a single node (file or directory) by its ID.
  */
-async function getFile(req, res, next) {
-  const ownerId = req.user.userId;
-  if (!ownerId) return res.status(401).json({ error: "Unauthorized" });
-  const { id } = req.params;
+async function getNode(req, res) {
+  const userId = req.user.userId;
+  if (!userId) return res.status(401).json({ error: "Unauthorized" });
+
   try {
-    const node = getFileById(id);
+    const { id: nodeId } = req.params;
+    userServices.recordRecent(userId, nodeId);
+    const node = fileServices.getNodeById(nodeId);
     if (!node) {
-      return res.status(404).json({ error: "Node not found" });
+      return res.status(404).json({ error: 'Node not found' });
     }
-    // permissions check
-    if (!canSee(node, ownerId)) {
-      return res.status(403).json({ error: "Forbidden" });
+    if (node.type === 'dir') {
+      const children = fileServices.getChildren(nodeId);
+      return res.status(200).json({ ...node, children });
     }
     if (node.type === 'file' || node.type === 'image') {
-      node.lastAccessedAt = Date.now();
-      // Use your service function to get content
-      const content = await getFileContent(id);
-      return res.status(200).json({
-        id: node.id,
-        name: node.name,
-        parentId: node.parentId,
-        ownerID: node.ownerID,
-        type: node.type,
-        mimeType: node.mimeType,
-        content
-      });
-    } else {
-      // Directory node - include its children
-      const children = getChildren(id);
-      node.lastAccessedAt = Date.now();
-      return res.status(200).json({
-        id: node.id,
-        name: node.name,
-        parentId: node.parentId,
-        ownerID: node.ownerID,
-        type: node.type,
-        children: children,
-        });
+        const content = await fileServices.getFileContent(nodeId);
+        return res.status(200).json({ metadata: node, content });
     }
-  } catch (err) {
-    console.error(err);
-    return res.status(500).json({ error: "Internal Server Error" });
+    res.status(200).json(node);
+  } catch (error) {
+    res.status(500).json({ error: 'Failed to retrieve node', message: error.message });
   }
 }
 
 /**
- * PATCH /api/files/:id
+ * Creates a new node (file, directory, or image).
  */
-// PATCH /files/:id
-async function patchFile(req, res) {
+async function createNode(req, res) {
   const ownerId = req.user.userId;
   if (!ownerId) return res.status(401).json({ error: "Unauthorized" });
-  // Extract route param
-  const { id } = req.params;
-
-  // Extract allowed patch fields
-  const { name, parentId, content} = req.body;
 
 
-  // Fetch node metadata from JS filesystem
-  const node = getFileById(id);
-  if (!node) {
-    // Node does not exist
-    return res.status(404).json({ error: "Node not found" });
+  let { name, parentId, type, content } = req.body;
+  let mimeType = undefined; // Will be set for images
+
+  if (!name || !type) {
+    return res.status(400).json({ error: 'name and type are required' });
   }
-  if (!canSee(node, ownerId)) {
-    return res.status(403).json({ error: "Forbidden" });
-  }
+
   try {
-    let didSomething = false;
-    /* ---------- PATCH NAME ---------- */
-    if (name !== undefined && !canWrite(node, ownerId)) {
-      return res.status(403).json({ error: "Forbidden" });
-    }
-    if (name !== undefined) {
-      // Validate name
-      if (typeof name !== "string" || name.trim() === "") {
-        return res.status(400).json({ error: "Invalid name" });
-      }
-
-      // Update metadata only (JS server)
-      node.name = name;
-      didSomething = true;
+    // If the type is 'image', validate and parse the content as a data URL
+    if (type === 'image') {
+      const imageDetails = validateAndParseImageDataUrl(content); // Throws on error
+      content = imageDetails.content; // Use the parsed base64 content
+      mimeType = imageDetails.mimeType; // Use the parsed mimeType
     }
 
-    /* ---------- PATCH PARENT ---------- */
-    if (parentId !== undefined) {
-      // Validate new parent
-      const newParent = getFileById(parentId);
-      if (!newParent || newParent.type !== "dir") {
-        return res.status(400).json({ error: "Invalid parent directory" });
-      }
+    const newNode = await fileServices.createNode({
+      name,
+      parentId: parentId || null,
+      ownerId,
+      type,
+      content,
+      mimeType,
+    });
+    res.status(201).json(newNode);
+  } catch (error) {
+    // Catches errors from both validation and service layers
+    res.status(400).json({ error: 'Failed to create node', message: error.message });
+  }
+}
 
-      // Remove from old parent if exists
-      const oldParent = getFileById(node.parentId);
-      if (!canWrite(newParent, ownerId)) {
-        return res.status(403).json({ error: "Forbidden" });
-      }
-      if (oldParent && !canWrite(oldParent, ownerId)) {
-        return res.status(403).json({ error: "Forbidden" });
-      }
-      if (oldParent) {
-        oldParent.removeChild(id);
-      }
 
-      // Attach to new parent
-      newParent.addChild(id);
-      node.parentId = parentId;
-      didSomething = true;
+/**
+ * Updates a node (name, parent, content, or favorite status).
+ */
+async function updateNode(req, res) {
+  const userId = req.user.userId;
+  if (!userId) return res.status(401).json({ error: "Unauthorized" });
+
+  try {
+    const { id: nodeId } = req.params;
+    const { name, parentId, content, favorited } = req.body;
+
+    if (!fileServices.nodeExists(nodeId)) {
+      return res.status(404).json({ error: 'Node not found' });
     }
-
-        /* ---------- PATCH CONTENT (FILES AND IMAGES) ---------- */
-    if (content !== undefined && !canWrite(node, ownerId)) {
-      return res.status(403).json({ error: "Forbidden" });
+    userServices.recordRecent(userId, nodeId);
+    if (favorited !== undefined) {
+      fileServices.toggleFavorite(nodeId, userId);
     }
-    if (content !== undefined) {
-      // Allow both "file" and "image" types to have content
-      if (node.type !== "file" && node.type !== "image") {
-        return res.status(400).json({ error: "Node type have no content" });
-      }
-
-      // Validate that content is a non-empty string
-      if (typeof content !== "string" || content.trim() === "") {
-        return res.status(400).json({ error: "Content must be a non-empty string" });
-      }
-
-      // Specific validation if the node is an image
-      if (node.type === "image") {
-        const base64Regex = /^([0-9a-zA-Z+/]{4})*(([0-9a-zA-Z+/]{2}==)|([0-9a-zA-Z+/]{3}=))?$/;
-        if (!base64Regex.test(content)) {
-          return res.status(400).json({ error: "Invalid Base64 encoding for image data" });
-        }
-      }
-
-      // Service handles the delete-and-repost cycle on the C++ server
-      await patchContent(id, content);
-      didSomething = true;
+    const updates = {};
+    if (name !== undefined) updates.name = name;
+    if (parentId !== undefined) updates.parentId = parentId;
+    if (content !== undefined) updates.content = content;
+    if (Object.keys(updates).length > 0) {
+      await fileServices.patchNode(nodeId, updates);
     }
-    // edit counts as recent
-    if (didSomething) node.lastAccessedAt = Date.now();
-    
-    // Successful patch
-    return res.sendStatus(204);
-
-  } catch (err) {
-    console.error(err);
-    return res.status(500).json({ error: "Internal Server Error" });
+    const updatedNode = fileServices.getNodeById(nodeId);
+    res.status(200).json(updatedNode);
+  } catch (error) {
+    if (error.message.includes('File content cannot be empty') || error.message.includes('New parent is not a directory')) {
+        return res.status(400).json({ error: 'Bad Request', message: error.message });
+    }
+    res.status(500).json({ error: 'Failed to update node', message: error.message });
   }
 }
 
 /**
- * PATCH /api/files/:id/flags
- * body: { add?: ["star","trash"], remove?: ["star","trash"] }
+ * Deletes a node.
  */
-async function patchFlags(req, res) {
+async function deleteNode(req, res) {
   const userId = req.user.userId;
   if (!userId) return res.status(401).json({ error: "Unauthorized" });
 
-  const { id } = req.params;
-  const node = peekNodeById(id);
-  if (!node) return res.status(404).json({ error: "Node not found" });
-
-  if (!canSee(node, userId)) {
-    return res.status(403).json({ error: "Forbidden" });
-  }
-
-  const { add = [], remove = [] } = req.body || {};
-  if (!Array.isArray(add) || !Array.isArray(remove)) {
-    return res.status(400).json({ error: "add/remove must be arrays" });
-  }
-
-  const allowed = new Set(["star", "trash"]);
-  for (const f of [...add, ...remove]) {
-    if (!allowed.has(f)) return res.status(400).json({ error: `Invalid flag: ${f}` });
-  }
-
   try {
-    for (const f of add) addFlag(id, userId, f);
-    for (const f of remove) removeFlag(id, userId, f);
-
-    return res.sendStatus(204);
-  } catch (err) {
-    console.error(err);
-    return res.status(500).json({ error: "Internal Server Error" });
-  }
-}
-
-/**
- * DELETE /api/files/:id
- */
-async function deleteFile(req, res, next) {
-  const userId = req.user.userId;
-  if (!userId) return res.status(401).json({ error: "Unauthorized" });
-  const { id } = req.params;
-  const node = peekNodeById(id);
-  if (!node) {
-    return res.status(404).json({ "error" : "File Or Directory Not Found"});
-  }
-  // only owner can delete
-  if (node.ownerID !== userId) {
-    return res.status(403).json({ error: "Forbidden" });
-  }
-  try {
-    await deleteNode(id);
-    return res.sendStatus(204);
-  } catch (err) {
-    console.error(err);
-    return res.status(500).json({ error: "Internal Server Error" });
+    const { id: nodeId } = req.params;
+    if (!fileServices.nodeExists(nodeId)) {
+      return res.status(404).json({ error: 'Node not found' });
+    }
+    await fileServices.deleteNode(nodeId);
+    res.status(204).send();
+  } catch (error) {
+    res.status(500).json({ error: 'Failed to delete node', message: error.message });
   }
 }
 
 module.exports = {
-  postFile,
   getFiles,
-  getFile,
-  patchFile,
-  patchFlags,
-  deleteFile
+  getNode,
+  createNode,
+  updateNode,
+  deleteNode,
 };

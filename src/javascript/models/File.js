@@ -1,70 +1,87 @@
-/*
-  The Node class represents a generic node in a file system hierarchy.
-  Its have:
-    - id: Unique identifier for the node
-    - name: Name of the file or directory
-    - parentId: Identifier of the parent directory
-    - type: Type of the node ("file" or "dir")
-*/
-class Node {
-  constructor(id, name, parentId, ownerID, type) {
+// models/File.js
+
+/**
+ * Base class for all nodes in the file system.
+ */
+class BaseNode {
+  /**
+   * @param {string} id - The unique identifier for the node.
+   * @param {string} name - The name of the node.
+   * @param {string|null} parentId - The ID of the parent directory. null for root nodes.
+   * @param {string} ownerId - The ID of the user who owns the node.
+   * @param {'dir'|'file'|'image'} type - The type of the node.
+   */
+  constructor(id, name, parentId, ownerId, type) {
+    if (!id || !name || !ownerId || !type) {
+      throw new Error('BaseNode requires id, name, ownerId, and type');
+    }
     this.id = id;
     this.name = name;
     this.parentId = parentId;
-    this.ownerID = ownerID;
-    this.permissions = new Map();
+    this.ownerId = ownerId;
     this.type = type;
-    // Flags are per user
-    this.flagsByUser = new Map();
-    // System folders (Star/Trash) so we can hide them from Home if needed
-    this.isSystem = false;
-    this.lastAccessedAt = Date.now();    // timestamp (ms)
+
+    // Permissions will be handled in Phase 2, but the structure is here.
+    // Maps a userID to an array of permissions: [canRead, canWrite]
+    this.permissions = new Map();
   }
 }
-/*
-  The FileNode class represents a file in the file system.
-  It extends the Node class and adds:
-    - fileServerId: Identifier for the file server where the file is stored
-*/
-class FileNode extends Node {
-  constructor(id, name, parentId, ownerID, fileServerId) {
-    super(id, name, parentId, ownerID, "file");
+
+/**
+ * Represents a directory, which can contain other nodes.
+ */
+class DirectoryNode extends BaseNode {
+  constructor(id, name, parentId, ownerId) {
+    super(id, name, parentId, ownerId, 'dir');
+    /**
+     * A set of child node IDs.
+     * @type {Set<string>}
+     */
+    this.children = new Set();
+  }
+}
+
+/**
+ * Represents a generic file with content stored on the file server.
+ */
+class FileNode extends BaseNode {
+  /**
+   * @param {string} id - The unique identifier for the node.
+   * @param {string} name - The name of the node.
+   * @param {string|null} parentId - The ID of the parent directory.
+   * @param {string} ownerId - The ID of the user who owns the node.
+   * @param {string} fileServerId - The ID used to reference the content on the C++ file server.
+   */
+  constructor(id, name, parentId, ownerId, fileServerId) {
+    super(id, name, parentId, ownerId, 'file');
+    if (!fileServerId) {
+      throw new Error('FileNode requires a fileServerId');
+    }
     this.fileServerId = fileServerId;
   }
 }
 
-/*
-  The ImageNode class represents an image file converted to Base64 format.
-  It extends FileNode and adds:
-    - mimeType: The format (e.g., 'image/jpeg', 'image/png') 
-*/
+/**
+ * Represents an image file, a specialized type of FileNode.
+ */
 class ImageNode extends FileNode {
-  constructor(id, name, parentId, ownerID, fileServerId, mimeType) {
-    // Call the parent constructor (FileNode)
-    super(id, name, parentId, ownerID, fileServerId);
-    
-    // Specific to images
-    this.type = "image"; // Overwriting the "file" type for specific UI rendering
-    this.mimeType = mimeType;
-  }
-}
-/*  The DirectoryNode class represents a directory in the file system.
-  It extends the Node class and adds:
-    - children: A set of child node identifiers contained within the directory
-*/
-class DirectoryNode extends Node {
-  constructor(id, name, parentId, ownerID) {
-    super(id, name, parentId, ownerID, "dir");
-    this.children = new Set();
-  }
-
-  addChild(nodeId) {
-    this.children.add(nodeId);
-  }
-
-  removeChild(nodeId) {
-    this.children.delete(nodeId);
+  /**
+   * @param {string} id
+   * @param {string} name
+   * @param {string|null} parentId
+   * @param {string} ownerId
+   * @param {string} fileServerId
+   * @param {string} mimeType - The MIME type of the image (e.g., 'image/png').
+   */
+  constructor(id, name, parentId, ownerId, fileServerId, mimeType) {
+    super(id, name, parentId, ownerId, fileServerId);
+    this.type = 'image'; // Override base type
+    this.mimeType = mimeType || 'application/octet-stream';
   }
 }
 
-module.exports = { FileNode, DirectoryNode, ImageNode };
+module.exports = {
+  DirectoryNode,
+  FileNode,
+  ImageNode,
+};

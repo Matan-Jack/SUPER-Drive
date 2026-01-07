@@ -1,17 +1,40 @@
-//the fields that a user needs to have
+// models/User.js
+
+/**
+ * Represents a user in the system.
+ */
 class User {
-  constructor({ id, username, password, name, imageId }) {
+  /**
+   * @param {object} config - The user configuration.
+   * @param {string} config.id - The unique identifier for the user.
+   * @param {string} config.username - The user's login name.
+   * @param {string} config.password - The user's password (hashed).
+   * @param {string} [config.name] - The user's display name.
+   * @param {string} [config.imageId] - The file ID for the user's avatar.
+   */
+  constructor({ id, username, password, name = '', imageId = null }) {
+    if (!id || !username || !password) {
+      throw new Error('User requires id, username, and password');
+    }
+
     this.id = id;
     this.username = username;
     this.password = password;
     this.name = name;
     this.imageId = imageId;
 
-    this.homeDirId = null;
-    this.trashDirId = null;
-    this.starDirId = null;
+    /**
+     * A set of file IDs that the user has marked as a favorite.
+     * @type {Set<string>}
+     */
+    this.favorites = new Set();
 
-    this.sharedWithMe = new Set();
+    /**
+     * A map of recently accessed file IDs to their last access timestamp.
+     * This allows for sorting by most recent.
+     * @type {Map<string, number>}
+     */
+    this.recent = new Map();
   }
 }
 

@@ -1,14 +1,17 @@
+// routes/userRoutes.js
 const express = require('express');
-//create router for users, meaning if the url starts with api/user get here
+const { register, getUser, getUserByUsername, getUserImage } = require('../controllers/userController');
+const auth = require('../middleware/authorization');
+
 const router = express.Router();
-// import the imlementation of the requested functions from the controller unit 
-const {
-  createUser,
-  getUser
-} = require('../controllers/userController');
-//if a post command with the relative path / arrives, call create user
-router.post('/', createUser);
-//if a get command with the relative path /:id arrives, call get user
-router.get('/:id', getUser);
-// export the router as router 
+
+// Public routes
+router.post('/', register);
+
+// Protected routes (require authentication)
+// Note: Adding authenticateToken to all user data retrieval routes for security.
+router.get('/:id', auth, getUser);
+router.get('/username/:username', auth, getUserByUsername);
+router.get('/:id/image', getUserImage); // Image can be public depending on requirements, leaving it open for now.
+
 module.exports = router;

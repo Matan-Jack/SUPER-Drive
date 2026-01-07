@@ -6,10 +6,12 @@ import './FileItem.css';
 
 const FileItem = ({ file }) => {
   const strategy = useFileStrategy(file);
-  const { moveFileDirectly } = useDashboard();
+  const { moveFileDirectly, handleToggleFavorite, user } = useDashboard();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isDragOver, setIsDragOver] = useState(false);
   const menuRef = useRef(null);
+
+  const isFavorited = file.favoritedBy && user && file.favoritedBy.includes(user.id);
 
   const handleMenuClick = (e) => {
     e.stopPropagation();
@@ -18,7 +20,7 @@ const FileItem = ({ file }) => {
 
   const handleStarClick = (e) => {
     e.stopPropagation();
-    console.log("Star clicked");
+    handleToggleFavorite(file.id);
   };
 
   const handleTrashClick = (e) => {
@@ -83,7 +85,7 @@ const FileItem = ({ file }) => {
           <button className="action-btn trash-btn" onClick={handleTrashClick}><FaTrash /></button>
         </div>
         <div className="actions-right" ref={menuRef}>
-          <button className="action-btn star-btn" onClick={handleStarClick}><FaStar /></button>
+          <button className={`action-btn star-btn ${isFavorited ? 'favorited' : ''}`} onClick={handleStarClick}><FaStar /></button>
           <button className="action-btn menu-btn" onClick={handleMenuClick}><FaEllipsisV /></button>
           {isMenuOpen && (
             <div className="file-item-menu">

@@ -9,7 +9,7 @@ const SideBar = ({ user }) => {
   const [pfpImage, setPfpImage] = useState(null);
   
   // 1. Get navigateRoot from the context (this resets view to My Drive)
-  const { navigateRoot } = useDashboard(); 
+  const { navigateRoot, loadFavorites, loadRecent } = useDashboard(); 
 
   useEffect(() => {
     let objectUrl = null; // To store the object URL for cleanup
@@ -90,7 +90,7 @@ const SideBar = ({ user }) => {
           <li>
             <button 
               className='nav-button'
-              onClick={() => console.log("Navigate to Recent (not implemented)")}
+              onClick={loadRecent}
             >
               <FaRegClock className="sidebar-icon" /> Recent
             </button>
@@ -106,7 +106,7 @@ const SideBar = ({ user }) => {
           <li>
             <button 
               className='nav-button'
-              onClick={() => console.log("Navigate to Favorites (not implemented)")}
+              onClick={loadFavorites}
             >
               <FaStar className="sidebar-icon" /> Favorites
             </button>

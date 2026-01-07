@@ -153,8 +153,26 @@ export const moveFile = async (fileId, newParentId) => {
 };
 
 export const getFavorites = async () => {
-  // Placeholder until API is ready
-  return getRootFiles();
+  try {
+    const token = getToken();
+    if (!token) throw new Error('No token found');
+
+    const response = await fetch(`${API_URL}/files?view=favorite`, {
+      headers: {
+        'Authorization': `Bearer ${token}`,
+      },
+    });
+
+    if (!response.ok) {
+      throw new Error('Failed to fetch favorite files');
+    }
+
+    const files = await response.json();
+    return files;
+  } catch (error) {
+    console.error('Error fetching favorite files:', error);
+    throw error;
+  }
 };
 
 export const getSharedWithMe = async () => {
@@ -163,8 +181,26 @@ export const getSharedWithMe = async () => {
 };
 
 export const getRecent = async () => {
-  // Placeholder until API is ready
-  return getRootFiles();
+  try {
+    const token = getToken();
+    if (!token) throw new Error('No token found');
+
+    const response = await fetch(`${API_URL}/files?view=recent`, {
+      headers: {
+        'Authorization': `Bearer ${token}`,
+      },
+    });
+
+    if (!response.ok) {
+      throw new Error('Failed to fetch recent files');
+    }
+
+    const files = await response.json();
+    return files;
+  } catch (error) {
+    console.error('Error fetching recent files:', error);
+    throw error;
+  }
 };
 
 export const getTrash = async () => {

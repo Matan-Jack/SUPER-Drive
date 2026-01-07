@@ -20,6 +20,7 @@ class BaseNode {
     this.parentId = parentId;
     this.ownerId = ownerId;
     this.type = type;
+    this.favoritedBy = new Set();
 
     // Permissions will be handled in Phase 2, but the structure is here.
     // Maps a userID to an array of permissions: [canRead, canWrite]

@@ -132,11 +132,33 @@ function recordRecent(userId, fileId) {
   }
 }
 
+function addShared(userId, fileId) {
+    const user = users.get(userId);
+    if (user) {
+        user.shared.add(fileId);
+        _save();
+    }
+}
+
+function removeShared(userId, fileId) {
+    const user = users.get(userId);
+    if (user) {
+        user.shared.delete(fileId);
+        _save();
+    }
+}
+
+function getShared(userId) {
+    const user = users.get(userId);
+    return user ? user.shared : new Set();
+}
+
 function removeFileFromAllUsers(fileId) {
-  console.log(`[LOG] Scrubbing file ID ${fileId} from all user favorites and recents.`);
+  console.log(`[LOG] Scrubbing file ID ${fileId} from all user favorites, recents, and shared lists.`);
   for (const user of users.values()) {
     user.favorites.delete(fileId);
     user.recent.delete(fileId);
+    user.shared.delete(fileId);
   }
   _save();
 }
@@ -155,6 +177,10 @@ module.exports = {
   addFavorite,
   removeFavorite,
   recordRecent,
+  addShared,
+  removeShared,
+  getShared,
   removeFileFromAllUsers,
   getFullUser,
 };
+

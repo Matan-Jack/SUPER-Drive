@@ -35,6 +35,12 @@ class User {
      * @type {Map<string, number>}
      */
     this.recent = new Map();
+
+    /**
+     * A set of file IDs that are shared with the user.
+     * @type {Set<string>}
+     */
+    this.shared = new Set();
   }
 }
 

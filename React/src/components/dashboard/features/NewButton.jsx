@@ -91,25 +91,21 @@ const NewButton = () => {
     try {
       const dataUrl = await new Promise((resolve, reject) => {
         const reader = new FileReader();
-        reader.onload = () => resolve(reader.result);
+        reader.onload = () => resolve(String(reader.result || ""));
         reader.onerror = reject;
         reader.readAsDataURL(file);
       });
 
-      const match = dataUrl.match(dataUrlRe);
+      const match = (dataUrl || "").match(dataUrlRe);
       if (!match) {
         throw new Error('Invalid image format. Only png, jpeg, jpg, gif, webp are supported.');
       }
 
-      const mimeType = match[1];
-      const base64Content = match[3];
-
       // 2. Use currentFolderId directly
       await createFile({
         name: file.name,
-        content: base64Content,
+        content: dataUrl,
         type: 'image',
-        mimeType: mimeType,
         parentId: currentFolderId
       });
 

@@ -2,6 +2,7 @@
 const fileServices = require('../services/fileServices');
 const userServices = require('../services/userServices');
 const { validateAndParseImageDataUrl } = require('../services/validationService');
+const { checkPermissions } = require('../services/permissionsServices');
 
 
 /**
@@ -14,7 +15,7 @@ async function getFiles(req, res) {
   const { view } = req.query;
   let files;
   try {
-    const validViews = ['favorite', 'recent', 'home', undefined];
+    const validViews = ['favorite', 'recent', 'home', 'shared', undefined];
     if (view && !validViews.includes(view)) {
       return res.status(400).json({ error: 'Invalid view parameter.' });
     }
@@ -25,11 +26,14 @@ async function getFiles(req, res) {
       case 'recent':
         files = fileServices.getRecentFiles(userId);
         break;
+      case 'shared':
+        files = fileServices.getSharedFiles(userId);
+        break;
       default:
         files = fileServices.getTopLevelFiles(userId);
         break;
     }
-    res.status(200).json(files);
+    res.status(200).json(files.map(f => fileServices.parseFileToJson(f)));
   } catch (error) {
     res.status(500).json({ error: 'Failed to retrieve files', message: error.message });
   }
@@ -44,20 +48,24 @@ async function getNode(req, res) {
 
   try {
     const { id: nodeId } = req.params;
-    userServices.recordRecent(userId, nodeId);
     const node = fileServices.getNodeById(nodeId);
     if (!node) {
       return res.status(404).json({ error: 'Node not found' });
     }
+    if (!checkPermissions(nodeId, userId, 'read')) {
+      return res.status(403).json({ error: 'Forbidden: You do not have access to this node.' });
+    }
+    userServices.recordRecent(userId, nodeId);
     if (node.type === 'dir') {
-      const children = fileServices.getChildren(nodeId);
+      // Parse the files to json objects
+      const children = fileServices.getChildren(nodeId).map(child => fileServices.parseFileToJson(child));
       return res.status(200).json({ ...node, children });
     }
     if (node.type === 'file' || node.type === 'image') {
         const content = await fileServices.getFileContent(nodeId);
-        return res.status(200).json({ metadata: node, content });
+        return res.status(200).json({ metadata: fileServices.parseFileToJson(node), content });
     }
-    res.status(200).json(node);
+    res.status(200).json(fileServices.parseFileToJson(node));
   } catch (error) {
     res.status(500).json({ error: 'Failed to retrieve node', message: error.message });
   }
@@ -78,6 +86,9 @@ async function createNode(req, res) {
     return res.status(400).json({ error: 'name and type are required' });
   }
 
+  if (parentId && fileServices.nodeExists(parentId) && fileServices.getNodeById(parentId).ownerId !== ownerId) {
+    return res.status(403).json({ error: 'Forbidden: Cannot create node in a folder you do not own.' });
+  }
   try {
     // If the type is 'image', validate and parse the content as a data URL
     if (type === 'image') {
@@ -94,7 +105,7 @@ async function createNode(req, res) {
       content,
       mimeType,
     });
-    res.status(201).json(newNode);
+    res.status(201).json(fileServices.parseFileToJson(newNode));
   } catch (error) {
     // Catches errors from both validation and service layers
     res.status(400).json({ error: 'Failed to create node', message: error.message });
@@ -116,7 +127,9 @@ async function updateNode(req, res) {
     if (!fileServices.nodeExists(nodeId)) {
       return res.status(404).json({ error: 'Node not found' });
     }
-    userServices.recordRecent(userId, nodeId);
+    if (!checkPermissions(nodeId, userId, 'read') && !checkPermissions(nodeId, userId, 'write')) {
+      return res.status(403).json({ error: 'Forbidden: You do not have permission to modify this node.' });
+    }
     if (favorited !== undefined) {
       fileServices.toggleFavorite(nodeId, userId);
     }
@@ -125,10 +138,14 @@ async function updateNode(req, res) {
     if (parentId !== undefined) updates.parentId = parentId;
     if (content !== undefined) updates.content = content;
     if (Object.keys(updates).length > 0) {
+      if (!checkPermissions(parentId, userId, 'write')) {
+        return res.status(403).json({ error: 'Forbidden: You do not have permission to move to the specified parent.' });
+      }
       await fileServices.patchNode(nodeId, updates);
     }
     const updatedNode = fileServices.getNodeById(nodeId);
-    res.status(200).json(updatedNode);
+    userServices.recordRecent(userId, nodeId);
+    res.status(200).json(fileServices.parseFileToJson(updatedNode));
   } catch (error) {
     if (error.message.includes('File content cannot be empty') || error.message.includes('New parent is not a directory')) {
         return res.status(400).json({ error: 'Bad Request', message: error.message });
@@ -148,6 +165,9 @@ async function deleteNode(req, res) {
     const { id: nodeId } = req.params;
     if (!fileServices.nodeExists(nodeId)) {
       return res.status(404).json({ error: 'Node not found' });
+    }
+    if (fileServices.getNodeById(nodeId).ownerId !== userId) {
+      return res.status(403).json({ error: 'Forbidden: You do not have permission to delete this node.' });
     }
     await fileServices.deleteNode(nodeId);
     res.status(204).send();

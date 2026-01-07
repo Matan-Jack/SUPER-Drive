@@ -167,13 +167,16 @@ async function patchNode(nodeId, { name, parentId, content }) {
 function toggleFavorite(fileId, userId) {
   const user = userServices.getFullUser(userId);
   if (!user) throw new Error("User not found");
-  if (!fs.nodes.has(fileId)) throw new Error("File not found");
+  const file = fs.nodes.get(fileId);
+  if (!file) throw new Error("File not found");
 
   if (user.favorites.has(fileId)) {
     userServices.removeFavorite(userId, fileId);
+    file.favoritedBy.delete(userId); // Update the file's favoritedBy set
     return false;
   }
   userServices.addFavorite(userId, fileId);
+  file.favoritedBy.add(userId); // Update the file's favoritedBy set
   return true;
 }
 
@@ -198,6 +201,14 @@ function getRecentFiles(userId) {
     return Array.from(user.recent.entries())
         .sort(([, tsA], [, tsB]) => tsB - tsA)
         .map(([fileId]) => fs.nodes.get(fileId))
+        .filter(node => node); // Filter out deleted nodes
+}
+
+function getSharedFiles(userId) {
+    const user = userServices.getFullUser(userId);
+    if (!user) return [];
+    return [...user.shared]
+        .map(id => fs.nodes.get(id))
         .filter(node => node); // Filter out deleted nodes
 }
 
@@ -246,6 +257,18 @@ async function searchPattern(pattern) {
   return allMatchNodeIds.map(id => fs.nodes.get(id)).filter(node => node);
 }
 
+function parseFileToJson(file) {
+  const fileJson = { ...file};
+  // Convert Set to Array
+  fileJson.favoritedBy = Array.from(file.favoritedBy);
+  // Convert Map to Object
+  fileJson.permissions = {};
+  for (let [userId, perms] of file.permissions.entries()) {
+    fileJson.permissions[userId] = perms;
+  }
+  return fileJson;
+}
+
 module.exports = {
   createNode,
   getNodeById,
@@ -258,5 +281,7 @@ module.exports = {
   getTopLevelFiles,
   getFavoriteFiles,
   getRecentFiles,
+  getSharedFiles,
   searchPattern,
+  parseFileToJson,
 };

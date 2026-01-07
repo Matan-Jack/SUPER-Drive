@@ -1,6 +1,8 @@
-import { useState, useCallback, useEffect, useMemo } from 'react';
+import { useState, useCallback, useEffect, useMemo, useRef } from 'react';
 import { 
   getRootFiles, 
+  getFavorites,
+  getRecent,
   getFile, 
   deleteFile as deleteFileService, 
   moveFile as moveFileService 
@@ -16,6 +18,8 @@ const useFileLogic = () => {
   const [currentFolderId, setCurrentFolderId] = useState(null); // null = Root
   const [path, setPath] = useState([]); // Breadcrumbs: [{ id, name }]
   const [isLoading, setIsLoading] = useState(false);
+  const [customRefresher, setCustomRefresher] = useState(null); // customRefresher state
+  const customRefresherRef = useRef(null); // add ref to notify custom refresher changes
 
   // Action State (Move/Picker)
   const [isPickerOpen, setIsPickerOpen] = useState(false);
@@ -27,6 +31,14 @@ const useFileLogic = () => {
   
   // This is the Source of Truth. It simply loads whatever ID you give it.
   const refreshView = useCallback(async (folderId = currentFolderId) => {
+    // MODIFIED: Check for customRefresher first
+    console.log(typeof customRefresher);
+    if (customRefresher && customRefresherRef.current) {
+      console.log('Using custom refresher, ref=', customRefresherRef.current);
+      await customRefresher();
+      return;
+    }
+
     setIsLoading(true);
     try {
       let data;
@@ -46,7 +58,7 @@ const useFileLogic = () => {
     } finally {
       setIsLoading(false);
     }
-  }, [currentFolderId]);
+  }, [currentFolderId, customRefresher]); // MODIFIED: Added customRefresher to dependencies
 
   // Initial Load (Mount at Root)
   useEffect(() => {
@@ -59,12 +71,44 @@ const useFileLogic = () => {
     setFiles(Array.isArray(data) ? data : []); // Safety check
   }, []);
 
+  const loadFavorites = useCallback(async () => {
+    setIsLoading(true);
+    try {
+      const data = await getFavorites();
+      injectFiles(data);
+      customRefresherRef.current = loadFavorites;
+      setCustomRefresher(() => loadFavorites); // ADDED: Set self as the refresher
+    } catch (error) {
+      console.error('Failed to load favorites:', error);
+    } finally {
+      setIsLoading(false);
+    }
+  }, [injectFiles]);
+
+  const loadRecent = useCallback(async () => {
+    setIsLoading(true);
+    try {
+      const data = await getRecent();
+      const recentFiles = data.slice(0, 15);
+      injectFiles(recentFiles);
+      customRefresherRef.current = loadRecent;
+      setCustomRefresher(() => loadRecent);
+    } catch (error) {
+      console.error('Failed to load recent files:', error);
+    } finally {
+      setIsLoading(false);
+    }
+  }, [injectFiles]);
+
   // -------------------------------------------------------------------------
   // 3. NAVIGATION DRIVERS
   // -------------------------------------------------------------------------
 
   // Forward: Drill down into a folder (Push to history)
   const enterFolder = useCallback((folder) => {
+    console.log("Entering folder:", folder);
+    customRefresherRef.current = null;
+    setCustomRefresher(null); // ADDED: Nullify customRefresher
     const newPath = [...path, { id: folder.id, name: folder.name }];
     setPath(newPath);
     refreshView(folder.id);
@@ -82,6 +126,8 @@ const useFileLogic = () => {
 
   // Reset: Go to Root (Clear history)
   const navigateRoot = useCallback(() => {
+    customRefresherRef.current = null; // ADDED: Nullify customRefresher
+    setCustomRefresher(null); // ADDED: Nullify customRefresher
     setPath([]);
     refreshView(null);
   }, [refreshView]);
@@ -149,6 +195,8 @@ const useFileLogic = () => {
     navigateRoot,
     refreshView,
     injectFiles,
+    loadFavorites,
+    loadRecent,
 
     // Actions
     deleteFile,
@@ -160,7 +208,7 @@ const useFileLogic = () => {
     moveFileDirectly,
   }), [
     files, path, currentFolderId, isLoading,
-    enterFolder, navigateBreadcrumb, navigateRoot, refreshView,
+    enterFolder, navigateBreadcrumb, navigateRoot, refreshView, injectFiles, loadFavorites, loadRecent,
     deleteFile, isPickerOpen, fileToMove, handleMoveFile, confirmMove, cancelMove, moveFileDirectly
   ]);
 };

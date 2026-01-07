@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { use } from 'react';
 import { useDashboard } from '../context/DashboardContext';
 import '../dashboard_style/TopBar.css';
 import logoLight from '../../../logo-light.png'; 
@@ -10,12 +10,16 @@ import { useTheme } from "../context/ThemeContext";
 const TopBar = () => {
   const { navigateRoot } = useDashboard();
   const { theme } = useTheme();
+  const { resetTheme } = useTheme();
+
 
   const handleSignOut = () => {
     // Remove the token from local storage
     localStorage.removeItem('token');
     // Navigate to the main page and force a reload to clear all state
+    resetTheme();
     window.location.href = '/';
+
   };
   const logoSrc = theme === "dark" ? logoDark : logoLight;
   return (

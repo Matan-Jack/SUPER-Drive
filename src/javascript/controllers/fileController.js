@@ -138,7 +138,10 @@ async function updateNode(req, res) {
     if (parentId !== undefined) updates.parentId = parentId;
     if (content !== undefined) updates.content = content;
     if (Object.keys(updates).length > 0) {
-      if (!checkPermissions(parentId, userId, 'write')) {
+      if (!checkPermissions(nodeId, userId, 'write')) {
+        return res.status(403).json({ error: 'Forbidden: You do not have permission to write to that file' });
+      }
+      if (parentId && fileServices.nodeExists(parentId) && fileServices.getNodeById(parentId).ownerId !== userId) {
         return res.status(403).json({ error: 'Forbidden: You do not have permission to move to the specified parent.' });
       }
       await fileServices.patchNode(nodeId, updates);

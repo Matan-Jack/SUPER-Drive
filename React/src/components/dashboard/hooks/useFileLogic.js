@@ -18,7 +18,6 @@ const useFileLogic = () => {
   const [currentFolderId, setCurrentFolderId] = useState(null); // null = Root
   const [path, setPath] = useState([]); // Breadcrumbs: [{ id, name }]
   const [isLoading, setIsLoading] = useState(false);
-  const [customRefresher, setCustomRefresher] = useState(null); // customRefresher state
   const customRefresherRef = useRef(null); // add ref to notify custom refresher changes
 
   // Action State (Move/Picker)
@@ -32,10 +31,9 @@ const useFileLogic = () => {
   // This is the Source of Truth. It simply loads whatever ID you give it.
   const refreshView = useCallback(async (folderId = currentFolderId) => {
     // MODIFIED: Check for customRefresher first
-    console.log(typeof customRefresher);
-    if (customRefresher && customRefresherRef.current) {
-      console.log('Using custom refresher, ref=', customRefresherRef.current);
-      await customRefresher();
+    if (customRefresherRef.current) {
+      console.log('Using custom refresher=', customRefresherRef.current);
+      await customRefresherRef.current();
       return;
     }
 
@@ -58,7 +56,7 @@ const useFileLogic = () => {
     } finally {
       setIsLoading(false);
     }
-  }, [currentFolderId, customRefresher]); // MODIFIED: Added customRefresher to dependencies
+  }, [currentFolderId]);
 
   // Initial Load (Mount at Root)
   useEffect(() => {
@@ -77,7 +75,6 @@ const useFileLogic = () => {
       const data = await getFavorites();
       injectFiles(data);
       customRefresherRef.current = loadFavorites;
-      setCustomRefresher(() => loadFavorites); // ADDED: Set self as the refresher
     } catch (error) {
       console.error('Failed to load favorites:', error);
     } finally {
@@ -92,7 +89,6 @@ const useFileLogic = () => {
       const recentFiles = data.slice(0, 15);
       injectFiles(recentFiles);
       customRefresherRef.current = loadRecent;
-      setCustomRefresher(() => loadRecent);
     } catch (error) {
       console.error('Failed to load recent files:', error);
     } finally {
@@ -108,7 +104,6 @@ const useFileLogic = () => {
   const enterFolder = useCallback((folder) => {
     console.log("Entering folder:", folder);
     customRefresherRef.current = null;
-    setCustomRefresher(null); // ADDED: Nullify customRefresher
     const newPath = [...path, { id: folder.id, name: folder.name }];
     setPath(newPath);
     refreshView(folder.id);
@@ -127,7 +122,6 @@ const useFileLogic = () => {
   // Reset: Go to Root (Clear history)
   const navigateRoot = useCallback(() => {
     customRefresherRef.current = null; // ADDED: Nullify customRefresher
-    setCustomRefresher(null); // ADDED: Nullify customRefresher
     setPath([]);
     refreshView(null);
   }, [refreshView]);

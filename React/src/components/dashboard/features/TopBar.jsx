@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { useDashboard } from '../context/DashboardContext';
 import '../dashboard_style/TopBar.css';
 import logoLight from '../../../logo-light.png'; 
@@ -12,6 +12,13 @@ const TopBar = () => {
   const { theme } = useTheme();
   const { resetTheme } = useTheme();
 
+  // Preload images to prevent flickering when switching themes
+  useEffect(() => {
+    const img1 = new Image();
+    img1.src = logoLight;
+    const img2 = new Image();
+    img2.src = logoDark;
+  }, []);
 
   const handleSignOut = () => {
     // Remove the token from local storage

@@ -5,7 +5,7 @@
   align-items: center;
   justify-content: center;
   height: 100vh;
-  background-color: var(--color-bg-surface);
+  background-color: var(--color-bg-app);
   color:  var(--color-text-primary);
 }
 
@@ -14,7 +14,7 @@
   font-size: 32px;
   font-weight: 400;   /* Google style is often not fully bold */
   margin-bottom: 8px;
-  color: var(--color-text-primary);
+  color: var(--color-primary);
   letter-spacing: -0.5px;
 }
 

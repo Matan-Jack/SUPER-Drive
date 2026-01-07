@@ -50,7 +50,8 @@
   display:block;                          /* Force label onto its own line */
   font-size:12px;                         /* Small label text */
   color:var(--color-text-secondary);      /* Gray color */
-  margin-bottom:6px;                      /* Space before input */
+  margin-bottom:6px; 
+                     /* Space before input */
 }
 
 .field-error{
@@ -64,6 +65,7 @@
   display: block;            /* Full width element */
   width: 100%;               /* Take full available width */
   padding:10px 12px;         /* Inner spacing */
+  background-color: var( --color-bg-muted);
   border:1px solid var(--color-border); /* Light border */
   border-radius:var(--radius-sm);         /* Rounded corners */
   font-size:14px;            /* Text size */
@@ -151,4 +153,25 @@
   font-size: 13px;                       /* Small helper text */
   color: var(--color-text-secondary);;   /* Muted/gray color (not error, not success) */
   opacity: 0.9;                          /* Slight transparency for softer appearance */
+}
+
+/* ===============================
+   Force dark background on inputs
+   (override Chrome autofill)
+   =============================== */
+
+.field-input,
+.field-input:focus,
+.field-input:active,
+.field-input:placeholder-shown,
+.field-input:-webkit-autofill,
+.field-input:-webkit-autofill:hover,
+.field-input:-webkit-autofill:focus,
+.field-input:-webkit-autofill:active {
+  -webkit-box-shadow: 0 0 0 1000px var(--color-bg-muted) inset !important;
+  box-shadow: 0 0 0 1000px var(--color-bg-muted) inset !important;
+
+  -webkit-text-fill-color: var(--color-text-primary) !important;
+  caret-color: var(--color-text-primary);
+  color: var(--color-text-primary);
 }

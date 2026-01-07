@@ -106,7 +106,6 @@ export default function LoginPage() {
         style={{
           marginTop: 14,
           fontSize: 13,
-          color: "var(--g-muted)",
           textAlign: "center",
           cursor: "pointer"
         }}

@@ -3,6 +3,7 @@ import {
   getRootFiles, 
   getFavorites,
   getRecent,
+  getSharedWithMe,
   getFile, 
   deleteFile as deleteFileService, 
   moveFile as moveFileService,
@@ -97,6 +98,20 @@ const useFileLogic = () => {
       customRefresherRef.current = loadRecent;
     } catch (error) {
       console.error('Failed to load recent files:', error);
+    } finally {
+      setIsLoading(false);
+    }
+  }, [injectFiles]);
+
+  const loadShared = useCallback(async () => {
+    setIsLoading(true);
+    try {
+      const data = await getSharedWithMe();
+      injectFiles(data);
+      setViewTitle("Shared with me");
+      customRefresherRef.current = loadShared;
+    } catch (error) {
+      console.error('Failed to load shared files:', error);
     } finally {
       setIsLoading(false);
     }
@@ -220,6 +235,7 @@ const useFileLogic = () => {
     injectFiles,
     loadFavorites,
     loadRecent,
+    loadShared,
     performSearch,
 
     // Actions
@@ -232,7 +248,7 @@ const useFileLogic = () => {
     moveFileDirectly,
   }), [
     files, viewTitle, path, currentFolderId, isLoading,
-    enterFolder, navigateBreadcrumb, navigateRoot, refreshView, injectFiles, loadFavorites, loadRecent, performSearch,
+    enterFolder, navigateBreadcrumb, navigateRoot, refreshView, injectFiles, loadFavorites, loadRecent, loadShared, performSearch,
     deleteFile, isPickerOpen, fileToMove, handleMoveFile, confirmMove, cancelMove, moveFileDirectly
   ]);
 };

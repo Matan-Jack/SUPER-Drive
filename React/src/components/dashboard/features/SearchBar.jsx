@@ -1,9 +1,11 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { FaFolder, FaFile, FaFileImage } from 'react-icons/fa';
 import useDebouncedSearch from '../hooks/useDebouncedSearch';
+import { useDashboard } from '../context/DashboardContext';
 import '../dashboard_style/TopBar.css';
 
 const SearchBar = ({ onSearch }) => {
+  const { viewTitle } = useDashboard();
   const [query, setQuery] = useState('');
   const [showSuggestions, setShowSuggestions] = useState(false);
   const searchRef = useRef(null);
@@ -15,7 +17,13 @@ const SearchBar = ({ onSearch }) => {
     setShowSuggestions(Boolean(query.trim()));
   }, [query]);
 
- 
+   // Clear search query when navigating away from search results
+  useEffect(() => {
+    if (viewTitle && !viewTitle.startsWith("Results for")) {
+      setQuery('');
+    }
+  }, [viewTitle]);
+
   useEffect(() => {
     const handleClickOutside = (e) => {
       if (searchRef.current && !searchRef.current.contains(e.target)) {

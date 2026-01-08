@@ -176,8 +176,26 @@ export const getFavorites = async () => {
 };
 
 export const getSharedWithMe = async () => {
-  // Placeholder until API is ready
-  return getRootFiles();
+  try {
+    const token = getToken();
+    if (!token) throw new Error('No token found');
+
+    const response = await fetch(`${API_URL}/files?view=shared`, {
+      headers: {
+        'Authorization': `Bearer ${token}`,
+      },
+    });
+
+    if (!response.ok) {
+      throw new Error('Failed to fetch shared files');
+    }
+
+    const files = await response.json();
+    return files;
+  } catch (error) {
+    console.error('Error fetching shared files:', error);
+    throw error;
+  }
 };
 
 export const getRecent = async () => {

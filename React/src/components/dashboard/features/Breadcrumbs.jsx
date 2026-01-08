@@ -1,8 +1,17 @@
 import React from 'react';
 import '../dashboard_style/Breadcrumbs.css';
-import { FaHome } from 'react-icons/fa';
+import { FaHome, FaRegClock, FaStar, FaUsers, FaSearch } from 'react-icons/fa';
 
-const Breadcrumbs = ({ path, onNavigate, onNavigateRoot }) => {
+const Breadcrumbs = ({ path, onNavigate, onNavigateRoot, viewTitle }) => {
+  
+  const getRootIcon = () => {
+    if (viewTitle === "Favorites") return <FaStar />;
+    if (viewTitle === "Recent Files") return <FaRegClock />;
+    if (viewTitle === "Shared with me") return <FaUsers />;
+    if (viewTitle && viewTitle.startsWith("Results for")) return <FaSearch />;
+    return <FaHome />;
+  };
+
   return (
     <nav className="breadcrumbs">
       <button 
@@ -10,7 +19,7 @@ const Breadcrumbs = ({ path, onNavigate, onNavigateRoot }) => {
         onClick={onNavigateRoot}
         title="Go to Root"
       >
-      <FaHome /> {'|'}
+      {getRootIcon()} {'|'}
        </button>
       {path.map((folder, index) => (
         <React.Fragment key={folder.id}>

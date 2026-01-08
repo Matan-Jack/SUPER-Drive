@@ -1,11 +1,9 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { FaFolder, FaFile, FaFileImage } from 'react-icons/fa';
 import useDebouncedSearch from '../hooks/useDebouncedSearch';
-import { useDashboard } from '../context/DashboardContext';
 import '../dashboard_style/TopBar.css';
 
-const SearchBar = () => {
-  const { navigateToSearch } = useDashboard();
+const SearchBar = ({ onSearch }) => {
   const [query, setQuery] = useState('');
   const [showSuggestions, setShowSuggestions] = useState(false);
   const searchRef = useRef(null);
@@ -37,7 +35,7 @@ const SearchBar = () => {
 
   const handleSearchNow = () => {
     if (query.trim()) {
-      navigateToSearch(query);
+      onSearch(query);
       setShowSuggestions(false);
     }
   };

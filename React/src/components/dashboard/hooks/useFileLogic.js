@@ -5,7 +5,8 @@ import {
   getRecent,
   getFile, 
   deleteFile as deleteFileService, 
-  moveFile as moveFileService 
+  moveFile as moveFileService,
+  searchFiles
 } from '../../../services/fileService';
 
 const useFileLogic = () => {
@@ -15,6 +16,7 @@ const useFileLogic = () => {
   
   // Navigation State
   const [files, setFiles] = useState([]);
+  const [viewTitle, setViewTitle] = useState("My Files");
   const [currentFolderId, setCurrentFolderId] = useState(null); // null = Root
   const [path, setPath] = useState([]); // Breadcrumbs: [{ id, name }]
   const [isLoading, setIsLoading] = useState(false);
@@ -43,10 +45,12 @@ const useFileLogic = () => {
       // If folderId is null/undefined, we are at Root
       if (!folderId) {
         data = await getRootFiles(); 
+        setViewTitle("My Files");
       } else {
         const folder = await getFile(folderId);
         // Ensure we handle cases where API returns the array directly or inside a property
         data = folder.children || folder || []; 
+        setViewTitle(folder.name || "My Files");
       }
       setFiles(Array.isArray(data) ? data : []); // Safety check
       setCurrentFolderId(folderId);
@@ -74,6 +78,7 @@ const useFileLogic = () => {
     try {
       const data = await getFavorites();
       injectFiles(data);
+      setViewTitle("Favorites");
       customRefresherRef.current = loadFavorites;
     } catch (error) {
       console.error('Failed to load favorites:', error);
@@ -88,6 +93,7 @@ const useFileLogic = () => {
       const data = await getRecent();
       const recentFiles = data.slice(0, 15);
       injectFiles(recentFiles);
+      setViewTitle("Recent Files");
       customRefresherRef.current = loadRecent;
     } catch (error) {
       console.error('Failed to load recent files:', error);
@@ -172,6 +178,28 @@ const useFileLogic = () => {
     }
   }, [refreshView]);
 
+  // --- Search Logic ---
+  const performSearch = useCallback(async (query) => {
+    if (!query || !query.trim()) {
+      navigateRoot();
+      return;
+    }
+
+    setIsLoading(true);
+    try {
+      const results = await searchFiles(query);
+      injectFiles(results);
+      setViewTitle(`Results for "${query}"`);
+      // Set custom refresher to re-run this specific search query
+      customRefresherRef.current = () => performSearch(query);
+    } catch (error) {
+      console.error('Search failed:', error);
+      setFiles([]);
+    } finally {
+      setIsLoading(false);
+    }
+  }, [injectFiles, navigateRoot]);
+
   // -------------------------------------------------------------------------
   // 5. EXPORT
   // -------------------------------------------------------------------------
@@ -179,6 +207,7 @@ const useFileLogic = () => {
   return useMemo(() => ({
     // State
     files,
+    viewTitle,
     path,
     currentFolderId,
     isLoading,
@@ -191,6 +220,7 @@ const useFileLogic = () => {
     injectFiles,
     loadFavorites,
     loadRecent,
+    performSearch,
 
     // Actions
     deleteFile,
@@ -201,8 +231,8 @@ const useFileLogic = () => {
     cancelMove,
     moveFileDirectly,
   }), [
-    files, path, currentFolderId, isLoading,
-    enterFolder, navigateBreadcrumb, navigateRoot, refreshView, injectFiles, loadFavorites, loadRecent,
+    files, viewTitle, path, currentFolderId, isLoading,
+    enterFolder, navigateBreadcrumb, navigateRoot, refreshView, injectFiles, loadFavorites, loadRecent, performSearch,
     deleteFile, isPickerOpen, fileToMove, handleMoveFile, confirmMove, cancelMove, moveFileDirectly
   ]);
 };

@@ -207,3 +207,25 @@ export const getTrash = async () => {
   // Placeholder until API is ready
   return getRootFiles();
 };
+
+export const searchFiles = async (query) => {
+  try {
+    const token = getToken();
+    if (!token) throw new Error('No token found');
+
+    const response = await fetch(`${API_URL}/search/${encodeURIComponent(query)}`, {
+      headers: {
+        'Authorization': `Bearer ${token}`,
+      },
+    });
+
+    if (!response.ok) {
+      throw new Error('Failed to search files');
+    }
+
+    return await response.json();
+  } catch (error) {
+    console.error('Error searching files:', error);
+    throw error;
+  }
+};

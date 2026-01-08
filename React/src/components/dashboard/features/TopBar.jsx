@@ -8,7 +8,7 @@ import ThemeToggle from "./ThemeToggle";
 import { useTheme } from "../context/ThemeContext";
 
 const TopBar = () => {
-  const { navigateRoot } = useDashboard();
+  const { navigateRoot, performSearch } = useDashboard();
   const { theme } = useTheme();
   const { resetTheme } = useTheme();
 
@@ -35,7 +35,7 @@ const TopBar = () => {
         <img src={logoSrc} alt="Logo" style={{ maxHeight: '35px', objectFit: 'contain' }} />
         <span style={{ color: 'var(--color-primary)', fontWeight: 'bold' }}>SUPER Drive</span>
       </div>
-      <SearchBar />
+      <SearchBar onSearch={performSearch} />
       <ThemeToggle />
       <button className="sign-out" onClick={handleSignOut}>Sign Out</button>
     </div>

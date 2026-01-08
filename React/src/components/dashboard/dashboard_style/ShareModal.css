@@ -1,0 +1,37 @@
+.share-modal {
+  width: 400px;
+}
+
+.share-modal h3 {
+  margin-top: 0;
+  margin-bottom: 20px;
+  color: var(--color-text-primary);
+}
+
+.share-modal .form-group {
+  margin-bottom: 15px;
+}
+
+.share-modal label {
+  display: block;
+  margin-bottom: 5px;
+  color: var(--color-text-secondary);
+  font-size: 14px;
+}
+
+.share-modal input,
+.share-modal select {
+  width: 100%;
+  padding: 8px 12px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background-color: var(--color-bg-surface);
+  color: var(--color-text-primary);
+  font-size: 16px;
+}
+
+.share-modal input:focus,
+.share-modal select:focus {
+  outline: 2px solid var(--color-primary);
+  border-color: transparent;
+}

@@ -247,3 +247,26 @@ export const searchFiles = async (query) => {
     throw error;
   }
 };
+
+export const shareFile = async (fileId, username, permissions) => {
+  try {
+    const token = getToken();
+    if (!token) throw new Error('No token found');
+
+    const response = await fetch(`${API_URL}/files/${fileId}/share`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${token}`,
+      },
+      body: JSON.stringify({ username, permissions }),
+    });
+
+    if (!response.ok) {
+      throw new Error('Failed to share file');
+    }
+  } catch (error) {
+    console.error('Error sharing file:', error);
+    throw error;
+  }
+};

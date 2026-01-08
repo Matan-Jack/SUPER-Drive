@@ -1,6 +1,8 @@
-import { useState, useCallback, useEffect, useMemo } from 'react';
+import { useState, useCallback, useEffect, useMemo, useRef } from 'react';
 import { 
   getRootFiles, 
+  getFavorites,
+  getRecent,
   getFile, 
   deleteFile as deleteFileService, 
   moveFile as moveFileService 
@@ -16,6 +18,7 @@ const useFileLogic = () => {
   const [currentFolderId, setCurrentFolderId] = useState(null); // null = Root
   const [path, setPath] = useState([]); // Breadcrumbs: [{ id, name }]
   const [isLoading, setIsLoading] = useState(false);
+  const customRefresherRef = useRef(null); // add ref to notify custom refresher changes
 
   // Action State (Move/Picker)
   const [isPickerOpen, setIsPickerOpen] = useState(false);
@@ -27,6 +30,13 @@ const useFileLogic = () => {
   
   // This is the Source of Truth. It simply loads whatever ID you give it.
   const refreshView = useCallback(async (folderId = currentFolderId) => {
+    // MODIFIED: Check for customRefresher first
+    if (customRefresherRef.current) {
+      console.log('Using custom refresher=', customRefresherRef.current);
+      await customRefresherRef.current();
+      return;
+    }
+
     setIsLoading(true);
     try {
       let data;
@@ -59,12 +69,41 @@ const useFileLogic = () => {
     setFiles(Array.isArray(data) ? data : []); // Safety check
   }, []);
 
+  const loadFavorites = useCallback(async () => {
+    setIsLoading(true);
+    try {
+      const data = await getFavorites();
+      injectFiles(data);
+      customRefresherRef.current = loadFavorites;
+    } catch (error) {
+      console.error('Failed to load favorites:', error);
+    } finally {
+      setIsLoading(false);
+    }
+  }, [injectFiles]);
+
+  const loadRecent = useCallback(async () => {
+    setIsLoading(true);
+    try {
+      const data = await getRecent();
+      const recentFiles = data.slice(0, 15);
+      injectFiles(recentFiles);
+      customRefresherRef.current = loadRecent;
+    } catch (error) {
+      console.error('Failed to load recent files:', error);
+    } finally {
+      setIsLoading(false);
+    }
+  }, [injectFiles]);
+
   // -------------------------------------------------------------------------
   // 3. NAVIGATION DRIVERS
   // -------------------------------------------------------------------------
 
   // Forward: Drill down into a folder (Push to history)
   const enterFolder = useCallback((folder) => {
+    console.log("Entering folder:", folder);
+    customRefresherRef.current = null;
     const newPath = [...path, { id: folder.id, name: folder.name }];
     setPath(newPath);
     refreshView(folder.id);
@@ -82,6 +121,7 @@ const useFileLogic = () => {
 
   // Reset: Go to Root (Clear history)
   const navigateRoot = useCallback(() => {
+    customRefresherRef.current = null; // ADDED: Nullify customRefresher
     setPath([]);
     refreshView(null);
   }, [refreshView]);
@@ -149,6 +189,8 @@ const useFileLogic = () => {
     navigateRoot,
     refreshView,
     injectFiles,
+    loadFavorites,
+    loadRecent,
 
     // Actions
     deleteFile,
@@ -160,7 +202,7 @@ const useFileLogic = () => {
     moveFileDirectly,
   }), [
     files, path, currentFolderId, isLoading,
-    enterFolder, navigateBreadcrumb, navigateRoot, refreshView,
+    enterFolder, navigateBreadcrumb, navigateRoot, refreshView, injectFiles, loadFavorites, loadRecent,
     deleteFile, isPickerOpen, fileToMove, handleMoveFile, confirmMove, cancelMove, moveFileDirectly
   ]);
 };

@@ -46,6 +46,7 @@
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+  display: block;
 }
 
 .file-actions {
@@ -88,6 +89,10 @@
   color: #fbd814; /* intentional accent */
 }
 
+.star-btn.favorited {
+  color: #fbd814;
+}
+
 .trash-btn:hover {
   color: #e53935; /* intentional danger */
 }
@@ -120,3 +125,5 @@
 .menu-item-btn:hover {
   background-color: var(--color-bg-hover);
 }
+
+

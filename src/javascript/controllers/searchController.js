@@ -1,4 +1,4 @@
-const { searchPattern } = require('../services/fileServices'); // Add this line
+const { searchPattern, parseFileToJson } = require('../services/fileServices'); // Add this line
 
 /**
  * GET /api/search/:query
@@ -17,7 +17,7 @@ async function searchContent(req, res, next) {
 
     // The searchPattern service handles internal errors and returns an empty array if no matches or 404.
     // It returns an array of file objects.
-    res.status(200).json(results);
+    res.status(200).json(results.map(file => parseFileToJson(file)));
 
   } catch (err) {
     // Handle any errors that occurred in the service layer (e.g., file server issues)

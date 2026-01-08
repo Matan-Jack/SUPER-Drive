@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { getFile } from '../../../services/fileService';
+import { getToken } from '../../../services/auth'; // Import getToken
 import { useDashboard } from '../context/DashboardContext';
 import { FaHome, FaRegClock, FaStar, FaTrash, FaUsers } from 'react-icons/fa'; 
 import '../dashboard_style/SideBar.css';
@@ -9,19 +9,40 @@ const SideBar = ({ user }) => {
   const [pfpImage, setPfpImage] = useState(null);
   
   // 1. Get navigateRoot from the context (this resets view to My Drive)
-  const { navigateRoot } = useDashboard(); 
+  const { navigateRoot, loadFavorites, loadRecent } = useDashboard(); 
 
   useEffect(() => {
+    let objectUrl = null; // To store the object URL for cleanup
+
     const fetchPfp = async () => {
-      if (user?.imageId) {
+      if (user?.id) { // Check user.id for the avatar endpoint
         try {
-          const file = await getFile(user.imageId);
-          if (file?.type === 'image') {
-            const imageUrl = `data:${file.mimeType};base64,${file.content}`;
-            setPfpImage(imageUrl);
+          const token = getToken();
+          if (!token) {
+            console.error('No token found, cannot fetch avatar');
+            setPfpImage(null);
+            return;
           }
+
+          const response = await fetch(`/api/users/${user.id}/image`, {
+            headers: {
+              'Content-Type': 'application/json',
+              'Authorization': `Bearer ${token}`,
+            },
+          });
+
+          if (!response.ok) {
+            console.error('Failed to fetch profile picture:', response.statusText);
+            setPfpImage(null);
+            return;
+          }
+
+          const imageBlob = await response.blob();
+          objectUrl = URL.createObjectURL(imageBlob); // Create an object URL from the blob
+          setPfpImage(objectUrl);
+
         } catch (error) {
-          console.error('Failed to fetch profile picture:', error);
+          console.error('Error fetching profile picture:', error);
           setPfpImage(null);
         }
       } else {
@@ -30,7 +51,14 @@ const SideBar = ({ user }) => {
     };
 
     fetchPfp();
-  }, [user?.imageId]);
+
+    // Cleanup function: revoke the object URL when the component unmounts or user.imageId changes
+    return () => {
+      if (objectUrl) {
+        URL.revokeObjectURL(objectUrl);
+      }
+    };
+  }, [user?.id]); // Depend on user.id to re-fetch if the user changes
 
   return (
     <div className="side-bar">
@@ -39,6 +67,7 @@ const SideBar = ({ user }) => {
           {pfpImage ? (
             <img src={pfpImage} alt="Profile" />
           ) : (
+            // Fallback: Display first letter of user's name if no image or error
             user.name.charAt(0).toUpperCase()
           )}
         </div>
@@ -52,7 +81,7 @@ const SideBar = ({ user }) => {
           <li>
             <button 
               className='nav-button'
-              onClick={navigateRoot} // 2. Connected to the new function
+              onClick={navigateRoot}
             >
               <FaHome className="sidebar-icon" /> My Drive
             </button>
@@ -61,7 +90,7 @@ const SideBar = ({ user }) => {
           <li>
             <button 
               className='nav-button'
-              onClick={() => console.log("Navigate to Recent (not implemented)")}
+              onClick={loadRecent}
             >
               <FaRegClock className="sidebar-icon" /> Recent
             </button>
@@ -77,7 +106,7 @@ const SideBar = ({ user }) => {
           <li>
             <button 
               className='nav-button'
-              onClick={() => console.log("Navigate to Favorites (not implemented)")}
+              onClick={loadFavorites}
             >
               <FaStar className="sidebar-icon" /> Favorites
             </button>

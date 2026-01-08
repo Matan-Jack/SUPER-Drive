@@ -1,307 +1,287 @@
+// services/fileServices.js
 const { randomUUID } = require('crypto');
-const {FileNode, DirectoryNode, ImageNode} = require('../models/File');
+const { FileNode, DirectoryNode, ImageNode } = require('../models/File');
 const { FileSystem } = require('../models/FileSystem');
 const { sendCommandAndReceiveRaw } = require('./communicationModule');
+const userServices = require('./userServices'); // Import user services
 
-// In-memory storage (Single Source of Truth)
-const fs = new FileSystem()
+// --- In-Memory Data Store ---
+const fs = new FileSystem();
 
-// lastAccessedAt helpers
-function touchAccessByNode(node) {
-  if (node) node.lastAccessedAt = Date.now();
+// --- Private Helpers ---
+
+function _save() {
+  // Placeholder for future persistence logic
 }
 
-function touchAccess(id) {
-  // Updates lastAccessedAt timestamp when a node is opened or interacted with
-  // Used for "Recent" view ordering
-  const node = fs.getNodeById(id);
-  if (node) node.lastAccessedAt = Date.now();
-  return node;
-}
-
-// flags per user helpers
-const VALID_FLAGS = new Set(["star", "trash"]);
-
-function peekNodeById(id) {
-  return fs.getNodeById(id);
-}
-
-function getUserFlagSet(node, userId) {
-  if (!node.flagsByUser) node.flagsByUser = new Map();
-  let s = node.flagsByUser.get(userId);
-  if (!s) {
-    s = new Set();
-    node.flagsByUser.set(userId, s);
-  }
-  return s;
-}
-
-function hasFlag(node, userId, flag) {
-  // Checks whether a specific user has a given flag on the node
-  const s = node.flagsByUser?.get(userId);
-  return s ? s.has(flag) : false;
-}
-
-function addFlag(nodeId, userId, flag) {
-  // Adds a per-user flag to a node (e.g. star / trash)
-  if (!VALID_FLAGS.has(flag)) throw new Error("Invalid flag");
-  const node = fs.getNodeById(nodeId);
-  if (!node) throw new Error("Node not found");
-  const set = getUserFlagSet(node, userId);
-  set.add(flag);
-  return node;
-}
-
-function removeFlag(nodeId, userId, flag) {
-  // Removes a per-user flag from a node
-  if (!VALID_FLAGS.has(flag)) throw new Error("Invalid flag");
-  const node = fs.getNodeById(nodeId);
-  if (!node) throw new Error("Node not found");
-  const set = getUserFlagSet(node, userId);
-  set.delete(flag);
-  return node;
-}
-
-function collectSubtreeNodes(rootDirId) {
-  // Collects all nodes under a directory (DFS traversal)
-  const root = fs.getNodeById(rootDirId);
-  if (!root || root.type !== "dir") return [];
-
-  const out = [];
-  const stack = [root];
-  const visited = new Set();
-
-  while (stack.length) {
-    const cur = stack.pop();
-    if (!cur || visited.has(cur.id)) continue;
-    visited.add(cur.id);
-
-    out.push(cur);
-
-    if (cur.type === "dir") {
-      for (const childId of cur.children) {
-        const child = fs.getNodeById(childId);
-        if (child) stack.push(child);
-      }
-    }
-  }
-  return out;
-} 
-
-async function createFile({ name, parentId, ownerId: ownerID, content, type, mimeType }) {
-  const id = randomUUID();
-  const fId = randomUUID();
-
-  // Both text and Base64 images use the same C++ command
-  const raw = await sendCommandAndReceiveRaw(`POST ${fId} ${content}`);
-
-  if (raw.startsWith("201")) {
-    let node;
-
-    if (type === 'image') {
-      // Create ImageNode with the mimeType metadata
-      node = new ImageNode(id, name, parentId, ownerID, fId, mimeType);
-    } else {
-      // Create standard FileNode
-      node = new FileNode(id, name, parentId, ownerID, fId);
-    }
-    //create counts as "recent"
-    touchAccessByNode(node);
-
-    fs.addNode(node);
-    return node;
-
-  } else {
-    throw new Error(`File Server Error: ${raw}`);
-  }
-}
-
-async function createDir({ name, parentId, ownerId: ownerID }) {
-  const id = randomUUID();
-  // Correctly pass ownerID to the constructor
-  const dir = new DirectoryNode(id, name, parentId, ownerID);
-
-  //create counts as "recent"
-  touchAccessByNode(dir);
-
-  fs.addNode(dir);
-  return dir;
-};
-
-async function getFileContent(id) {
-  const file = fs.getNodeById(id);
-  
-  // Validate the file
-  if (!file) throw new Error("File node not found");
-  if (!(file instanceof FileNode)) throw new Error("Node is not a file");
-
-  //open counts as "recent"
-  touchAccessByNode(file);
-
-  // Retrieve content from the file server
-  const raw = await sendCommandAndReceiveRaw(`GET ${file.fileServerId}`);
-  if (raw.startsWith("404")) throw new Error("File not found");
-  if (!raw.startsWith("200")) throw new Error("Internal Server Error");
-
-  // Using our safer boundary search
-  const boundaryIndex = raw.indexOf("\n\n");
-  if (boundaryIndex === -1) throw new Error("Internal Server Error");
-  
-  const content = raw.slice(boundaryIndex + 2); // The content after the \n\n
-
-  // Return content as-is for images (Base64), trim for text files
-  return content.trim();
-}
-
-
-function getFileById(id) {
-  const node= fs.getNodeById(id);
-  //open counts as "recent"
-  if (node) touchAccessByNode(node);
-  return node;
-}
-
-async function deleteNode(id) {
-  await deleteRec(id); // Remove recursive all files from Files Server
-  fs.removeNode(id); // Model removes structure
-}
-
-async function deleteRec(id) {
-  const node = fs.getNodeById(id);
+async function _deleteFromFSServerRec(nodeId) {
+  const node = fs.nodes.get(nodeId);
   if (!node) return;
 
   if (node instanceof FileNode) {
     const raw = await sendCommandAndReceiveRaw(`DELETE ${node.fileServerId}`);
     if (!raw.startsWith("204")) {
-      console.error(`Failed deletion of file ${node.id}: ${raw}`);
+      console.error(`[LOG] Failed deletion of file ${node.id} from C++ server: ${raw}`);
     }
-  } 
-  else if (node.type === "dir") {
-    // Copy children to avoid mutation during iteration
+  } else if (node instanceof DirectoryNode) {
     for (const childId of [...node.children]) {
-      await deleteRec(childId);
+      await _deleteFromFSServerRec(childId);
     }
   }
 }
 
-async function patchContent(id, content) {
-  const file = getFileById(id);
-  if (!file)  throw new Error("No such file");
-  if (!(file instanceof FileNode)) throw new Error("Node is not a file");
+function _removeNodeFromFSRec(nodeId) {
+  const node = fs.nodes.get(nodeId);
+  if (!node) return;
 
-  // edit counts as "recent"
-  touchAccessByNode(file);
-
-  // Delete existing file from file server
-  let raw = await sendCommandAndReceiveRaw(`DELETE ${file.fileServerId}`);
-  if (!raw.startsWith("204")) {
-    throw new Error("Failed to delete old content");
+  if (node instanceof FileNode) {
+    fs.fileServerIdToNodeId.delete(node.fileServerId);
+  } else if (node instanceof DirectoryNode) {
+    for (const childId of [...node.children]) {
+      _removeNodeFromFSRec(childId);
+    }
   }
 
-  // Recreate file with new content
-  raw = await sendCommandAndReceiveRaw(`POST ${file.fileServerId} ${content}`);
+  if (node.parentId === null) {
+    fs.topLevelNodes.delete(nodeId);
+  }
 
-  if (!raw.startsWith("201")) {
-    throw new Error("Failed to recreate file");
+  fs.nodes.delete(nodeId);
+
+  if (node.parentId) {
+    const parent = fs.nodes.get(node.parentId);
+    if (parent instanceof DirectoryNode) {
+      parent.children.delete(nodeId);
+    }
   }
 }
-function nodeExists(id) {
-  return fs.nodes.has(id);
-}
-function getChildren(dirId) {
-  // Default to root if no ID provided
-  const directoryId = dirId || fs.root.id;
-  const dirNode = fs.getNodeById(directoryId);
 
+function _verifyTopLevelNodes() {
+  for (const nodeId of fs.topLevelNodes) {
+    const node = fs.nodes.get(nodeId);
+    if (!node || node.parentId !== null) {
+      console.log(`[LOG] _verifyTopLevelNodes: Removing orphaned node ${nodeId} from topLevelNodes.`);
+      fs.topLevelNodes.delete(nodeId);
+    }
+  }
+}
+
+// --- Public Service Functions ---
+
+async function createNode({ name, parentId, ownerId, type, content, mimeType }) {
+  const id = randomUUID();
+  let node;
+
+  const validTypes = ['dir', 'file', 'image'];
+  if (!validTypes.includes(type)) {
+    throw new Error(`Invalid node type: ${type}. Must be one of ${validTypes.join(', ')}`);
+  }
+
+  if (type === 'dir') {
+    node = new DirectoryNode(id, name, parentId, ownerId);
+  } else {
+    if (!content || content.trim() === '') throw new Error("File content cannot be empty.");
+    const fileServerId = randomUUID();
+    const raw = await sendCommandAndReceiveRaw(`POST ${fileServerId} ${content}`);
+    if (!raw.startsWith("201")) throw new Error(`File Server Error creating file content: ${raw}`);
+
+    node = (type === 'image')
+      ? new ImageNode(id, name, parentId, ownerId, fileServerId, mimeType)
+      : new FileNode(id, name, parentId, ownerId, fileServerId);
+    fs.fileServerIdToNodeId.set(fileServerId, id);
+  }
+
+  fs.nodes.set(id, node);
+  if (parentId === null) fs.topLevelNodes.add(id);
+
+  if (parentId) {
+    const parent = fs.nodes.get(parentId);
+    if (parent instanceof DirectoryNode) parent.children.add(id);
+  }
+  console.log(`[LOG] Node created: Type=${type}, Name=${name}, ID=${id}, ParentID=${parentId}`);
+  _save();
+  return node;
+}
+
+function getNodeById(id) {
+  return fs.nodes.get(id);
+}
+
+async function getFileContent(fileId) {
+  const file = fs.nodes.get(fileId);
+  if (!file) throw new Error("File node not found");
+  if (!(file instanceof FileNode)) throw new Error("Node is not a file and has no content");
+
+  const raw = await sendCommandAndReceiveRaw(`GET ${file.fileServerId}`);
+  if (raw.startsWith("404")) throw new Error("File content not found on server");
+  if (!raw.startsWith("200")) throw new Error("Internal File Server Error");
+
+  const boundaryIndex = raw.indexOf("\n\n");
+  if (boundaryIndex === -1) throw new Error("File Server Response Format Error");
+  return raw.slice(boundaryIndex + 2);
+}
+
+async function deleteNode(nodeId) {
+  if (!fs.nodes.has(nodeId)) return;
+  console.log(`[LOG] Deleting node ID: ${nodeId}`);
+  userServices.removeFileFromAllUsers(nodeId);
+  await _deleteFromFSServerRec(nodeId);
+  _removeNodeFromFSRec(nodeId);
+  _save();
+}
+
+async function patchNode(nodeId, { name, parentId, content }) {
+  const node = fs.nodes.get(nodeId);
+  if (!node) throw new Error("Node not found");
+
+  if (name !== undefined) node.name = name;
+
+  if (parentId !== undefined && parentId !== node.parentId) {
+    if (node.parentId === null && parentId !== null) fs.topLevelNodes.delete(nodeId);
+    else if (node.parentId !== null && parentId === null) fs.topLevelNodes.add(nodeId);
+
+    if (node.parentId) {
+      const oldParent = fs.nodes.get(node.parentId);
+      if (oldParent instanceof DirectoryNode) oldParent.children.delete(nodeId);
+    }
+    if (parentId) {
+      const newParent = fs.nodes.get(parentId);
+      if (!(newParent instanceof DirectoryNode)) throw new Error("New parent is not a directory");
+      newParent.children.add(nodeId);
+    }
+    node.parentId = parentId;
+  }
+
+  if (content !== undefined && node instanceof FileNode) {
+    if (content.trim() === '') throw new Error("File content cannot be empty when patching.");
+    let raw = await sendCommandAndReceiveRaw(`DELETE ${node.fileServerId}`);
+    if (!raw.startsWith("204")) throw new Error("Failed to delete old content on file server");
+    raw = await sendCommandAndReceiveRaw(`POST ${node.fileServerId} ${content}`);
+    if (!raw.startsWith("201")) throw new Error("Failed to post new content to file server");
+  }
+
+  _save();
+  return node;
+}
+
+function toggleFavorite(fileId, userId) {
+  const user = userServices.getFullUser(userId);
+  if (!user) throw new Error("User not found");
+  const file = fs.nodes.get(fileId);
+  if (!file) throw new Error("File not found");
+
+  if (user.favorites.has(fileId)) {
+    userServices.removeFavorite(userId, fileId);
+    file.favoritedBy.delete(userId); // Update the file's favoritedBy set
+    return false;
+  }
+  userServices.addFavorite(userId, fileId);
+  file.favoritedBy.add(userId); // Update the file's favoritedBy set
+  return true;
+}
+
+function getTopLevelFiles(userId) {
+    _verifyTopLevelNodes(); // Safety-net
+    return [...fs.topLevelNodes]
+        .map(id => fs.nodes.get(id))
+        .filter(node => node && node.ownerId === userId);
+}
+
+function getFavoriteFiles(userId) {
+    const user = userServices.getFullUser(userId);
+    if (!user) return [];
+    return [...user.favorites]
+        .map(id => fs.nodes.get(id))
+        .filter(node => node); // Filter out deleted nodes
+}
+
+function getRecentFiles(userId) {
+    const user = userServices.getFullUser(userId);
+    if (!user) return [];
+    return Array.from(user.recent.entries())
+        .sort(([, tsA], [, tsB]) => tsB - tsA)
+        .map(([fileId]) => fs.nodes.get(fileId))
+        .filter(node => node); // Filter out deleted nodes
+}
+
+function getSharedFiles(userId) {
+    const user = userServices.getFullUser(userId);
+    if (!user) return [];
+    return [...user.shared]
+        .map(id => fs.nodes.get(id))
+        .filter(node => node); // Filter out deleted nodes
+}
+
+function getChildren(parentId) {
+  const directoryId = parentId || fs.root.id;
+
+  if (directoryId === null) {
+    _verifyTopLevelNodes();
+    return [...fs.topLevelNodes].map(id => fs.nodes.get(id)).filter(node => node);
+  }
+
+  const dirNode = fs.nodes.get(directoryId);
   if (!dirNode) throw new Error('Directory not found');
   if (dirNode.type !== 'dir') throw new Error('Node is not a directory');
-
-  // entering a directory counts as "recent"
-  touchAccessByNode(dirNode); 
-
-  // Convert children IDs to node objects
-  return [...dirNode.children].map(id => fs.getNodeById(id)).filter(node => node);
+  return [...dirNode.children].map(id => fs.nodes.get(id)).filter(node => node);
 }
 
-function findMatchNmaes(pattern) {
-  const matchNames = [...fs.nodes.entries()]
-                    .filter(([id, file]) => file.name.includes(pattern))
-                    .map(([id]) => id);
-  return matchNames
+function nodeExists(nodeId) {
+  return fs.nodes.has(nodeId);
 }
 
-// Searches for files whose content contains the pattern by querying the file server.
-// Returns an array of matching node IDs.
-async function findMatchContent(pattern) {
-  const res = await sendCommandAndReceiveRaw(`SEARCH ${pattern}`);
-  
-  // Using our safer boundary search instead of split
-  const boundaryIndex = res.indexOf("\n\n");
-  const status = boundaryIndex !== -1 ? res.substring(0, boundaryIndex) : res;
-  let content = boundaryIndex !== -1 ? res.slice(boundaryIndex + 2) : "";
-
-  if (status.startsWith('200')) {
-    content = content.trim(); 
-    const fileServerIds = content ? content.split(' ') : [];
-
-    const matchContentNodeIds = fileServerIds
-      .map(fId => {
-        const id = fs.mapFidToId(fId); // Get the Node ID
-        if (!id) return null;
-        
-        const node = fs.getNodeById(id); // Retrieve the actual Node object
-        
-        // FILTER LOGIC:
-        // Only return the ID if the node exists and is NOT an image
-        // We only want to search within text files.
-        if (node && node.type === 'file') return id;
-        return null;
-      })
-      .filter(id => id !== null); // Remove the nulls (images and missing nodes)
-
-    return matchContentNodeIds;
-  }
-  else throw new Error(status);
-}
-
-// Searches for a pattern in both file names and file content.
-// Returns a de-duplicated array of full node objects that match.
 async function searchPattern(pattern) {
-  // Find matches in node names (returns node IDs)
-  const matchNameNodeIds = findMatchNmaes(pattern);
+  const nameMatchIds = Array.from(fs.nodes.values())
+    .filter(node => node.name.includes(pattern))
+    .map(node => node.id);
 
-  // Find matches in file content (returns node IDs after conversion)
-  let matchContentNodeIds = [];
+  let contentMatchIds = [];
   try {
-    matchContentNodeIds = await findMatchContent(pattern); // Now directly returns node IDs
+    const res = await sendCommandAndReceiveRaw(`SEARCH ${pattern}`);
+    const boundaryIndex = res.indexOf("\n\n");
+    const status = boundaryIndex !== -1 ? res.substring(0, boundaryIndex) : res;
+    if (status.startsWith('200')) {
+        let content = boundaryIndex !== -1 ? res.slice(boundaryIndex + 2) : "";
+        content = content.trim();
+        const fileServerIds = content ? content.split(' ') : [];
+        contentMatchIds = fileServerIds.map(fId => fs.fileServerIdToNodeId.get(fId)).filter(id => {
+            const node = id ? fs.nodes.get(id) : null;
+            return node && node.type === 'file';
+        });
+    }
   } catch (err) {
-    console.error(`Faild find match content: ${err}`);
+    console.error(`[LOG] Failed to find content matches from C++ server: ${err.message}`);
   }
 
-  // Merge the two lists of node IDs, removing duplicates.
-  const allMatchNodeIds = [...new Set([...matchNameNodeIds, ...matchContentNodeIds])];
+  const allMatchNodeIds = [...new Set([...nameMatchIds, ...contentMatchIds])];
+  return allMatchNodeIds.map(id => fs.nodes.get(id)).filter(node => node);
+}
 
-  // Convert the final list of node IDs into node objects.
-  const matchFiles = allMatchNodeIds
-                    .map(id => getFileById(id)) // Get all the files
-                    .filter(file => file) // Filter out all nulls and undefinds if some files did not found
-  return matchFiles;
+function parseFileToJson(file) {
+  const fileJson = { ...file};
+  // Convert Set to Array
+  fileJson.favoritedBy = Array.from(file.favoritedBy);
+  // Convert Map to Object
+  fileJson.permissions = {};
+  for (let [userId, perms] of file.permissions.entries()) {
+    fileJson.permissions[userId] = perms;
+  }
+  return fileJson;
 }
 
 module.exports = {
-  createFile,
-  createDir,
-  getFileById, 
-  nodeExists,
+  createNode,
+  getNodeById,
   deleteNode,
   getFileContent,
-  patchContent, 
+  patchNode,
   getChildren,
+  nodeExists,
+  toggleFavorite,
+  getTopLevelFiles,
+  getFavoriteFiles,
+  getRecentFiles,
+  getSharedFiles,
   searchPattern,
-  touchAccess,
-  hasFlag,
-  addFlag,
-  removeFlag,
-  collectSubtreeNodes,
-  peekNodeById,
+  parseFileToJson,
 };

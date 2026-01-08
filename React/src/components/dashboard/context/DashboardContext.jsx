@@ -1,8 +1,9 @@
-import React, { createContext, useContext, useState } from 'react';
+import React, { createContext, useContext } from 'react';
 import useFileLogic from '../hooks/useFileLogic';
 import useEditorLogic from '../hooks/useEditorLogic';
 import useNamePromptLogic from '../hooks/useNamePromptLogic';
-import { getFile, patchFile, shareFile } from '../../../services/fileService';
+import useShareLogic from '../hooks/useShareLogic';
+import { getFile, patchFile } from '../../../services/fileService';
 
 const DashboardContext = createContext(null);
 
@@ -12,28 +13,7 @@ export const DashboardProvider = ({ children, user }) => {
   const fileLogic = useFileLogic();
   const editorLogic = useEditorLogic();
   const namePromptLogic = useNamePromptLogic();
-  
-  // Share Modal State
-  const [shareModalState, setShareModalState] = useState({ isOpen: false, file: null });
-
-  const handleShareClick = (file) => {
-    setShareModalState({ isOpen: true, file });
-  };
-
-  const handleShareConfirm = async (fileId, username, permissionRole) => {
-    const permissions = permissionRole === 'editor' ? ['read', 'write'] : ['read'];
-    try {
-      await shareFile(fileId, username, permissions);
-      setShareModalState({ isOpen: false, file: null });
-    } catch (error) {
-      console.error("Failed to share file:", error);
-      alert("Failed to share file. Please check the username.");
-    }
-  };
-
-  const handleShareCancel = () => {
-    setShareModalState({ isOpen: false, file: null });
-  };
+  const shareLogic = useShareLogic();
 
   // Helper: we need this internally for the wrapper functions below
   const { refreshView } = fileLogic; 
@@ -106,12 +86,9 @@ export const DashboardProvider = ({ children, user }) => {
     ...fileLogic,     
     ...editorLogic,
     ...namePromptLogic,
+    ...shareLogic,
     handleFileUpdate,
     handleFileRename,
-    shareModalState,
-    handleShareClick,
-    handleShareConfirm,
-    handleShareCancel,
   };
 
   return (

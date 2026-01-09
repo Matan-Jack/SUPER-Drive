@@ -1,5 +1,7 @@
 import { useState } from 'react';
 import { shareFile } from '../../../services/fileService';
+import { shareFile, addFilePermissions } from '../../../services/fileService';
+import { getUserByUsername } from '../../../services/userService';
 
 const useShareLogic = () => {
   const [shareModalState, setShareModalState] = useState({ isOpen: false, file: null });
@@ -16,6 +18,7 @@ const useShareLogic = () => {
     } catch (error) {
       console.error("Failed to share file:", error);
       alert("Failed to share file. Please check the username.");
+      alert("Failed to share file. Please try again.");
     }
   };
 

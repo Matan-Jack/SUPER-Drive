@@ -23,6 +23,7 @@ const FileItem = ({ file }) => {
     handleToggleFavorite(file.id);
   };
 
+
   const handleTrashClick = (e) => {
     e.stopPropagation();
     console.log("Trash clicked");

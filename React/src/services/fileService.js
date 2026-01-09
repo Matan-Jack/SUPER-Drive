@@ -1,4 +1,5 @@
 import { getToken } from './auth';
+import { getUserByUsername } from './userService';
 
 const API_URL = '/api';
 
@@ -44,8 +45,13 @@ export const createFile = async (fileData) => {
       throw new Error(`Failed to create file: ${response.status} - ${errorText}`);
     }
 
-    // The backend sends 201 Created but no json body for this request.
-    // Return a success indicator instead of trying to parse JSON.
+    const newFile = await response.json();
+
+    // Extract userId from token to set permissions for the creator
+    const payload = JSON.parse(atob(token.split('.')[1]));
+    const userId = payload.userId;
+    await addFilePermissions(newFile.id, userId, ['read', 'write']);
+
     return { success: true };
   } catch (error) {
     console.error('Error creating file:', error);
@@ -72,6 +78,29 @@ export const getFile = async (fileId) => {
     return file;
   } catch (error) {
     console.error(`Error fetching file ${fileId}:`, error);
+    throw error;
+  }
+};
+
+export const addFilePermissions = async (fileId, userId, permissions) => {
+  try {
+    const token = getToken();
+    if (!token) throw new Error('No token found');
+    
+    const response = await fetch(`${API_URL}/files/${fileId}/permissions`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${token}`,
+      },
+      body: JSON.stringify({ pId: userId, permissions }),
+    });
+
+    if (!response.ok) {
+      throw new Error('Failed to add permissions');
+    }
+  } catch (error) {
+    console.error('Error adding permissions:', error);
     throw error;
   }
 };
@@ -252,14 +281,18 @@ export const shareFile = async (fileId, username, permissions) => {
   try {
     const token = getToken();
     if (!token) throw new Error('No token found');
-
-    const response = await fetch(`${API_URL}/files/${fileId}/share`, {
-      method: 'POST',
+    const data = await getUserByUsername(username);
+    if (!data) {
+      throw new Error('User not found');
+    }
+    const userId = data.id;
+    const response = await fetch(`${API_URL}/user/${fileId}/permissions/${userId}`, {
+      method: 'PATCH',
       headers: {
         'Content-Type': 'application/json',
         'Authorization': `Bearer ${token}`,
       },
-      body: JSON.stringify({ username, permissions }),
+      body: JSON.stringify({ permissions }),
     });
 
     if (!response.ok) {

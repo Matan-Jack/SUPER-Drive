@@ -62,6 +62,15 @@ export const DashboardProvider = ({ children, user }) => {
     }
   };
 
+  const handleToggleFavorite = async (fileId) => {
+    try {
+      await patchFile(fileId, { favorited: 1 });
+      refreshView();
+    } catch (error) {
+      console.error("Failed to toggle favorite status", error);
+    }
+  };
+
   const handleFileRename = async (file) => {
     const result = await namePromptLogic.promptForName({
       title: 'Rename File',
@@ -78,6 +87,7 @@ export const DashboardProvider = ({ children, user }) => {
     }
   };
 
+
   // --- Construct Context ---
   const contextValue = {
     user,
@@ -89,6 +99,7 @@ export const DashboardProvider = ({ children, user }) => {
     ...shareLogic,
     handleFileUpdate,
     handleFileRename,
+    handleToggleFavorite,
   };
 
   return (

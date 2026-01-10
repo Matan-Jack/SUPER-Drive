@@ -44,14 +44,6 @@ export const createFile = async (fileData) => {
       const errorText = await response.text();
       throw new Error(`Failed to create file: ${response.status} - ${errorText}`);
     }
-
-    const newFile = await response.json();
-
-    // Extract userId from token to set permissions for the creator
-    const payload = JSON.parse(atob(token.split('.')[1]));
-    const userId = payload.userId;
-    await addFilePermissions(newFile.id, userId, ['read', 'write']);
-
     return { success: true };
   } catch (error) {
     console.error('Error creating file:', error);
@@ -97,7 +89,9 @@ export const addFilePermissions = async (fileId, userId, permissions) => {
     });
 
     if (!response.ok) {
-      throw new Error('Failed to add permissions');
+      const error = new Error('Failed to add permissions');
+      error.status = response.status;
+      throw error;
     }
   } catch (error) {
     console.error('Error adding permissions:', error);
@@ -286,7 +280,7 @@ export const shareFile = async (fileId, username, permissions) => {
       throw new Error('User not found');
     }
     const userId = data.id;
-    const response = await fetch(`${API_URL}/user/${fileId}/permissions/${userId}`, {
+    const response = await fetch(`${API_URL}/files/${fileId}/permissions/${userId}`, {
       method: 'PATCH',
       headers: {
         'Content-Type': 'application/json',

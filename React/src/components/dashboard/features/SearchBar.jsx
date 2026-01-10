@@ -5,7 +5,7 @@ import { useDashboard } from '../context/DashboardContext';
 import '../dashboard_style/TopBar.css';
 
 const SearchBar = ({ onSearch }) => {
-  const { viewTitle } = useDashboard();
+  const { viewTitle, enterFolder, handleFileUpdate } = useDashboard();
   const [query, setQuery] = useState('');
   const [showSuggestions, setShowSuggestions] = useState(false);
   const searchRef = useRef(null);
@@ -81,8 +81,11 @@ const SearchBar = ({ onSearch }) => {
                 key={item.id}
                 className="suggestion-item"
                 onClick={() => {
-                  console.log('Navigate to:', item);
-                  // TODO: navigation logic
+                  if (item.type === 'dir') {
+                    enterFolder(item);
+                  } else {
+                    handleFileUpdate(item);
+                  }
                   setQuery('');
                   setShowSuggestions(false);
                 }}

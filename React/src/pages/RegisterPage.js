@@ -392,6 +392,9 @@ export default function RegisterPage() {
             autoComplete="username"
           />
         </FormField>
+        <div className="form-rules" style={{ fontSize: "0.75rem", marginTop: "4px", lineHeight: "1.3", color: "#666" }}>
+          <strong>Username must:</strong> be 3–20 characters long, start with a letter (a–z, A–Z), and contain only letters, numbers, or underscores (_).
+        </div>
 
         <FormField label="Password" error={passwordErr}>
           <input
@@ -403,6 +406,9 @@ export default function RegisterPage() {
             autoComplete="new-password"
           />
         </FormField>
+        <div className="form-rules" style={{ fontSize: "0.75rem", marginTop: "4px", lineHeight: "1.3", color: "#666" }}>
+          <strong>Password must:</strong> be 8–64 characters long, include at least one uppercase letter, one lowercase letter, one number, and not contain spaces.
+        </div>
 
         <FormField label="Confirm password" error={password2Err}>
           <input

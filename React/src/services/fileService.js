@@ -301,14 +301,7 @@ export const shareFile = async (fileId, username, permissions) => {
 
     // Handle "Remove Permissions" logic
     if (permissions === 'remove') {
-      // 1. Verify permissions exist before deleting
-      const file = await getFile(fileId);
-      if (!file.permissions || !file.permissions[userId]) {
-        console.log(`User ${username} has no permissions on this file. Doing nothing.`);
-        return; 
-      }
-
-      // 2. If exists, perform DELETE
+      // Remove the frontend check. Let the backend handle the cleanup logic.
       const response = await fetch(`${API_URL}/files/${fileId}/permissions/${userId}`, {
         method: 'DELETE',
         headers: { 'Authorization': `Bearer ${token}` },

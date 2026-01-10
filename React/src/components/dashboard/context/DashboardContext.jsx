@@ -41,7 +41,7 @@ export const DashboardProvider = ({ children, user }) => {
     // Open Editor Modal
     const result = await editorLogic.promptEditor({
       data: { ...file, content: originalContent },
-      initialMode: canEdit ? 'edit' : 'view',
+      initialMode: 'view',
     });
 
     if (!result) return;

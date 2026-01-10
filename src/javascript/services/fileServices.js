@@ -209,7 +209,7 @@ function getSharedFiles(userId) {
     if (!user) return [];
     return [...user.shared]
         .map(id => fs.nodes.get(id))
-        .filter(node => node && !node.trashed && !user.trashed.has(node.id)); // Filter out deleted/trashed nodes
+        .filter(node => node && !node.trashed && !user.trashed.has(node.id) && node.permissions.has(userId)); // Filter out deleted/trashed nodes AND verify permissions
 }
 
 function getTrashedFiles(userId) {

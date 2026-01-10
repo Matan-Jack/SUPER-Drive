@@ -31,7 +31,7 @@ const FileViewerModal = () => {
       };
       
       setName(initialData.name);
-      setMode(editorState.viewTitle);
+      setMode(editorState.viewMode);
 
       if (initialData.content !== undefined) {
         setContent(initialData.content);
@@ -53,7 +53,7 @@ const FileViewerModal = () => {
         fetchContent();
       }
     }
-  }, [editorState.data, editorState.viewTitle, editorState.isOpen]);
+  }, [editorState.data, editorState.viewMode, editorState.isOpen]);
 
   // Reset share form when opening share modal
   useEffect(() => {
@@ -82,7 +82,7 @@ const FileViewerModal = () => {
   };
 
   const handleCancel = () => {
-    if (mode === 'edit' && editorState.viewTitle === 'view') {
+    if (mode === 'edit' && editorState.viewMode === 'view') {
       setName(originalData.name);
       setContent(originalData.content);
       setMode('view');

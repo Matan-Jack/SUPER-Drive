@@ -1,81 +1,64 @@
 import React, { useState, useEffect } from 'react';
-import { getToken } from '../../../services/auth'; // Import getToken
+import ReactDOM from 'react-dom';
+import { getToken } from '../../../services/auth';
+import { getUserById } from '../../../services/userService';
 import { useDashboard } from '../context/DashboardContext';
-import { FaHome, FaRegClock, FaStar, FaTrash, FaUsers } from 'react-icons/fa'; 
+import { FaHome, FaRegClock, FaStar, FaTrash, FaUsers, FaUser } from 'react-icons/fa'; 
 import '../dashboard_style/SideBar.css';
 import NewButton from './NewButton';
 
 const SideBar = ({ user }) => {
-  const [pfpImage, setPfpImage] = useState(null);
-  
   // 1. Get navigateRoot from the context (this resets view to My Drive)
   const { navigateRoot, loadFavorites, loadRecent, loadTrash, handleEmptyTrash, loadShared, viewTitle, currentFolderId, currentFolderOwnerId } = useDashboard(); 
+  const [showProfileModal, setShowProfileModal] = useState(false);
+  const [profileData, setProfileData] = useState(null);
+  const [modalImage, setModalImage] = useState(null);
 
   // Check if we are inside a folder that belongs to someone else
   const isSharedFolder = currentFolderId && currentFolderOwnerId && currentFolderOwnerId !== user.id;
 
-  useEffect(() => {
-    let objectUrl = null; // To store the object URL for cleanup
-
-    const fetchPfp = async () => {
-      if (user?.id) { // Check user.id for the avatar endpoint
-        try {
-          const token = getToken();
-          if (!token) {
-            console.error('No token found, cannot fetch avatar');
-            setPfpImage(null);
-            return;
+  const handleProfileClick = async () => {
+    if (user && user.id) {
+      try {
+        const data = await getUserById(user.id);
+        setProfileData(data);
+        
+        // Fetch Profile Image
+        const token = getToken();
+        if (token) {
+          try {
+            const response = await fetch(`/api/users/${user.id}/image`, {
+              headers: { 'Authorization': `Bearer ${token}` },
+            });
+            if (response.ok) {
+              const blob = await response.blob();
+              setModalImage(URL.createObjectURL(blob));
+            } else {
+              setModalImage(null);
+            }
+          } catch (err) {
+            console.error("Failed to fetch profile image", err);
+            setModalImage(null);
           }
-
-          const response = await fetch(`/api/users/${user.id}/image`, {
-            headers: {
-              'Content-Type': 'application/json',
-              'Authorization': `Bearer ${token}`,
-            },
-          });
-
-          if (!response.ok) {
-            console.error('Failed to fetch profile picture:', response.statusText);
-            setPfpImage(null);
-            return;
-          }
-
-          const imageBlob = await response.blob();
-          objectUrl = URL.createObjectURL(imageBlob); // Create an object URL from the blob
-          setPfpImage(objectUrl);
-
-        } catch (error) {
-          console.error('Error fetching profile picture:', error);
-          setPfpImage(null);
         }
-      } else {
-        setPfpImage(null);
-      }
-    };
 
-    fetchPfp();
-
-    // Cleanup function: revoke the object URL when the component unmounts or user.imageId changes
-    return () => {
-      if (objectUrl) {
-        URL.revokeObjectURL(objectUrl);
+        setShowProfileModal(true);
+      } catch (error) {
+        console.error("Failed to fetch profile data", error);
       }
-    };
-  }, [user?.id]); // Depend on user.id to re-fetch if the user changes
+    }
+  };
+
+  // Cleanup image URL when modal closes
+  useEffect(() => {
+    if (!showProfileModal && modalImage) {
+      URL.revokeObjectURL(modalImage);
+      setModalImage(null);
+    }
+  }, [showProfileModal, modalImage]);
 
   return (
     <div className="side-bar">
-      <div className="user-info-sidebar">
-        <div className="user-avatar-sidebar">
-          {pfpImage ? (
-            <img src={pfpImage} alt="Profile" />
-          ) : (
-            // Fallback: Display first letter of user's name if no image or error
-            user.name.charAt(0).toUpperCase()
-          )}
-        </div>
-        <span>Hello, {user.name}</span>
-      </div>
 
       <div style={isSharedFolder ? { opacity: 0.3, pointerEvents: 'none', filter: 'grayscale(100%)' } : {}}>
         <NewButton />
@@ -83,6 +66,14 @@ const SideBar = ({ user }) => {
 
       <nav className="navigation">
         <ul>
+          <li>
+            <button 
+              className='nav-button'
+              onClick={handleProfileClick}
+            >
+              <FaUser className="sidebar-icon" /> Profile
+            </button>
+          </li>
           <li>
             <button 
               className={`nav-button ${(!["Recent Files", "Shared with me", "Favorites", "trash"].includes(viewTitle) && !viewTitle?.startsWith("Results for")) ? 'active' : ''}`}
@@ -135,6 +126,35 @@ const SideBar = ({ user }) => {
           </div>
         )}
       </nav>
+
+      {showProfileModal && profileData && ReactDOM.createPortal(
+        <div className="profile-modal-overlay" onClick={() => setShowProfileModal(false)}>
+          <div className="profile-modal-window" onClick={e => e.stopPropagation()}>
+            <h2 className="profile-modal-header">User Profile</h2>
+            
+            <div className="profile-modal-avatar">
+              {modalImage ? (
+                <img src={modalImage} alt="Profile" />
+              ) : (
+                profileData.name?.charAt(0).toUpperCase()
+              )}
+            </div>
+
+            <div className="profile-modal-field">
+              <label className="profile-modal-label">Display Name</label>
+              <div className="profile-modal-value">{profileData.name}</div>
+            </div>
+            
+            <div className="profile-modal-field">
+              <label className="profile-modal-label">Username</label>
+              <div className="profile-modal-value">{profileData.username}</div>
+            </div>
+            
+            <button onClick={() => setShowProfileModal(false)} className="profile-modal-close-btn">Close</button>
+          </div>
+        </div>,
+        document.body
+      )}
     </div>
   );
 };

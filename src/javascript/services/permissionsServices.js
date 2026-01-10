@@ -16,16 +16,13 @@ function hasPermissions(fileId, userId) {
 
 // Syncs the shared files list for a user when permissions are set
 function syncSharedFile(fileId, userId) {
-  const user = userService.getUserById(userId);
-  if (!user) return;
-  user.shared.add(fileId);
+  userService.addShared(userId, fileId);
 }
 
 // Syncs the shared files list for a user when permissions are removed
 function syncRemoveFile(fileId, userId) {
-  const user = userService.getUserById(userId);
-  if (!user) return;
-  user.shared.delete(fileId);
+  userService.removeShared(userId, fileId);
+  userService.removeFavorite(userId, fileId);
 }
 
 // Sets permissions for a user on a file
@@ -50,6 +47,11 @@ function deletePermissions(fileId, userId) {
   if (!file) return;
   if (!(file.permissions.has(userId))) console.log(`No permissions found for user on file ${fileId}.`);
   else file.permissions.delete(userId);
+
+  if (file.favoritedBy && file.favoritedBy.has(userId)) {
+    file.favoritedBy.delete(userId);
+  }
+
   syncRemoveFile(fileId, userId);
 }
 

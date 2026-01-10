@@ -3,11 +3,11 @@ import FileItem from '../file/FileItem';
 import LoadingIndicator from './LoadingIndicator';
 import '../dashboard_style/FileList.css';
 
-const FileList = ({ files, isLoading }) => {
+const FileList = ({ files, isLoading, title }) => {
   return (
     <div className="file-list-container">
       {isLoading && <LoadingIndicator />}
-      <h2>My Files</h2>
+      <h2>{title || "My Files"}</h2>
       
       {!isLoading && !files?.length ? (
         <p>No files to display.</p>

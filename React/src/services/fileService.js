@@ -1,4 +1,5 @@
 import { getToken } from './auth';
+import { getUserByUsername } from './userService';
 
 const API_URL = '/api';
 
@@ -43,9 +44,6 @@ export const createFile = async (fileData) => {
       const errorText = await response.text();
       throw new Error(`Failed to create file: ${response.status} - ${errorText}`);
     }
-
-    // The backend sends 201 Created but no json body for this request.
-    // Return a success indicator instead of trying to parse JSON.
     return { success: true };
   } catch (error) {
     console.error('Error creating file:', error);
@@ -72,6 +70,31 @@ export const getFile = async (fileId) => {
     return file;
   } catch (error) {
     console.error(`Error fetching file ${fileId}:`, error);
+    throw error;
+  }
+};
+
+export const addFilePermissions = async (fileId, userId, permissions) => {
+  try {
+    const token = getToken();
+    if (!token) throw new Error('No token found');
+    
+    const response = await fetch(`${API_URL}/files/${fileId}/permissions`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${token}`,
+      },
+      body: JSON.stringify({ pId: userId, permissions }),
+    });
+
+    if (!response.ok) {
+      const error = new Error('Failed to add permissions');
+      error.status = response.status;
+      throw error;
+    }
+  } catch (error) {
+    console.error('Error adding permissions:', error);
     throw error;
   }
 };
@@ -176,8 +199,26 @@ export const getFavorites = async () => {
 };
 
 export const getSharedWithMe = async () => {
-  // Placeholder until API is ready
-  return getRootFiles();
+  try {
+    const token = getToken();
+    if (!token) throw new Error('No token found');
+
+    const response = await fetch(`${API_URL}/files?view=shared`, {
+      headers: {
+        'Authorization': `Bearer ${token}`,
+      },
+    });
+
+    if (!response.ok) {
+      throw new Error('Failed to fetch shared files');
+    }
+
+    const files = await response.json();
+    return files;
+  } catch (error) {
+    console.error('Error fetching shared files:', error);
+    throw error;
+  }
 };
 
 export const getRecent = async () => {
@@ -206,4 +247,53 @@ export const getRecent = async () => {
 export const getTrash = async () => {
   // Placeholder until API is ready
   return getRootFiles();
+};
+
+export const searchFiles = async (query) => {
+  try {
+    const token = getToken();
+    if (!token) throw new Error('No token found');
+
+    const response = await fetch(`${API_URL}/search/${encodeURIComponent(query)}`, {
+      headers: {
+        'Authorization': `Bearer ${token}`,
+      },
+    });
+
+    if (!response.ok) {
+      throw new Error('Failed to search files');
+    }
+
+    return await response.json();
+  } catch (error) {
+    console.error('Error searching files:', error);
+    throw error;
+  }
+};
+
+export const shareFile = async (fileId, username, permissions) => {
+  try {
+    const token = getToken();
+    if (!token) throw new Error('No token found');
+    const data = await getUserByUsername(username);
+    if (!data) {
+      throw new Error('User not found');
+    }
+    const userId = data.id;
+    const response = await fetch(`${API_URL}/files/${fileId}/permissions/${userId}`, {
+      method: 'PATCH',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${token}`,
+      },
+      body: JSON.stringify({ permissions }),
+    });
+
+    if (!response.ok) {
+      throw new Error('Failed to share file');
+    }
+  } catch (error) {
+    console.error('Error sharing file:', error);
+    throw error;
+  }
 };

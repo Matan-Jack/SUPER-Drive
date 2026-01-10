@@ -1,0 +1,47 @@
+import { useState } from 'react';
+import { shareFile, addFilePermissions } from '../../../services/fileService';
+import { getUserByUsername } from '../../../services/userService';
+
+const useShareLogic = () => {
+  const [shareModalState, setShareModalState] = useState({ isOpen: false, file: null });
+
+  const handleShareClick = (file) => {
+    setShareModalState({ isOpen: true, file });
+  };
+
+  const handleShareConfirm = async (fileId, username, permissionRole) => {
+    const permissions = permissionRole === 'editor' ? ['read', 'write'] : ['read'];
+    try {
+      const user = await getUserByUsername(username);
+      
+      try {
+        // Try to create new permissions (POST)
+        await addFilePermissions(fileId, user.id, permissions);
+      } catch (error) {
+        // If user already has permissions (400), update them using PATCH via shareFile
+        if (error.status === 400) {
+          await shareFile(fileId, username, permissions);
+        } else {
+          throw error;
+        }
+      }
+      setShareModalState({ isOpen: false, file: null });
+    } catch (error) {
+      console.error("Failed to share file:", error);
+      alert("Failed to share file. Please try again.");
+    }
+  };
+
+  const handleShareCancel = () => {
+    setShareModalState({ isOpen: false, file: null });
+  };
+
+  return {
+    shareModalState,
+    handleShareClick,
+    handleShareConfirm,
+    handleShareCancel,
+  };
+};
+
+export default useShareLogic;

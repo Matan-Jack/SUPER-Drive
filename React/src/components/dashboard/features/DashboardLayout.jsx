@@ -6,7 +6,21 @@ import Breadcrumbs from './Breadcrumbs';
 import '../dashboard_style/DashboardLayout.css';
 
 const DashboardLayout = ({ children }) => {
-  const { user, navigateBreadcrumb, path, navigateRoot } = useDashboard();
+  const { user, navigateBreadcrumb, path, navigateRoot, viewTitle, loadFavorites, loadRecent, loadShared, refreshView } = useDashboard();
+
+  const handleNavigateRoot = () => {
+    if (viewTitle === "Favorites") {
+      loadFavorites();
+    } else if (viewTitle === "Recent Files") {
+      loadRecent();
+    } else if (viewTitle === "Shared with me") {
+      loadShared();
+    } else if (viewTitle && viewTitle.startsWith("Results for")) {
+      refreshView();
+    } else {
+      navigateRoot();
+    }
+  };
 
   return (
     <div className="dashboard-layout">
@@ -17,7 +31,8 @@ const DashboardLayout = ({ children }) => {
           <Breadcrumbs 
             path={path} 
             onNavigate={navigateBreadcrumb}
-            onNavigateRoot={navigateRoot}
+            onNavigateRoot={handleNavigateRoot}
+            viewTitle={viewTitle}
           />
           {children}
         </main>

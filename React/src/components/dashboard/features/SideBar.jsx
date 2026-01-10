@@ -9,7 +9,7 @@ const SideBar = ({ user }) => {
   const [pfpImage, setPfpImage] = useState(null);
   
   // 1. Get navigateRoot from the context (this resets view to My Drive)
-  const { navigateRoot, loadFavorites, loadRecent } = useDashboard(); 
+  const { navigateRoot, loadFavorites, loadRecent, loadShared, viewTitle } = useDashboard(); 
 
   useEffect(() => {
     let objectUrl = null; // To store the object URL for cleanup
@@ -80,7 +80,7 @@ const SideBar = ({ user }) => {
         <ul>
           <li>
             <button 
-              className='nav-button'
+              className={`nav-button ${(!["Recent Files", "Shared with me", "Favorites"].includes(viewTitle) && !viewTitle?.startsWith("Results for")) ? 'active' : ''}`}
               onClick={navigateRoot}
             >
               <FaHome className="sidebar-icon" /> My Drive
@@ -89,7 +89,7 @@ const SideBar = ({ user }) => {
           {/* Other buttons remain placeholders for now */}
           <li>
             <button 
-              className='nav-button'
+              className={`nav-button ${viewTitle === 'Recent Files' ? 'active' : ''}`}
               onClick={loadRecent}
             >
               <FaRegClock className="sidebar-icon" /> Recent
@@ -97,15 +97,15 @@ const SideBar = ({ user }) => {
           </li>
           <li>
             <button 
-              className='nav-button'
-              onClick={() => console.log("Navigate to Shared (not implemented)")}
+              className={`nav-button ${viewTitle === 'Shared with me' ? 'active' : ''}`}
+              onClick={loadShared}
             >
               <FaUsers className="sidebar-icon" /> Shared With Me
             </button>
           </li>
           <li>
             <button 
-              className='nav-button'
+              className={`nav-button ${viewTitle === 'Favorites' ? 'active' : ''}`}
               onClick={loadFavorites}
             >
               <FaStar className="sidebar-icon" /> Favorites

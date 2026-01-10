@@ -232,7 +232,7 @@ function nodeExists(nodeId) {
 
 async function searchPattern(pattern) {
   const nameMatchIds = Array.from(fs.nodes.values())
-    .filter(node => node.name.includes(pattern))
+    .filter(node => node.name.toLowerCase().includes(pattern.toLowerCase()))
     .map(node => node.id);
 
   let contentMatchIds = [];

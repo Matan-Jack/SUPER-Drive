@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import ReactDOM from 'react-dom';
 import { useDashboard } from '../dashboard/context/DashboardContext';
 import { getFile } from '../../services/fileService';
@@ -8,7 +8,8 @@ import { FaRegEye, FaBook } from 'react-icons/fa';
 const FileViewerModal = () => {
   const { 
     editorState, resolveEditor, cancelEditor,
-    shareModalState, handleShareConfirm, handleShareCancel 
+    shareModalState, handleShareConfirm, handleShareCancel,
+    user
   } = useDashboard();
 
   // Editor State
@@ -61,6 +62,13 @@ const FileViewerModal = () => {
       setSharePermission('viewer');
     }
   }, [shareModalState.isOpen]);
+
+  const canEdit = useMemo(() => {
+    if (!editorState.data || !user) return false;
+    if (editorState.data.ownerId === user.id) return true;
+    const perms = editorState.data.permissions?.[user.id];
+    return Array.isArray(perms) && perms.includes('write');
+  }, [editorState.data, user]);
 
   if (!editorState.isOpen && !shareModalState.isOpen) {
     return null;
@@ -179,7 +187,7 @@ const FileViewerModal = () => {
       >
         <div className="file-viewer-modal-header">
           <h2>{isShareMode ? `Share "${currentFile.name}"` : name}</h2>
-          {!isShareMode && mode === 'view' && editorState.data.type !== 'image' && (
+          {!isShareMode && mode === 'view' && editorState.data.type !== 'image' && canEdit && (
             <button onClick={() => setMode('edit')} className="edit-button">Edit ✏️</button>
           )}
           {!isShareMode && mode === 'edit' && (

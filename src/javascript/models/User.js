@@ -41,6 +41,12 @@ class User {
      * @type {Set<string>}
      */
     this.shared = new Set();
+
+    /**
+     * A set of file IDs that the user has moved to the trash.
+     * @type {Set<string>}
+     */
+    this.trashed = new Set();
   }
 }
 

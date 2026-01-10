@@ -20,6 +20,7 @@ services:
       dockerfile: Dockerfile.javascript
     ports:
       - "3000:3000"
+    command: ["node", "server.js", "3000", "8080", "server"]
     env_file:
       - .env
     depends_on:
@@ -47,6 +48,18 @@ services:
       - server
     stdin_open: true
     tty: true
+
+  # --------------------------------
+  # React Client (UI)
+  # --------------------------------
+  client-react:
+    build:
+      context: .
+      dockerfile: Dockerfile.react
+    ports:
+      - "80:80"
+    depends_on:
+      - web-server
 
   # --------------------------------
   # Tests

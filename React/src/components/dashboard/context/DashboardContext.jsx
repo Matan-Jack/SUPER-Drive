@@ -2,7 +2,7 @@ import React, { createContext, useContext } from 'react';
 import useFileLogic from '../hooks/useFileLogic';
 import useEditorLogic from '../hooks/useEditorLogic';
 import useNamePromptLogic from '../hooks/useNamePromptLogic';
-import { getFile, patchFile } from '../../../services/fileService';
+import { getFile, patchFile, deleteFile } from '../../../services/fileService';
 
 const DashboardContext = createContext(null);
 
@@ -85,6 +85,45 @@ export const DashboardProvider = ({ children, user }) => {
     }
   };
 
+  const handleMoveToTrash = async (fileId) => {
+    try {
+      await patchFile(fileId, { trashed: true });
+      refreshView();
+    } catch (error) {
+      console.error("Failed to move file to trash", error);
+    }
+  };
+
+  const handleRestoreFromTrash = async (fileId) => {
+    try {
+      await patchFile(fileId, { trashed: false });
+      refreshView();
+    } catch (error) {
+      console.error("Failed to restore file from trash", error);
+    }
+  };
+
+  const handleDeleteForever = async (fileId) => {
+    try {
+      await deleteFile(fileId);
+      refreshView();
+    } catch (error) {
+      console.error("Failed to delete file forever", error);
+    }
+  };
+
+  const handleEmptyTrash = async () => {
+    if (!fileLogic.files || fileLogic.files.length === 0) return;
+    
+    if (window.confirm(`Are you sure you want to permanently delete all ${fileLogic.files.length} items in the Trash?`)) {
+      // Iterate and delete one by one as requested
+      for (const file of fileLogic.files) {
+        await deleteFile(file.id);
+      }
+      refreshView();
+    }
+  };
+
   // --- Construct Context ---
   const contextValue = {
     user,
@@ -96,6 +135,10 @@ export const DashboardProvider = ({ children, user }) => {
     handleFileUpdate,
     handleFileRename,
     handleToggleFavorite,
+    handleMoveToTrash,
+    handleRestoreFromTrash,
+    handleDeleteForever,
+    handleEmptyTrash,
   };
 
   return (

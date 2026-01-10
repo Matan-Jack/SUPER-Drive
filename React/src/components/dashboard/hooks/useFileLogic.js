@@ -3,6 +3,7 @@ import {
   getRootFiles, 
   getFavorites,
   getRecent,
+  getTrash,
   getFile, 
   deleteFile as deleteFileService, 
   moveFile as moveFileService 
@@ -18,6 +19,7 @@ const useFileLogic = () => {
   const [currentFolderId, setCurrentFolderId] = useState(null); // null = Root
   const [path, setPath] = useState([]); // Breadcrumbs: [{ id, name }]
   const [isLoading, setIsLoading] = useState(false);
+  const [viewMode, setViewMode] = useState('files'); // 'files', 'favorites', 'recent', 'trash'
   const customRefresherRef = useRef(null); // add ref to notify custom refresher changes
 
   // Action State (Move/Picker)
@@ -50,6 +52,7 @@ const useFileLogic = () => {
       }
       setFiles(Array.isArray(data) ? data : []); // Safety check
       setCurrentFolderId(folderId);
+      setViewMode('files');
     } catch (error) {
       console.error('Failed to fetch files:', error);
       setFiles([]);
@@ -75,6 +78,7 @@ const useFileLogic = () => {
       const data = await getFavorites();
       injectFiles(data);
       customRefresherRef.current = loadFavorites;
+      setViewMode('favorites');
     } catch (error) {
       console.error('Failed to load favorites:', error);
     } finally {
@@ -89,8 +93,23 @@ const useFileLogic = () => {
       const recentFiles = data.slice(0, 15);
       injectFiles(recentFiles);
       customRefresherRef.current = loadRecent;
+      setViewMode('recent');
     } catch (error) {
       console.error('Failed to load recent files:', error);
+    } finally {
+      setIsLoading(false);
+    }
+  }, [injectFiles]);
+
+  const loadTrash = useCallback(async () => {
+    setIsLoading(true);
+    try {
+      const data = await getTrash();
+      injectFiles(data);
+      customRefresherRef.current = loadTrash;
+      setViewMode('trash');
+    } catch (error) {
+      console.error('Failed to load trash files:', error);
     } finally {
       setIsLoading(false);
     }
@@ -182,6 +201,7 @@ const useFileLogic = () => {
     path,
     currentFolderId,
     isLoading,
+    viewMode,
     
     // Navigation
     enterFolder,
@@ -191,6 +211,7 @@ const useFileLogic = () => {
     injectFiles,
     loadFavorites,
     loadRecent,
+    loadTrash,
 
     // Actions
     deleteFile,
@@ -202,7 +223,7 @@ const useFileLogic = () => {
     moveFileDirectly,
   }), [
     files, path, currentFolderId, isLoading,
-    enterFolder, navigateBreadcrumb, navigateRoot, refreshView, injectFiles, loadFavorites, loadRecent,
+    viewMode, enterFolder, navigateBreadcrumb, navigateRoot, refreshView, injectFiles, loadFavorites, loadRecent, loadTrash,
     deleteFile, isPickerOpen, fileToMove, handleMoveFile, confirmMove, cancelMove, moveFileDirectly
   ]);
 };

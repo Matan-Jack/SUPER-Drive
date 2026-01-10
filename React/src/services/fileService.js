@@ -204,6 +204,24 @@ export const getRecent = async () => {
 };
 
 export const getTrash = async () => {
-  // Placeholder until API is ready
-  return getRootFiles();
+  try {
+    const token = getToken();
+    if (!token) throw new Error('No token found');
+
+    const response = await fetch(`${API_URL}/files?view=trash`, {
+      headers: {
+        'Authorization': `Bearer ${token}`,
+      },
+    });
+
+    if (!response.ok) {
+      throw new Error('Failed to fetch trash files');
+    }
+
+    const files = await response.json();
+    return files;
+  } catch (error) {
+    console.error('Error fetching trash files:', error);
+    throw error;
+  }
 };

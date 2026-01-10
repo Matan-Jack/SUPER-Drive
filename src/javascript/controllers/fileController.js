@@ -2,7 +2,7 @@
 const fileServices = require('../services/fileServices');
 const userServices = require('../services/userServices');
 const { validateAndParseImageDataUrl } = require('../services/validationService');
-const { checkPermissions } = require('../services/permissionsServices');
+const { checkPermissions, deletePermissions } = require('../services/permissionsServices');
 
 
 /**
@@ -15,7 +15,7 @@ async function getFiles(req, res) {
   const { view } = req.query;
   let files;
   try {
-    const validViews = ['favorite', 'recent', 'home', 'shared', undefined];
+    const validViews = ['favorite', 'recent', 'home', 'shared', 'trash', undefined];
     if (view && !validViews.includes(view)) {
       return res.status(400).json({ error: 'Invalid view parameter.' });
     }
@@ -28,6 +28,9 @@ async function getFiles(req, res) {
         break;
       case 'shared':
         files = fileServices.getSharedFiles(userId);
+        break;
+      case 'trash':
+        files = fileServices.getTrashedFiles(userId);
         break;
       default:
         files = fileServices.getTopLevelFiles(userId);
@@ -58,7 +61,7 @@ async function getNode(req, res) {
     userServices.recordRecent(userId, nodeId);
     if (node.type === 'dir') {
       // Parse the files to json objects
-      const children = fileServices.getChildren(nodeId).map(child => fileServices.parseFileToJson(child));
+      const children = fileServices.getChildren(nodeId, userId).map(child => fileServices.parseFileToJson(child));
       return res.status(200).json({ ...node, children });
     }
     if (node.type === 'file' || node.type === 'image') {
@@ -114,7 +117,7 @@ async function createNode(req, res) {
 
 
 /**
- * Updates a node (name, parent, content, or favorite status).
+ * Updates a node (name, parent, content, favorite status or trash).
  */
 async function updateNode(req, res) {
   const userId = req.user.userId;
@@ -122,7 +125,7 @@ async function updateNode(req, res) {
 
   try {
     const { id: nodeId } = req.params;
-    const { name, parentId, content, favorited } = req.body;
+    const { name, parentId, content, favorited, trashed } = req.body;
 
     if (!fileServices.nodeExists(nodeId)) {
       return res.status(404).json({ error: 'Node not found' });
@@ -132,6 +135,9 @@ async function updateNode(req, res) {
     }
     if (favorited !== undefined) {
       fileServices.toggleFavorite(nodeId, userId);
+    }
+    if (trashed !== undefined) {
+      fileServices.setTrashed(nodeId, userId, trashed);
     }
     const updates = {};
     if (name !== undefined) updates.name = name;
@@ -169,10 +175,13 @@ async function deleteNode(req, res) {
     if (!fileServices.nodeExists(nodeId)) {
       return res.status(404).json({ error: 'Node not found' });
     }
-    if (fileServices.getNodeById(nodeId).ownerId !== userId) {
-      return res.status(403).json({ error: 'Forbidden: You do not have permission to delete this node.' });
+    const node = fileServices.getNodeById(nodeId);
+    if (node.ownerId === userId) {
+      await fileServices.deleteNode(nodeId);
+    } else {
+      deletePermissions(nodeId, userId);
+      userServices.removeFromTrash(userId, nodeId);
     }
-    await fileServices.deleteNode(nodeId);
     res.status(204).send();
   } catch (error) {
     res.status(500).json({ error: 'Failed to delete node', message: error.message });

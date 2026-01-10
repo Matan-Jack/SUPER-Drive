@@ -1,12 +1,12 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { FaStar, FaTrash, FaEllipsisV } from 'react-icons/fa';
+import { FaStar, FaTrash, FaEllipsisV, FaTrashRestore, FaTimes } from 'react-icons/fa';
 import { useFileStrategy } from './useFileStrategy';
 import { useDashboard } from '../context/DashboardContext';
 import './FileItem.css';
 
 const FileItem = ({ file }) => {
   const strategy = useFileStrategy(file);
-  const { moveFileDirectly, handleToggleFavorite, user } = useDashboard();
+  const { moveFileDirectly, handleToggleFavorite, handleMoveToTrash, handleRestoreFromTrash, handleDeleteForever, user } = useDashboard();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isDragOver, setIsDragOver] = useState(false);
   const menuRef = useRef(null);
@@ -25,7 +25,19 @@ const FileItem = ({ file }) => {
 
   const handleTrashClick = (e) => {
     e.stopPropagation();
-    console.log("Trash clicked");
+    handleMoveToTrash(file.id);
+  };
+
+  const handleRestoreClick = (e) => {
+    e.stopPropagation();
+    handleRestoreFromTrash(file.id);
+  };
+
+  const handleDeleteForeverClick = (e) => {
+    e.stopPropagation();
+    if (window.confirm(`Are you sure you want to permanently delete "${file.name}"?`)) {
+      handleDeleteForever(file.id);
+    }
   };
 
   useEffect(() => {
@@ -82,11 +94,24 @@ const FileItem = ({ file }) => {
     >
       <div className="file-actions">
         <div className="actions-left">
-          <button className="action-btn trash-btn" onClick={handleTrashClick}><FaTrash /></button>
+          {file.trashed ? (
+            <>
+              <button className="action-btn restore-btn" onClick={handleRestoreClick} title="Restore">
+                <FaTrashRestore />
+              </button>
+              <button className="action-btn delete-forever-btn" onClick={handleDeleteForeverClick} title="Delete Forever" style={{ color: 'red' }}>
+                <FaTimes />
+              </button>
+            </>
+          ) : (
+            <button className="action-btn trash-btn" onClick={handleTrashClick} title="Move to Trash">
+              <FaTrash />
+            </button>
+          )}
         </div>
         <div className="actions-right" ref={menuRef}>
-          <button className={`action-btn star-btn ${isFavorited ? 'favorited' : ''}`} onClick={handleStarClick}><FaStar /></button>
-          <button className="action-btn menu-btn" onClick={handleMenuClick}><FaEllipsisV /></button>
+          {!file.trashed && <button className={`action-btn star-btn ${isFavorited ? 'favorited' : ''}`} onClick={handleStarClick}><FaStar /></button>}
+          {!file.trashed && <button className="action-btn menu-btn" onClick={handleMenuClick}><FaEllipsisV /></button>}
           {isMenuOpen && (
             <div className="file-item-menu">
               {strategy.menuItems.map((item, index) => (

@@ -25,6 +25,7 @@ class BaseNode {
     // Permissions will be handled in Phase 2, but the structure is here.
     // Maps a userID to an array of permissions: [canRead, canWrite]
     this.permissions = new Map();
+    this.trashed = false;
   }
 }
 

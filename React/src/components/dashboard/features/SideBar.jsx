@@ -9,7 +9,7 @@ const SideBar = ({ user }) => {
   const [pfpImage, setPfpImage] = useState(null);
   
   // 1. Get navigateRoot from the context (this resets view to My Drive)
-  const { navigateRoot, loadFavorites, loadRecent } = useDashboard(); 
+  const { navigateRoot, loadFavorites, loadRecent, loadTrash, viewMode, handleEmptyTrash } = useDashboard(); 
 
   useEffect(() => {
     let objectUrl = null; // To store the object URL for cleanup
@@ -114,12 +114,21 @@ const SideBar = ({ user }) => {
           <li>
             <button 
               className='nav-button'
-              onClick={() => console.log("Navigate to Trash (not implemented)")}
+              onClick={loadTrash}
             >
               <FaTrash className="sidebar-icon" /> Trash
             </button>
           </li>
         </ul>
+
+        {/* Show Empty Trash button only when in Trash view */}
+        {viewMode === 'trash' && (
+          <div style={{ marginTop: '20px', padding: '0 10px' }}>
+            <button className="primary-btn" style={{ width: '100%', backgroundColor: '#dc3545' }} onClick={handleEmptyTrash}>
+              Empty Trash
+            </button>
+          </div>
+        )}
       </nav>
     </div>
   );

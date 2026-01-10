@@ -1,26 +1,37 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import ReactDOM from 'react-dom';
 import { useDashboard } from '../dashboard/context/DashboardContext';
 import { getFile } from '../../services/fileService';
 import './FileViewerModal.css';
+import { FaRegEye, FaBook, FaTrash } from 'react-icons/fa';
 
 const FileViewerModal = () => {
-  const { editorState, resolveEditor, cancelEditor } = useDashboard();
+  const { 
+    editorState, resolveEditor, cancelEditor,
+    shareModalState, handleShareConfirm, handleShareCancel,
+    user
+  } = useDashboard();
+
+  // Editor State
   const [name, setName] = useState('');
   const [content, setContent] = useState('');
   const [originalData, setOriginalData] = useState(null);
   const [mode, setMode] = useState('view');
   const [isLoading, setIsLoading] = useState(false);
 
+  // Share State
+  const [shareUsername, setShareUsername] = useState('');
+  const [sharePermission, setSharePermission] = useState('viewer');
+
   useEffect(() => {
-    if (editorState.data) {
+    if (editorState.isOpen && editorState.data) {
       const initialData = {
         name: editorState.data.name || '',
         content: editorState.data.content,
       };
       
       setName(initialData.name);
-      setMode(editorState.viewMode);
+      setMode(editorState.viewTitle);
 
       if (initialData.content !== undefined) {
         setContent(initialData.content);
@@ -42,18 +53,36 @@ const FileViewerModal = () => {
         fetchContent();
       }
     }
-  }, [editorState.data, editorState.viewMode]);
+  }, [editorState.data, editorState.viewTitle, editorState.isOpen]);
 
-  if (!editorState.isOpen) {
+  // Reset share form when opening share modal
+  useEffect(() => {
+    if (shareModalState.isOpen) {
+      setShareUsername('');
+      setSharePermission('viewer');
+    }
+  }, [shareModalState.isOpen]);
+
+  const canEdit = useMemo(() => {
+    if (!editorState.data || !user) return false;
+    if (editorState.data.ownerId === user.id) return true;
+    const perms = editorState.data.permissions?.[user.id];
+    return Array.isArray(perms) && perms.includes('write');
+  }, [editorState.data, user]);
+
+  if (!editorState.isOpen && !shareModalState.isOpen) {
     return null;
   }
+
+  const isShareMode = shareModalState.isOpen;
+  const currentFile = isShareMode ? shareModalState.file : editorState.data;
 
   const handleSave = () => {
     resolveEditor({ name, content });
   };
 
   const handleCancel = () => {
-    if (mode === 'edit' && editorState.viewMode === 'view') {
+    if (mode === 'edit' && editorState.viewTitle === 'view') {
       setName(originalData.name);
       setContent(originalData.content);
       setMode('view');
@@ -62,7 +91,57 @@ const FileViewerModal = () => {
     }
   };
 
+  const onShareSubmit = () => {
+    if (shareUsername.trim()) {
+      handleShareConfirm(currentFile.id, shareUsername, sharePermission);
+    }
+  };
+
   const renderBody = () => {
+    if (isShareMode) {
+      return (
+        <div className="file-viewer-modal-body">
+          <div className="form-group">
+            <label>Username to share with</label>
+            <input
+              type="text"
+              value={shareUsername}
+              onChange={(e) => setShareUsername(e.target.value)}
+              placeholder="Enter username"
+              autoFocus
+            />
+          </div>
+          <div className="form-group">
+            <label>Permission</label>
+            <div className="permission-options">
+              <button 
+                className={`permission-card ${sharePermission === 'editor' ? 'selected' : ''}`}
+                onClick={() => setSharePermission('editor')}
+              >
+                <FaBook size={18} />
+                <span>Editor</span>
+              </button>
+              <button 
+                className={`permission-card ${sharePermission === 'viewer' ? 'selected' : ''}`}
+                onClick={() => setSharePermission('viewer')}
+              >
+                <FaRegEye size={18} />
+                <span>Viewer</span>
+              </button>
+              <button 
+                className={`permission-card ${sharePermission === 'remove' ? 'selected' : ''}`}
+                onClick={() => setSharePermission('remove')}
+                style={sharePermission === 'remove' ? { borderColor: '#dc3545', color: '#dc3545', backgroundColor: '#fff5f5' } : {}}
+              >
+                <FaTrash size={18} />
+                <span>Remove</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
     if (isLoading) {
       return <p>Loading...</p>;
     }
@@ -108,14 +187,18 @@ const FileViewerModal = () => {
   };
 
   return ReactDOM.createPortal(
-    <div className="file-viewer-modal-overlay" onClick={handleCancel}>
-      <div className="file-viewer-modal-window" onClick={(e) => e.stopPropagation()}>
+    <div className="file-viewer-modal-overlay" onClick={isShareMode ? handleShareCancel : handleCancel}>
+      <div 
+        className="file-viewer-modal-window" 
+        onClick={(e) => e.stopPropagation()}
+        style={isShareMode ? { maxWidth: '450px' } : {}}
+      >
         <div className="file-viewer-modal-header">
-          <h2>{name}</h2>
-          {mode === 'view' && editorState.data.type !== 'image' && (
+          <h2>{isShareMode ? `Share "${currentFile.name}"` : name}</h2>
+          {!isShareMode && mode === 'view' && editorState.data.type !== 'image' && canEdit && (
             <button onClick={() => setMode('edit')} className="edit-button">Edit ✏️</button>
           )}
-          {mode === 'edit' && (
+          {!isShareMode && mode === 'edit' && (
             <span className="editing-label">Editing...</span>
           )}
         </div>
@@ -123,7 +206,12 @@ const FileViewerModal = () => {
         {renderBody()}
 
         <div className="file-viewer-modal-footer">
-          {mode === 'view' ? (
+          {isShareMode ? (
+            <>
+              <button onClick={handleShareCancel}>Cancel</button>
+              <button onClick={onShareSubmit} className="save-button" disabled={!shareUsername.trim()}>Share</button>
+            </>
+          ) : mode === 'view' ? (
             <button onClick={cancelEditor}>Close</button>
           ) : (
             <>

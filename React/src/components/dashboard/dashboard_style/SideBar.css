@@ -75,9 +75,9 @@
 }
 
 .nav-button.active {
-  background-color: var(--color-bg-hover);
-  color: var(--color-primary);;
-  font-weight: 600;
+  background-color: var(--color-bg-muted);
+  color: var(--color-primary);
+  font-weight: bold;
 }
 
 .nav-button:focus-visible {

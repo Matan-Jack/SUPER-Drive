@@ -2,6 +2,7 @@ import React, { createContext, useContext } from 'react';
 import useFileLogic from '../hooks/useFileLogic';
 import useEditorLogic from '../hooks/useEditorLogic';
 import useNamePromptLogic from '../hooks/useNamePromptLogic';
+import useShareLogic from '../hooks/useShareLogic';
 import { getFile, patchFile, deleteFile } from '../../../services/fileService';
 
 const DashboardContext = createContext(null);
@@ -12,6 +13,7 @@ export const DashboardProvider = ({ children, user }) => {
   const fileLogic = useFileLogic();
   const editorLogic = useEditorLogic();
   const namePromptLogic = useNamePromptLogic();
+  const shareLogic = useShareLogic();
 
   // Helper: we need this internally for the wrapper functions below
   const { refreshView } = fileLogic; 
@@ -32,10 +34,14 @@ export const DashboardProvider = ({ children, user }) => {
       }
     }
 
+    const isOwner = user && file.ownerId === user.id;
+    const hasWritePermission = user && file.permissions && file.permissions[user.id] && file.permissions[user.id].includes('write');
+    const canEdit = isOwner || hasWritePermission;
+
     // Open Editor Modal
     const result = await editorLogic.promptEditor({
       data: { ...file, content: originalContent },
-      initialMode: 'view',
+      initialMode: canEdit ? 'edit' : 'view',
     });
 
     if (!result) return;
@@ -60,6 +66,15 @@ export const DashboardProvider = ({ children, user }) => {
     }
   };
 
+  const handleToggleFavorite = async (fileId) => {
+    try {
+      await patchFile(fileId, { favorited: 1 });
+      refreshView();
+    } catch (error) {
+      console.error("Failed to toggle favorite status", error);
+    }
+  };
+
   const handleFileRename = async (file) => {
     const result = await namePromptLogic.promptForName({
       title: 'Rename File',
@@ -76,14 +91,6 @@ export const DashboardProvider = ({ children, user }) => {
     }
   };
 
-  const handleToggleFavorite = async (fileId) => {
-    try {
-      await patchFile(fileId, { favorited: 1 });
-      refreshView();
-    } catch (error) {
-      console.error("Failed to toggle favorite status", error);
-    }
-  };
 
   const handleMoveToTrash = async (fileId) => {
     try {
@@ -132,6 +139,7 @@ export const DashboardProvider = ({ children, user }) => {
     ...fileLogic,     
     ...editorLogic,
     ...namePromptLogic,
+    ...shareLogic,
     handleFileUpdate,
     handleFileRename,
     handleToggleFavorite,

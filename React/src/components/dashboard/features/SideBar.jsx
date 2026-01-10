@@ -9,7 +9,10 @@ const SideBar = ({ user }) => {
   const [pfpImage, setPfpImage] = useState(null);
   
   // 1. Get navigateRoot from the context (this resets view to My Drive)
-  const { navigateRoot, loadFavorites, loadRecent, loadTrash, viewMode, handleEmptyTrash } = useDashboard(); 
+  const { navigateRoot, loadFavorites, loadRecent, loadTrash, handleEmptyTrash, loadShared, viewTitle, currentFolderId, currentFolderOwnerId } = useDashboard(); 
+
+  // Check if we are inside a folder that belongs to someone else
+  const isSharedFolder = currentFolderId && currentFolderOwnerId && currentFolderOwnerId !== user.id;
 
   useEffect(() => {
     let objectUrl = null; // To store the object URL for cleanup
@@ -74,13 +77,15 @@ const SideBar = ({ user }) => {
         <span>Hello, {user.name}</span>
       </div>
 
-      <NewButton />
+      <div style={isSharedFolder ? { opacity: 0.3, pointerEvents: 'none', filter: 'grayscale(100%)' } : {}}>
+        <NewButton />
+      </div>
 
       <nav className="navigation">
         <ul>
           <li>
             <button 
-              className='nav-button'
+              className={`nav-button ${(!["Recent Files", "Shared with me", "Favorites", "trash"].includes(viewTitle) && !viewTitle?.startsWith("Results for")) ? 'active' : ''}`}
               onClick={navigateRoot}
             >
               <FaHome className="sidebar-icon" /> My Drive
@@ -89,7 +94,7 @@ const SideBar = ({ user }) => {
           {/* Other buttons remain placeholders for now */}
           <li>
             <button 
-              className='nav-button'
+              className={`nav-button ${viewTitle === 'Recent Files' ? 'active' : ''}`}
               onClick={loadRecent}
             >
               <FaRegClock className="sidebar-icon" /> Recent
@@ -97,15 +102,15 @@ const SideBar = ({ user }) => {
           </li>
           <li>
             <button 
-              className='nav-button'
-              onClick={() => console.log("Navigate to Shared (not implemented)")}
+              className={`nav-button ${viewTitle === 'Shared with me' ? 'active' : ''}`}
+              onClick={loadShared}
             >
               <FaUsers className="sidebar-icon" /> Shared With Me
             </button>
           </li>
           <li>
             <button 
-              className='nav-button'
+              className={`nav-button ${viewTitle === 'Favorites' ? 'active' : ''}`}
               onClick={loadFavorites}
             >
               <FaStar className="sidebar-icon" /> Favorites
@@ -122,7 +127,7 @@ const SideBar = ({ user }) => {
         </ul>
 
         {/* Show Empty Trash button only when in Trash view */}
-        {viewMode === 'trash' && (
+        {viewTitle === 'trash' && (
           <div style={{ marginTop: '20px', padding: '0 10px' }}>
             <button className="primary-btn" style={{ width: '100%', backgroundColor: '#dc3545' }} onClick={handleEmptyTrash}>
               Empty Trash

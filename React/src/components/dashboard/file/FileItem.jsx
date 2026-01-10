@@ -1,17 +1,25 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { FaStar, FaTrash, FaEllipsisV, FaTrashRestore, FaTimes } from 'react-icons/fa';
+import { FaStar, FaTrash, FaEllipsisV, FaTrashRestore, FaTimes, FaShareAlt } from 'react-icons/fa';
 import { useFileStrategy } from './useFileStrategy';
 import { useDashboard } from '../context/DashboardContext';
 import './FileItem.css';
 
 const FileItem = ({ file }) => {
   const strategy = useFileStrategy(file);
-  const { moveFileDirectly, handleToggleFavorite, handleMoveToTrash, handleRestoreFromTrash, handleDeleteForever, user } = useDashboard();
+  const { moveFileDirectly, handleToggleFavorite,handleMoveToTrash, handleRestoreFromTrash, handleDeleteForever, user, handleShareClick, currentFolderId } = useDashboard();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isDragOver, setIsDragOver] = useState(false);
   const menuRef = useRef(null);
 
   const isFavorited = file.favoritedBy && user && file.favoritedBy.includes(user.id);
+  
+  const isOwner = user && file.ownerId === user.id;
+  const hasWritePermission = user && file.permissions && file.permissions[user.id] && file.permissions[user.id].includes('write');
+  const canEdit = isOwner || hasWritePermission;
+
+  // Disable trash if I am NOT the owner AND I am inside a folder (meaning it's a deep share)
+  // If currentFolderId is null, I am at root (My Files or Shared with Me), so I can "Unshare" (Trash).
+  const isTrashDisabled = !isOwner && currentFolderId;
 
   const handleMenuClick = (e) => {
     e.stopPropagation();
@@ -22,6 +30,7 @@ const FileItem = ({ file }) => {
     e.stopPropagation();
     handleToggleFavorite(file.id);
   };
+
 
   const handleTrashClick = (e) => {
     e.stopPropagation();
@@ -104,14 +113,29 @@ const FileItem = ({ file }) => {
               </button>
             </>
           ) : (
-            <button className="action-btn trash-btn" onClick={handleTrashClick} title="Move to Trash">
+            <button 
+              className="action-btn trash-btn" 
+              onClick={isTrashDisabled ? null : handleTrashClick} 
+              title={isTrashDisabled ? "Cannot delete shared file" : "Move to Trash"}
+              style={isTrashDisabled ? { opacity: 0.3, cursor: 'not-allowed' } : {}}
+            >
               <FaTrash />
             </button>
           )}
         </div>
         <div className="actions-right" ref={menuRef}>
           {!file.trashed && <button className={`action-btn star-btn ${isFavorited ? 'favorited' : ''}`} onClick={handleStarClick}><FaStar /></button>}
+          {canEdit && (
+            <button 
+              className="action-btn share-btn" 
+              onClick={(e) => { e.stopPropagation(); handleShareClick(file); }}
+              title="Share"
+            >
+              <FaShareAlt />
+            </button>
+          )}
           {!file.trashed && <button className="action-btn menu-btn" onClick={handleMenuClick}><FaEllipsisV /></button>}
+        
           {isMenuOpen && (
             <div className="file-item-menu">
               {strategy.menuItems.map((item, index) => (

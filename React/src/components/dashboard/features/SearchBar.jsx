@@ -4,8 +4,8 @@ import useDebouncedSearch from '../hooks/useDebouncedSearch';
 import { useDashboard } from '../context/DashboardContext';
 import '../dashboard_style/TopBar.css';
 
-const SearchBar = () => {
-  const { navigateToSearch } = useDashboard();
+const SearchBar = ({ onSearch }) => {
+  const { viewTitle, enterFolder, handleFileUpdate } = useDashboard();
   const [query, setQuery] = useState('');
   const [showSuggestions, setShowSuggestions] = useState(false);
   const searchRef = useRef(null);
@@ -17,7 +17,13 @@ const SearchBar = () => {
     setShowSuggestions(Boolean(query.trim()));
   }, [query]);
 
- 
+   // Clear search query when navigating away from search results
+  useEffect(() => {
+    if (viewTitle && !viewTitle.startsWith("Results for")) {
+      setQuery('');
+    }
+  }, [viewTitle]);
+
   useEffect(() => {
     const handleClickOutside = (e) => {
       if (searchRef.current && !searchRef.current.contains(e.target)) {
@@ -37,7 +43,7 @@ const SearchBar = () => {
 
   const handleSearchNow = () => {
     if (query.trim()) {
-      navigateToSearch(query);
+      onSearch(query);
       setShowSuggestions(false);
     }
   };
@@ -75,8 +81,11 @@ const SearchBar = () => {
                 key={item.id}
                 className="suggestion-item"
                 onClick={() => {
-                  console.log('Navigate to:', item);
-                  // TODO: navigation logic
+                  if (item.type === 'dir') {
+                    enterFolder(item);
+                  } else {
+                    handleFileUpdate(item);
+                  }
                   setQuery('');
                   setShowSuggestions(false);
                 }}

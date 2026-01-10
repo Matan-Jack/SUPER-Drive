@@ -121,3 +121,35 @@
   background-color: var(--color-disabled-bg);
   cursor: not-allowed;
 }
+
+.permission-options {
+  display: flex;
+  gap: 15px;
+  margin-top: 8px;
+}
+
+.permission-card {
+  flex: 1;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  padding: 10px;
+  border: 2px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background-color: var(--color-bg-surface);
+  cursor: pointer;
+  transition: all 0.2s ease;
+  color: var(--color-text-secondary);
+  gap: 8px;
+}
+
+.permission-card:hover {
+  border-color: var(--color-primary);
+}
+
+.permission-card.selected {
+  border-color: var(--color-primary);
+  background-color: var(--color-primary);
+  color: #fff;
+}

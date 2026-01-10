@@ -36,7 +36,11 @@ async function getFiles(req, res) {
         files = fileServices.getTopLevelFiles(userId);
         break;
     }
-    res.status(200).json(files.map(f => fileServices.parseFileToJson(f)));
+    res.status(200).json(files.map(f => {
+      const json = fileServices.parseFileToJson(f);
+      if (view === 'trash') json.trashed = true;
+      return json;
+    }));
   } catch (error) {
     res.status(500).json({ error: 'Failed to retrieve files', message: error.message });
   }

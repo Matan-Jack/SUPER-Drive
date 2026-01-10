@@ -12,6 +12,10 @@ const FileItem = ({ file }) => {
   const menuRef = useRef(null);
 
   const isFavorited = file.favoritedBy && user && file.favoritedBy.includes(user.id);
+  
+  const isOwner = user && file.ownerId === user.id;
+  const hasWritePermission = user && file.permissions && file.permissions[user.id] && file.permissions[user.id].includes('write');
+  const canEdit = isOwner || hasWritePermission;
 
   const handleMenuClick = (e) => {
     e.stopPropagation();
@@ -87,13 +91,15 @@ const FileItem = ({ file }) => {
         </div>
         <div className="actions-right" ref={menuRef}>
           <button className={`action-btn star-btn ${isFavorited ? 'favorited' : ''}`} onClick={handleStarClick}><FaStar /></button>
-          <button 
-            className="action-btn share-btn" 
-            onClick={(e) => { e.stopPropagation(); handleShareClick(file); }}
-            title="Share"
-          >
-            <FaShareAlt />
-          </button>
+          {canEdit && (
+            <button 
+              className="action-btn share-btn" 
+              onClick={(e) => { e.stopPropagation(); handleShareClick(file); }}
+              title="Share"
+            >
+              <FaShareAlt />
+            </button>
+          )}
           <button className="action-btn menu-btn" onClick={handleMenuClick}><FaEllipsisV /></button>
           {isMenuOpen && (
             <div className="file-item-menu">

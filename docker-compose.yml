@@ -57,7 +57,7 @@ services:
       context: .
       dockerfile: Dockerfile.react
     ports:
-      - "80:80"
+      - "5000:5000"
     depends_on:
       - web-server
 

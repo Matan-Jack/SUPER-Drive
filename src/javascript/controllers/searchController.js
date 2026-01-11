@@ -9,10 +9,8 @@ async function searchContent(req, res, next) {
   const { query } = req.params;
 
   const userId = req.user ? req.user.userId : null;
-  if (!userId) {
-    if (req.accepts('html')) return res.redirect('/login');
-    return res.status(401).json({ error: "Unauthorized" });
-  }
+  if (!userId) return res.status(401).json({ error: "Unauthorized" });
+
 
   // Validation
   if (!query) {

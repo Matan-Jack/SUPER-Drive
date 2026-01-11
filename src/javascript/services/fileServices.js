@@ -276,7 +276,6 @@ function setTrashed(nodeId, userId, isTrashed) {
 
 async function searchPattern(pattern) {
   const nameMatchIds = Array.from(fs.nodes.values())
-    .filter(node => node.name.includes(pattern))
     // Teammate's change: Case insensitive search + My change: Exclude trashed files
     .filter(node => node.name.toLowerCase().includes(pattern.toLowerCase()) && !node.trashed)
     .map(node => node.id);

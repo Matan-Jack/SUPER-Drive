@@ -14,8 +14,7 @@ const FileItem = ({ file }) => {
   const isFavorited = file.favoritedBy && user && file.favoritedBy.includes(user.id);
   
   const isOwner = user && file.ownerId === user.id;
-  const hasWritePermission = user && file.permissions && file.permissions[user.id] && file.permissions[user.id].includes('write');
-  const canEdit = isOwner || hasWritePermission;
+  const canEdit = isOwner || (file.canWrite === true) || (user && file.permissions && file.permissions[user.id] && file.permissions[user.id].includes('write'));
 
   // Disable trash if I am NOT the owner AND I am inside a folder (meaning it's a deep share)
   // If currentFolderId is null, I am at root (My Files or Shared with Me), so I can "Unshare" (Trash).

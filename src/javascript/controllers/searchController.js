@@ -33,7 +33,11 @@ async function searchContent(req, res, next) {
         const inTrash = user && user.trashed.has(file.id);
         return hasPermission && !inTrash && !file.trashed;
     });
-    res.status(200).json(allowedResults.map(file => parseFileToJson(file)));
+    res.status(200).json(allowedResults.map(file => {
+      const json = parseFileToJson(file);
+      json.canWrite = checkPermissions(file.id, userId, 'write');
+      return json;
+    }));
 
   } catch (err) {
     // Handle any errors that occurred in the service layer (e.g., file server issues)

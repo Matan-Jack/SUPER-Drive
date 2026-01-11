@@ -38,8 +38,8 @@ function setPermissionsHandler(req, res) {
     if (!file) {
         return res.status(404).json({ error: 'File not found' });
     }
-    if (file.ownerId !== userId) {
-        return res.status(403).json({ error: 'Forbidden: Only the owner can set permissions.' });
+    if (!permissionsServices.checkPermissions(id, userId, 'write')) {
+        return res.status(403).json({ error: 'Forbidden: You do not have permission to share this file.' });
     }
     const { pId, permissions } = req.body;
     // Check that pId and permissions are provided
@@ -78,8 +78,8 @@ function updatePermissionsHandler(req, res) {
     if (!file) {
         return res.status(404).json({ error: 'File not found' });
     }
-    if (file.ownerId !== userId) {
-        return res.status(403).json({ error: 'Forbidden: Only the owner can update permissions.' });
+    if (!permissionsServices.checkPermissions(id, userId, 'write')) {
+        return res.status(403).json({ error: 'Forbidden: You do not have permission to update permissions.' });
     }
 
     const { permissions } = req.body;
@@ -114,8 +114,8 @@ function deletePermissionsHandler(req, res) {
     if (!file) {
         return res.status(404).json({ error: 'File not found' });
     }
-    if (file.ownerId !== userId) {
-        return res.status(403).json({ error: 'Forbidden: Only the owner can delete permissions.' });
+    if (!permissionsServices.checkPermissions(id, userId, 'write')) {
+        return res.status(403).json({ error: 'Forbidden: You do not have permission to remove users.' });
     }
     if (!userServices.getUserById(pId)) {
         return res.status(404).json({ error: 'User specified by pId not found' });

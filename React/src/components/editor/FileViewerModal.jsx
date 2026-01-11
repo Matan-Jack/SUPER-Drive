@@ -66,6 +66,9 @@ const FileViewerModal = () => {
   const canEdit = useMemo(() => {
     if (!editorState.data || !user) return false;
     if (editorState.data.ownerId === user.id) return true;
+    if (typeof editorState.data.canWrite === 'boolean') {
+      return editorState.data.canWrite;
+    }
     const perms = editorState.data.permissions?.[user.id];
     return Array.isArray(perms) && perms.includes('write');
   }, [editorState.data, user]);

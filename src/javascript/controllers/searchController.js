@@ -36,6 +36,7 @@ async function searchContent(req, res, next) {
     res.status(200).json(allowedResults.map(file => {
       const json = parseFileToJson(file);
       json.canWrite = checkPermissions(file.id, userId, 'write');
+      json.isExplicitlyShared = userServices.getShared(userId).has(file.id);
       return json;
     }));
 

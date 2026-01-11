@@ -18,7 +18,7 @@ const FileItem = ({ file }) => {
 
   // Disable trash if I am NOT the owner AND I am inside a folder (meaning it's a deep share)
   // If currentFolderId is null, I am at root (My Files or Shared with Me), so I can "Unshare" (Trash).
-  const isTrashDisabled = !isOwner && currentFolderId;
+  const isTrashDisabled = !isOwner && !file.isExplicitlyShared;
 
   const handleMenuClick = (e) => {
     e.stopPropagation();

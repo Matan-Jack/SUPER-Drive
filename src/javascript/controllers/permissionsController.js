@@ -46,6 +46,9 @@ function setPermissionsHandler(req, res) {
     if (!pId || !permissions) {
         return res.status(400).json({ error: 'pId and permissions are required' });
     }
+    if (pId === userId) {
+        return res.status(400).json({ error: 'Cannot share file with yourself.' });
+    }
     // Check that the user specified by pId exists
     if (userServices.getUserById(pId) === null) {
         return res.status(404).json({ error: 'User specified by pId not found' });

@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { shareFile, addFilePermissions } from '../../../services/fileService';
 import { getUserByUsername } from '../../../services/userService';
 
-const useShareLogic = () => {
+const useShareLogic = (currentUser) => {
   const [shareModalState, setShareModalState] = useState({ isOpen: false, file: null });
 
   const handleShareClick = (file) => {
@@ -24,6 +24,11 @@ const useShareLogic = () => {
     const permissions = permissionRole === 'editor' ? ['read', 'write'] : ['read'];
     try {
       const user = await getUserByUsername(username);
+
+      if (currentUser && user.id === currentUser.id) {
+        alert("You cannot share a file with yourself.");
+        return;
+      }
       
       try {
         // Try to create new permissions (POST)

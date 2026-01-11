@@ -1,12 +1,12 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { FaStar, FaTrash, FaEllipsisV, FaShareAlt } from 'react-icons/fa';
+import { FaStar, FaTrash, FaEllipsisV, FaTrashRestore, FaTimes, FaShareAlt } from 'react-icons/fa';
 import { useFileStrategy } from './useFileStrategy';
 import { useDashboard } from '../context/DashboardContext';
 import './FileItem.css';
 
 const FileItem = ({ file }) => {
   const strategy = useFileStrategy(file);
-  const { moveFileDirectly, handleToggleFavorite, user, handleShareClick } = useDashboard();
+  const { moveFileDirectly, handleToggleFavorite,handleMoveToTrash, handleRestoreFromTrash, handleDeleteForever, user, handleShareClick, currentFolderId } = useDashboard();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isDragOver, setIsDragOver] = useState(false);
   const menuRef = useRef(null);
@@ -16,6 +16,10 @@ const FileItem = ({ file }) => {
   const isOwner = user && file.ownerId === user.id;
   const hasWritePermission = user && file.permissions && file.permissions[user.id] && file.permissions[user.id].includes('write');
   const canEdit = isOwner || hasWritePermission;
+
+  // Disable trash if I am NOT the owner AND I am inside a folder (meaning it's a deep share)
+  // If currentFolderId is null, I am at root (My Files or Shared with Me), so I can "Unshare" (Trash).
+  const isTrashDisabled = !isOwner && currentFolderId;
 
   const handleMenuClick = (e) => {
     e.stopPropagation();
@@ -30,7 +34,19 @@ const FileItem = ({ file }) => {
 
   const handleTrashClick = (e) => {
     e.stopPropagation();
-    console.log("Trash clicked");
+    handleMoveToTrash(file.id);
+  };
+
+  const handleRestoreClick = (e) => {
+    e.stopPropagation();
+    handleRestoreFromTrash(file.id);
+  };
+
+  const handleDeleteForeverClick = (e) => {
+    e.stopPropagation();
+    if (window.confirm(`Are you sure you want to permanently delete "${file.name}"?`)) {
+      handleDeleteForever(file.id);
+    }
   };
 
   useEffect(() => {
@@ -87,10 +103,28 @@ const FileItem = ({ file }) => {
     >
       <div className="file-actions">
         <div className="actions-left">
-          <button className="action-btn trash-btn" onClick={handleTrashClick}><FaTrash /></button>
+          {file.trashed ? (
+            <>
+              <button className="action-btn restore-btn" onClick={handleRestoreClick} title="Restore">
+                <FaTrashRestore />
+              </button>
+              <button className="action-btn delete-forever-btn" onClick={handleDeleteForeverClick} title="Delete Forever" style={{ color: 'red' }}>
+                <FaTimes />
+              </button>
+            </>
+          ) : (
+            <button 
+              className="action-btn trash-btn" 
+              onClick={isTrashDisabled ? null : handleTrashClick} 
+              title={isTrashDisabled ? "Cannot delete shared file" : "Move to Trash"}
+              style={isTrashDisabled ? { opacity: 0.3, cursor: 'not-allowed' } : {}}
+            >
+              <FaTrash />
+            </button>
+          )}
         </div>
         <div className="actions-right" ref={menuRef}>
-          <button className={`action-btn star-btn ${isFavorited ? 'favorited' : ''}`} onClick={handleStarClick}><FaStar /></button>
+          {!file.trashed && <button className={`action-btn star-btn ${isFavorited ? 'favorited' : ''}`} onClick={handleStarClick}><FaStar /></button>}
           {canEdit && (
             <button 
               className="action-btn share-btn" 
@@ -100,7 +134,8 @@ const FileItem = ({ file }) => {
               <FaShareAlt />
             </button>
           )}
-          <button className="action-btn menu-btn" onClick={handleMenuClick}><FaEllipsisV /></button>
+          {!file.trashed && <button className="action-btn menu-btn" onClick={handleMenuClick}><FaEllipsisV /></button>}
+        
           {isMenuOpen && (
             <div className="file-item-menu">
               {strategy.menuItems.map((item, index) => (

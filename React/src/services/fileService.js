@@ -245,8 +245,26 @@ export const getRecent = async () => {
 };
 
 export const getTrash = async () => {
-  // Placeholder until API is ready
-  return getRootFiles();
+  try {
+    const token = getToken();
+    if (!token) throw new Error('No token found');
+
+    const response = await fetch(`${API_URL}/files?view=trash`, {
+      headers: {
+        'Authorization': `Bearer ${token}`,
+      },
+    });
+
+    if (!response.ok) {
+      throw new Error('Failed to fetch trash files');
+    }
+
+    const files = await response.json();
+    return files;
+  } catch (error) {
+    console.error('Error fetching trash files:', error);
+    throw error;
+  }
 };
 
 export const searchFiles = async (query) => {
@@ -280,6 +298,18 @@ export const shareFile = async (fileId, username, permissions) => {
       throw new Error('User not found');
     }
     const userId = data.id;
+
+    // Handle "Remove Permissions" logic
+    if (permissions === 'remove') {
+      // Remove the frontend check. Let the backend handle the cleanup logic.
+      const response = await fetch(`${API_URL}/files/${fileId}/permissions/${userId}`, {
+        method: 'DELETE',
+        headers: { 'Authorization': `Bearer ${token}` },
+      });
+      if (!response.ok) throw new Error('Failed to remove permissions');
+      return;
+    }
+
     const response = await fetch(`${API_URL}/files/${fileId}/permissions/${userId}`, {
       method: 'PATCH',
       headers: {

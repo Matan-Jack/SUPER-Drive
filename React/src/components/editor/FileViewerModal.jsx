@@ -3,7 +3,7 @@ import ReactDOM from 'react-dom';
 import { useDashboard } from '../dashboard/context/DashboardContext';
 import { getFile } from '../../services/fileService';
 import './FileViewerModal.css';
-import { FaRegEye, FaBook } from 'react-icons/fa';
+import { FaRegEye, FaBook, FaTrash } from 'react-icons/fa';
 
 const FileViewerModal = () => {
   const { 
@@ -127,6 +127,14 @@ const FileViewerModal = () => {
               >
                 <FaRegEye size={18} />
                 <span>Viewer</span>
+              </button>
+              <button 
+                className={`permission-card ${sharePermission === 'remove' ? 'selected' : ''}`}
+                onClick={() => setSharePermission('remove')}
+                style={sharePermission === 'remove' ? { borderColor: '#dc3545', color: '#dc3545', backgroundColor: '#fff5f5' } : {}}
+              >
+                <FaTrash size={18} />
+                <span>Remove</span>
               </button>
             </div>
           </div>

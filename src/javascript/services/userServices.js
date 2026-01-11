@@ -153,12 +153,29 @@ function getShared(userId) {
     return user ? user.shared : new Set();
 }
 
+function addToTrash(userId, fileId) {
+    const user = users.get(userId);
+    if (user) {
+        user.trashed.add(fileId);
+        _save();
+    }
+}
+
+function removeFromTrash(userId, fileId) {
+    const user = users.get(userId);
+    if (user) {
+        user.trashed.delete(fileId);
+        _save();
+    }
+}
+
 function removeFileFromAllUsers(fileId) {
   console.log(`[LOG] Scrubbing file ID ${fileId} from all user favorites, recents, and shared lists.`);
   for (const user of users.values()) {
     user.favorites.delete(fileId);
     user.recent.delete(fileId);
     user.shared.delete(fileId);
+    user.trashed.delete(fileId);
   }
   _save();
 }
@@ -180,6 +197,8 @@ module.exports = {
   addShared,
   removeShared,
   getShared,
+  addToTrash,
+  removeFromTrash,
   removeFileFromAllUsers,
   getFullUser,
 };

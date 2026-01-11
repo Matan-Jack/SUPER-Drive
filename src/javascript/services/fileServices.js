@@ -184,7 +184,7 @@ function getTopLevelFiles(userId) {
     _verifyTopLevelNodes(); // Safety-net
     return [...fs.topLevelNodes]
         .map(id => fs.nodes.get(id))
-        .filter(node => node && node.ownerId === userId);
+        .filter(node => node && node.ownerId === userId && !node.trashed);
 }
 
 function getFavoriteFiles(userId) {
@@ -192,7 +192,7 @@ function getFavoriteFiles(userId) {
     if (!user) return [];
     return [...user.favorites]
         .map(id => fs.nodes.get(id))
-        .filter(node => node); // Filter out deleted nodes
+        .filter(node => node && !node.trashed && !user.trashed.has(node.id)); // Filter out deleted/trashed nodes
 }
 
 function getRecentFiles(userId) {
@@ -201,7 +201,7 @@ function getRecentFiles(userId) {
     return Array.from(user.recent.entries())
         .sort(([, tsA], [, tsB]) => tsB - tsA)
         .map(([fileId]) => fs.nodes.get(fileId))
-        .filter(node => node); // Filter out deleted nodes
+        .filter(node => node && !node.trashed && !user.trashed.has(node.id)); // Filter out deleted/trashed nodes
 }
 
 function getSharedFiles(userId) {
@@ -209,30 +209,76 @@ function getSharedFiles(userId) {
     if (!user) return [];
     return [...user.shared]
         .map(id => fs.nodes.get(id))
-        .filter(node => node); // Filter out deleted nodes
+        .filter(node => node && !node.trashed && !user.trashed.has(node.id) && node.permissions.has(userId)); // Filter out deleted/trashed nodes AND verify permissions
 }
 
-function getChildren(parentId) {
+function getTrashedFiles(userId) {
+    const user = userServices.getFullUser(userId);
+    if (!user) return [];
+
+    // 1. Files owned by user that are marked as trashed
+    const ownedTrashed = Array.from(fs.nodes.values())
+        .filter(node => node.ownerId === userId && node.trashed);
+
+    // 2. Files shared with user that the user put in their personal trash
+    const sharedTrashed = [...user.trashed]
+        .map(id => fs.nodes.get(id))
+        .filter(node => node); // Ensure node still exists
+
+    // Combine and deduplicate
+    const allTrashed = [...new Set([...ownedTrashed, ...sharedTrashed])];
+    return allTrashed;
+}
+
+function getChildren(parentId, userId = null) {
   const directoryId = parentId || fs.root.id;
+  const user = userId ? userServices.getFullUser(userId) : null;
+
+  // Helper to filter out trashed files (global trash OR user specific trash)
+  const isVisible = (node) => node && !node.trashed && (!user || !user.trashed.has(node.id));
 
   if (directoryId === null) {
     _verifyTopLevelNodes();
-    return [...fs.topLevelNodes].map(id => fs.nodes.get(id)).filter(node => node);
+    return [...fs.topLevelNodes].map(id => fs.nodes.get(id)).filter(isVisible);
   }
 
   const dirNode = fs.nodes.get(directoryId);
   if (!dirNode) throw new Error('Directory not found');
   if (dirNode.type !== 'dir') throw new Error('Node is not a directory');
-  return [...dirNode.children].map(id => fs.nodes.get(id)).filter(node => node);
+  return [...dirNode.children].map(id => fs.nodes.get(id)).filter(isVisible);
 }
 
 function nodeExists(nodeId) {
   return fs.nodes.has(nodeId);
 }
 
+function setTrashed(nodeId, userId, isTrashed) {
+    const node = fs.nodes.get(nodeId);
+    if (!node) throw new Error("Node not found");
+
+    if (node.ownerId === userId) {
+        // Owner is trashing/restoring -> Update global state
+        node.trashed = isTrashed;
+    } else {
+        // Shared user is trashing/restoring -> Update personal view only
+        if (isTrashed) {
+            userServices.addToTrash(userId, nodeId);
+        } else {
+            userServices.removeFromTrash(userId, nodeId);
+        }
+    }
+    
+    // If restoring, ensure it's not in the user's trash set regardless of ownership
+    if (!isTrashed) {
+         userServices.removeFromTrash(userId, nodeId);
+    }
+}
+
 async function searchPattern(pattern) {
   const nameMatchIds = Array.from(fs.nodes.values())
-    .filter(node => node.name.toLowerCase().includes(pattern.toLowerCase()))
+    .filter(node => node.name.includes(pattern))
+    // Teammate's change: Case insensitive search + My change: Exclude trashed files
+    .filter(node => node.name.toLowerCase().includes(pattern.toLowerCase()) && !node.trashed)
     .map(node => node.id);
 
   let contentMatchIds = [];
@@ -246,7 +292,8 @@ async function searchPattern(pattern) {
         const fileServerIds = content ? content.split(' ') : [];
         contentMatchIds = fileServerIds.map(fId => fs.fileServerIdToNodeId.get(fId)).filter(id => {
             const node = id ? fs.nodes.get(id) : null;
-            return node && node.type === 'file';
+            // Filter: exists, is file, not globally trashed
+            return node && node.type === 'file' && !node.trashed;
         });
     }
   } catch (err) {
@@ -254,7 +301,7 @@ async function searchPattern(pattern) {
   }
 
   const allMatchNodeIds = [...new Set([...nameMatchIds, ...contentMatchIds])];
-  return allMatchNodeIds.map(id => fs.nodes.get(id)).filter(node => node);
+  return allMatchNodeIds.map(id => fs.nodes.get(id)).filter(node => node && !node.trashed);
 }
 
 function parseFileToJson(file) {
@@ -282,6 +329,8 @@ module.exports = {
   getFavoriteFiles,
   getRecentFiles,
   getSharedFiles,
+  getTrashedFiles,
+  setTrashed,
   searchPattern,
   parseFileToJson,
 };

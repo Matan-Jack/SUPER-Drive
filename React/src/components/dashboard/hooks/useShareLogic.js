@@ -10,6 +10,17 @@ const useShareLogic = () => {
   };
 
   const handleShareConfirm = async (fileId, username, permissionRole) => {
+    if (permissionRole === 'remove') {
+      try {
+        await shareFile(fileId, username, 'remove');
+        setShareModalState({ isOpen: false, file: null });
+      } catch (error) {
+        console.error("Failed to remove permissions:", error);
+        alert("Failed to remove permissions. Please try again.");
+      }
+      return;
+    }
+
     const permissions = permissionRole === 'editor' ? ['read', 'write'] : ['read'];
     try {
       const user = await getUserByUsername(username);

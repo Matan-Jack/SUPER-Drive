@@ -3,6 +3,7 @@ import {
   getRootFiles, 
   getFavorites,
   getRecent,
+  getTrash,
   getSharedWithMe,
   getFile, 
   deleteFile as deleteFileService, 
@@ -17,8 +18,9 @@ const useFileLogic = () => {
   
   // Navigation State
   const [files, setFiles] = useState([]);
-  const [viewTitle, setViewTitle] = useState("My Files");
+  const [viewTitle, setViewTitle] = useState("My Files"); // 'files', 'favorites', 'recent', 'trash'
   const [currentFolderId, setCurrentFolderId] = useState(null); // null = Root
+  const [currentFolderOwnerId, setCurrentFolderOwnerId] = useState(null); // Owner of current folder
   const [path, setPath] = useState([]); // Breadcrumbs: [{ id, name }]
   const [isLoading, setIsLoading] = useState(false);
   const customRefresherRef = useRef(null); // add ref to notify custom refresher changes
@@ -47,11 +49,13 @@ const useFileLogic = () => {
       if (!folderId) {
         data = await getRootFiles(); 
         setViewTitle("My Files");
+        setCurrentFolderOwnerId(null);
       } else {
         const folder = await getFile(folderId);
         // Ensure we handle cases where API returns the array directly or inside a property
         data = folder.children || folder || []; 
         setViewTitle(folder.name || "My Files");
+        setCurrentFolderOwnerId(folder.ownerId);
       }
       setFiles(Array.isArray(data) ? data : []); // Safety check
       setCurrentFolderId(folderId);
@@ -98,6 +102,20 @@ const useFileLogic = () => {
       customRefresherRef.current = loadRecent;
     } catch (error) {
       console.error('Failed to load recent files:', error);
+    } finally {
+      setIsLoading(false);
+    }
+  }, [injectFiles]);
+
+  const loadTrash = useCallback(async () => {
+    setIsLoading(true);
+    try {
+      const data = await getTrash();
+      injectFiles(data);
+      customRefresherRef.current = loadTrash;
+      setViewTitle('trash');
+    } catch (error) {
+      console.error('Failed to load trash files:', error);
     } finally {
       setIsLoading(false);
     }
@@ -225,7 +243,9 @@ const useFileLogic = () => {
     viewTitle,
     path,
     currentFolderId,
+    currentFolderOwnerId,
     isLoading,
+    viewTitle,
     
     // Navigation
     enterFolder,
@@ -235,9 +255,9 @@ const useFileLogic = () => {
     injectFiles,
     loadFavorites,
     loadRecent,
+    loadTrash,
     loadShared,
     performSearch,
-
     // Actions
     deleteFile,
     isPickerOpen,
@@ -247,9 +267,9 @@ const useFileLogic = () => {
     cancelMove,
     moveFileDirectly,
   }), [
-    files, viewTitle, path, currentFolderId, isLoading,
-    enterFolder, navigateBreadcrumb, navigateRoot, refreshView, injectFiles, loadFavorites, loadRecent, loadShared, performSearch,
-    deleteFile, isPickerOpen, fileToMove, handleMoveFile, confirmMove, cancelMove, moveFileDirectly
+    files,viewTitle, path, currentFolderId, currentFolderOwnerId, isLoading,
+    enterFolder, navigateBreadcrumb, navigateRoot, refreshView, injectFiles, loadFavorites, loadRecent, loadTrash,
+    loadShared, performSearch, deleteFile, isPickerOpen, fileToMove, handleMoveFile, confirmMove, cancelMove, moveFileDirectly
   ]);
 };
 

@@ -44,7 +44,6 @@ export const useFileStrategy = (file) => {
           { label: 'Enter', action: handleDirectoryClick },
           { label: 'Rename', action: () => handleFileRename(file) },
           { label: 'Move', action: () => handleMoveFile(file) },
-          { label: 'Delete', action: () => deleteFile(file.id) },
         ]),
       };
     case 'image':
@@ -52,10 +51,8 @@ export const useFileStrategy = (file) => {
         Component: ImageView,
         onBodyClick: () => handleFileUpdate(file),
         menuItems: withRename([
-          { label: 'Download', action: () => console.log('Downloading image...') },
           { label: 'Rename', action: () => handleFileRename(file) },
           { label: 'Move', action: () => handleMoveFile(file) },
-          { label: 'Delete', action: () => deleteFile(file.id) },
         ]),
       };
     case 'file':
@@ -63,10 +60,8 @@ export const useFileStrategy = (file) => {
         Component: GenericView,
         onBodyClick: () => handleFileUpdate(file),
         menuItems: withRename([
-          { label: 'Download', action: () => console.log('Downloading file...') },
           { label: 'Rename', action: () => handleFileRename(file) },
           { label: 'Move', action: () => handleMoveFile(file) },
-          { label: 'Delete', action: () => deleteFile(file.id) },
         ]),
       };
     default:
@@ -75,7 +70,6 @@ export const useFileStrategy = (file) => {
         onBodyClick: () => console.log("Unknown file type clicked:", file.name),
         menuItems: [
           { label: 'Move', action: () => handleMoveFile(file) },
-          { label: 'Delete', action: () => deleteFile(file.id) },
         ],
       };
   }

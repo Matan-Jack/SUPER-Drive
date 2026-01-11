@@ -18,6 +18,10 @@ export async function checkAuth() {
   });
 
   if (!res.ok) {
+    if (res.status === 401) {
+      window.location.href = '/login';
+      throw new Error("Unauthorized");
+    }
     throw new Error("Not authenticated");
   }
   return await res.json();

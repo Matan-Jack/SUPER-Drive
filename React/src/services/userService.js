@@ -9,6 +9,10 @@ export async function getUserById(userId) {
   });
 
   if (!res.ok) {
+    if (res.status === 401) {
+      window.location.href = '/login';
+      throw new Error("Unauthorized");
+    }
     throw new Error("Failed to fetch user");
   }
 
@@ -24,11 +28,12 @@ export async function getUserByUsername(username) {
     }
   });
   if (!res.ok) {
+    if (res.status === 401) {
+      window.location.href = '/login';
+      throw new Error("Unauthorized");
+    }
     throw new Error("Failed to fetch user");
   }
 
   return await res.json();
 }
-
-
-

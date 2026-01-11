@@ -11,6 +11,13 @@ const {
 } = require('../controllers/fileController');
 const auth = require('../middleware/authorization');
 
+router.use((req, res, next) => {
+  if (req.accepts(['json', 'html']) === 'html' && !req.get('Authorization')) {
+    return res.redirect('http://localhost:8081/login');
+  }
+  next();
+});
+
 router.use(auth);
 
 //if a post command with the relative path / arrives, call createNode

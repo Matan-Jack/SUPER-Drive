@@ -224,9 +224,11 @@ This method runs the backend services in Docker and the React frontend on your l
 2.  **Navigate to the React directory:** `cd React`
 3.  **Install frontend dependencies:** `npm install`
 ![install](./image/npminstall.png)
+
 4.  **Start the React development server:** `npm start`
 **when asked "Would you like to run the app on another port instead?" press y**
 [!react](./image/runreact.png)
+
 5.  **Access the application:** The app will open at **http://localhost:3001**.
 
 ---

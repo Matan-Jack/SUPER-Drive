@@ -86,32 +86,61 @@ const NewButton = () => {
     const file = event.target.files[0];
     if (!file) return;
 
-    event.target.value = null; 
+    event.target.value = null;
 
     try {
-      const dataUrl = await new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = () => resolve(String(reader.result || ""));
-        reader.onerror = reject;
-        reader.readAsDataURL(file);
-      });
+      if (file.type.startsWith('image/')) {
+        const dataUrl = await new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(String(reader.result || ""));
+          reader.onerror = reject;
+          reader.readAsDataURL(file);
+        });
 
-      const match = (dataUrl || "").match(dataUrlRe);
-      if (!match) {
-        throw new Error('Invalid image format. Only png, jpeg, jpg, gif, webp are supported.');
+        const match = (dataUrl || "").match(dataUrlRe);
+        if (!match || !match[3] || match[3].trim() === "") {
+            throw new Error('Invalid or empty image content. Only non-empty png, jpeg, jpg, gif, webp are supported.');
+        }
+
+        await createFile({
+          name: file.name,
+          content: dataUrl,
+          type: 'image',
+          parentId: currentFolderId
+        });
+
+      } else { // Handles text files (text/plain, etc.)
+        const isTextFile = file.type.startsWith('text/') || file.name.endsWith('.md') || file.name.endsWith('.txt');
+        if (!isTextFile) {
+          throw new Error('Unsupported file type. Please select an image or text file.');
+        }
+
+        const textContent = await new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(String(reader.result || ""));
+          reader.onerror = reject;
+          reader.readAsText(file, 'UTF-8');
+        });
+
+        if (!textContent || textContent.trim() === '') {
+          console.error('File content is empty.');
+          alert('Cannot upload an empty file.');
+          return; 
+        }
+
+        await createFile({
+          name: file.name,
+          content: textContent,
+          type: 'file',
+          parentId: currentFolderId
+        });
       }
-
-      // 2. Use currentFolderId directly
-      await createFile({
-        name: file.name,
-        content: dataUrl,
-        type: 'image',
-        parentId: currentFolderId
-      });
-
+      
       await refreshView();
+
     } catch (error) {
-      console.error('Failed to upload image:', error);
+      console.error('Failed to upload file:', error);
+      alert(error.message);
     }
   };
 
@@ -122,7 +151,7 @@ const NewButton = () => {
         ref={fileInputRef}
         onChange={onFileSelect}
         style={{ display: 'none' }}
-        accept="image/*"
+        accept="image/*,text/plain,.md,.txt"
       />
       <button className="new-button" onClick={handleNewButtonClick}>
         <span className="plus-icon">+</span> New

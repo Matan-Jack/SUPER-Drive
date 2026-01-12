@@ -43,7 +43,7 @@ const MainPage = () => {
     return <DashboardView user={user} />;
   }
 
-  return <Navigate to="/login" replace />;
+  return <WelcomeView />;
 };
 
 export default MainPage;

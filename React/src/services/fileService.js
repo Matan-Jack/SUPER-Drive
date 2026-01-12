@@ -6,7 +6,10 @@ const API_URL = '/api';
 export const getRootFiles = async () => {
   try {
     const token = getToken();
-    if (!token) throw new Error('No token found');
+    if (!token) {
+      window.location.href = '/login';
+      throw new Error('No token found');
+    }
 
     const response = await fetch(`${API_URL}/files?view=home`, {
       headers: {
@@ -15,6 +18,10 @@ export const getRootFiles = async () => {
     });
 
     if (!response.ok) {
+      if (response.status === 401) {
+        window.location.href = '/login';
+        throw new Error('Unauthorized');
+      }
       throw new Error('Failed to fetch root files');
     }
 
@@ -29,7 +36,10 @@ export const getRootFiles = async () => {
 export const createFile = async (fileData) => {
   try {
     const token = getToken();
-    if (!token) throw new Error('No token found');
+    if (!token) {
+      window.location.href = '/login';
+      throw new Error('No token found');
+    }
 
     const response = await fetch(`${API_URL}/files`, {
       method: 'POST',
@@ -41,6 +51,10 @@ export const createFile = async (fileData) => {
     });
 
     if (!response.ok) {
+      if (response.status === 401) {
+        window.location.href = '/login';
+        throw new Error('Unauthorized');
+      }
       const errorText = await response.text();
       throw new Error(`Failed to create file: ${response.status} - ${errorText}`);
     }
@@ -54,7 +68,10 @@ export const createFile = async (fileData) => {
 export const getFile = async (fileId) => {
   try {
     const token = getToken();
-    if (!token) throw new Error('No token found');
+    if (!token) {
+      window.location.href = '/login';
+      throw new Error('No token found');
+    }
 
     const response = await fetch(`${API_URL}/files/${fileId}`, {
       headers: {
@@ -63,6 +80,10 @@ export const getFile = async (fileId) => {
     });
 
     if (!response.ok) {
+      if (response.status === 401) {
+        window.location.href = '/login';
+        throw new Error('Unauthorized');
+      }
       throw new Error('Failed to fetch file');
     }
 
@@ -77,7 +98,10 @@ export const getFile = async (fileId) => {
 export const addFilePermissions = async (fileId, userId, permissions) => {
   try {
     const token = getToken();
-    if (!token) throw new Error('No token found');
+    if (!token) {
+      window.location.href = '/login';
+      throw new Error('No token found');
+    }
     
     const response = await fetch(`${API_URL}/files/${fileId}/permissions`, {
       method: 'POST',
@@ -89,6 +113,10 @@ export const addFilePermissions = async (fileId, userId, permissions) => {
     });
 
     if (!response.ok) {
+      if (response.status === 401) {
+        window.location.href = '/login';
+        throw new Error('Unauthorized');
+      }
       const error = new Error('Failed to add permissions');
       error.status = response.status;
       throw error;
@@ -102,7 +130,10 @@ export const addFilePermissions = async (fileId, userId, permissions) => {
 export const patchFile = async (fileId, data) => {
   try {
     const token = getToken();
-    if (!token) throw new Error('No token found');
+    if (!token) {
+      window.location.href = '/login';
+      throw new Error('No token found');
+    }
 
     const response = await fetch(`${API_URL}/files/${fileId}`, {
       method: 'PATCH',
@@ -114,6 +145,10 @@ export const patchFile = async (fileId, data) => {
     });
 
     if (!response.ok) {
+      if (response.status === 401) {
+        window.location.href = '/login';
+        throw new Error('Unauthorized');
+      }
       const errorText = await response.text();
       throw new Error(`Failed to patch file: ${response.status} - ${errorText}`);
     }
@@ -128,7 +163,10 @@ export const patchFile = async (fileId, data) => {
 export const deleteFile = async (fileId) => {
   try {
     const token = getToken();
-    if (!token) throw new Error('No token found');
+    if (!token) {
+      window.location.href = '/login';
+      throw new Error('No token found');
+    }
 
     const response = await fetch(`${API_URL}/files/${fileId}`, {
       method: 'DELETE',
@@ -138,6 +176,10 @@ export const deleteFile = async (fileId) => {
     });
 
     if (!response.ok) {
+      if (response.status === 401) {
+        window.location.href = '/login';
+        throw new Error('Unauthorized');
+      }
       const errorText = await response.text();
       throw new Error(`Failed to delete file: ${response.status} - ${errorText}`);
     }
@@ -152,7 +194,10 @@ export const deleteFile = async (fileId) => {
 export const moveFile = async (fileId, newParentId) => {
   try {
     const token = getToken();
-    if (!token) throw new Error('No token found');
+    if (!token) {
+      window.location.href = '/login';
+      throw new Error('No token found');
+    }
 
     const response = await fetch(`${API_URL}/files/${fileId}`, {
       method: 'PATCH',
@@ -164,6 +209,10 @@ export const moveFile = async (fileId, newParentId) => {
     });
 
     if (!response.ok) {
+      if (response.status === 401) {
+        window.location.href = '/login';
+        throw new Error('Unauthorized');
+      }
       const errorText = await response.text();
       throw new Error(`Failed to move file: ${response.status} - ${errorText}`);
     }
@@ -178,7 +227,10 @@ export const moveFile = async (fileId, newParentId) => {
 export const getFavorites = async () => {
   try {
     const token = getToken();
-    if (!token) throw new Error('No token found');
+    if (!token) {
+      window.location.href = '/login';
+      throw new Error('No token found');
+    }
 
     const response = await fetch(`${API_URL}/files?view=favorite`, {
       headers: {
@@ -187,6 +239,10 @@ export const getFavorites = async () => {
     });
 
     if (!response.ok) {
+      if (response.status === 401) {
+        window.location.href = '/login';
+        throw new Error('Unauthorized');
+      }
       throw new Error('Failed to fetch favorite files');
     }
 
@@ -201,7 +257,10 @@ export const getFavorites = async () => {
 export const getSharedWithMe = async () => {
   try {
     const token = getToken();
-    if (!token) throw new Error('No token found');
+    if (!token) {
+      window.location.href = '/login';
+      throw new Error('No token found');
+    }
 
     const response = await fetch(`${API_URL}/files?view=shared`, {
       headers: {
@@ -210,6 +269,10 @@ export const getSharedWithMe = async () => {
     });
 
     if (!response.ok) {
+      if (response.status === 401) {
+        window.location.href = '/login';
+        throw new Error('Unauthorized');
+      }
       throw new Error('Failed to fetch shared files');
     }
 
@@ -224,7 +287,10 @@ export const getSharedWithMe = async () => {
 export const getRecent = async () => {
   try {
     const token = getToken();
-    if (!token) throw new Error('No token found');
+    if (!token) {
+      window.location.href = '/login';
+      throw new Error('No token found');
+    }
 
     const response = await fetch(`${API_URL}/files?view=recent`, {
       headers: {
@@ -233,6 +299,10 @@ export const getRecent = async () => {
     });
 
     if (!response.ok) {
+      if (response.status === 401) {
+        window.location.href = '/login';
+        throw new Error('Unauthorized');
+      }
       throw new Error('Failed to fetch recent files');
     }
 
@@ -247,7 +317,10 @@ export const getRecent = async () => {
 export const getTrash = async () => {
   try {
     const token = getToken();
-    if (!token) throw new Error('No token found');
+    if (!token) {
+      window.location.href = '/login';
+      throw new Error('No token found');
+    }
 
     const response = await fetch(`${API_URL}/files?view=trash`, {
       headers: {
@@ -256,6 +329,10 @@ export const getTrash = async () => {
     });
 
     if (!response.ok) {
+      if (response.status === 401) {
+        window.location.href = '/login';
+        throw new Error('Unauthorized');
+      }
       throw new Error('Failed to fetch trash files');
     }
 
@@ -270,7 +347,10 @@ export const getTrash = async () => {
 export const searchFiles = async (query) => {
   try {
     const token = getToken();
-    if (!token) throw new Error('No token found');
+    if (!token) {
+      window.location.href = '/login';
+      throw new Error('No token found');
+    }
 
     const response = await fetch(`${API_URL}/search/${encodeURIComponent(query)}`, {
       headers: {
@@ -279,6 +359,10 @@ export const searchFiles = async (query) => {
     });
 
     if (!response.ok) {
+      if (response.status === 401) {
+        window.location.href = '/login';
+        throw new Error('Unauthorized');
+      }
       throw new Error('Failed to search files');
     }
 
@@ -292,7 +376,10 @@ export const searchFiles = async (query) => {
 export const shareFile = async (fileId, username, permissions) => {
   try {
     const token = getToken();
-    if (!token) throw new Error('No token found');
+    if (!token) {
+      window.location.href = '/login';
+      throw new Error('No token found');
+    }
     const data = await getUserByUsername(username);
     if (!data) {
       throw new Error('User not found');
@@ -306,7 +393,13 @@ export const shareFile = async (fileId, username, permissions) => {
         method: 'DELETE',
         headers: { 'Authorization': `Bearer ${token}` },
       });
-      if (!response.ok) throw new Error('Failed to remove permissions');
+      if (!response.ok) {
+        if (response.status === 401) {
+          window.location.href = '/login';
+          throw new Error('Unauthorized');
+        }
+        throw new Error('Failed to remove permissions');
+      }
       return;
     }
 
@@ -320,6 +413,10 @@ export const shareFile = async (fileId, username, permissions) => {
     });
 
     if (!response.ok) {
+      if (response.status === 401) {
+        window.location.href = '/login';
+        throw new Error('Unauthorized');
+      }
       throw new Error('Failed to share file');
     }
   } catch (error) {

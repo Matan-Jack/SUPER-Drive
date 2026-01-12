@@ -9,10 +9,8 @@ async function searchContent(req, res, next) {
   const { query } = req.params;
 
   const userId = req.user ? req.user.userId : null;
-  if (!userId) {
-    if (req.accepts('html')) return res.redirect('/login');
-    return res.status(401).json({ error: "Unauthorized" });
-  }
+  if (!userId) return res.status(401).json({ error: "Unauthorized" });
+
 
   // Validation
   if (!query) {
@@ -35,7 +33,12 @@ async function searchContent(req, res, next) {
         const inTrash = user && user.trashed.has(file.id);
         return hasPermission && !inTrash && !file.trashed;
     });
-    res.status(200).json(allowedResults.map(file => parseFileToJson(file)));
+    res.status(200).json(allowedResults.map(file => {
+      const json = parseFileToJson(file);
+      json.canWrite = checkPermissions(file.id, userId, 'write');
+      json.isExplicitlyShared = userServices.getShared(userId).has(file.id);
+      return json;
+    }));
 
   } catch (err) {
     // Handle any errors that occurred in the service layer (e.g., file server issues)

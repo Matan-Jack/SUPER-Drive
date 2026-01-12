@@ -8,6 +8,14 @@ const {
   deletePermissionsHandler
 } = require('../controllers/permissionsController');
 const auth = require('../middleware/authorization');
+
+router.use((req, res, next) => {
+  if (req.accepts(['json', 'html']) === 'html' && !req.get('Authorization')) {
+    return res.redirect('http://localhost:8081/login');
+  }
+  next();
+});
+
 router.use(auth);
 // GET /api/files/:id/permissions
 router.get('/', getPermissionsHandler);

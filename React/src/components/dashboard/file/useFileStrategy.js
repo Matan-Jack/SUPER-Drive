@@ -11,6 +11,7 @@ export const useFileStrategy = (file) => {
     handleFileRename, 
     enterFolder,      // Replaces navigateTo
     handleMoveFile,
+    handleShareClick,
     user
   } = useDashboard();
 
@@ -19,20 +20,15 @@ export const useFileStrategy = (file) => {
   };
 
   const isOwner = user && file.ownerId === user.id;
-  const hasWritePermission = user && file.permissions && file.permissions[user.id] && file.permissions[user.id].includes('write');
-  const canEdit = isOwner || hasWritePermission;
+  const canEdit = isOwner || (file.canWrite === true) || (user && file.permissions && file.permissions[user.id] && file.permissions[user.id].includes('write'));
 
-  // Helper to conditionally add Rename
-  const withRename = (items) => {
-    if (canEdit) {
-      // Insert Rename after the first item (usually 'Enter' or 'Download')
-      // or at the beginning if appropriate. Here we follow the original order.
-      // Original order for dir: Enter, Rename, Move, Delete
-      // Original order for file: Download, Rename, Move, Delete
-      // We can just filter the original list based on permission.
-      return items;
-    }
-    return items.filter(item => item.label !== 'Rename');
+  // Helper to conditionally add Rename and Share
+  const withActions = (items) => {
+    return items.filter(item => {
+      if (item.label === 'Rename' && !canEdit) return false;
+      if (item.label === 'Share' && !canEdit) return false;
+      return true;
+    });
   };
 
   switch (file.type) {
@@ -40,9 +36,10 @@ export const useFileStrategy = (file) => {
       return {
         Component: FolderView,
         onBodyClick: handleDirectoryClick,
-        menuItems: withRename([
+        menuItems: withActions([
           { label: 'Enter', action: handleDirectoryClick },
           { label: 'Rename', action: () => handleFileRename(file) },
+          { label: 'Share', action: () => handleShareClick(file) },
           { label: 'Move', action: () => handleMoveFile(file) },
         ]),
       };
@@ -50,8 +47,9 @@ export const useFileStrategy = (file) => {
       return {
         Component: ImageView,
         onBodyClick: () => handleFileUpdate(file),
-        menuItems: withRename([
+        menuItems: withActions([
           { label: 'Rename', action: () => handleFileRename(file) },
+          { label: 'Share', action: () => handleShareClick(file) },
           { label: 'Move', action: () => handleMoveFile(file) },
         ]),
       };
@@ -59,8 +57,9 @@ export const useFileStrategy = (file) => {
       return {
         Component: GenericView,
         onBodyClick: () => handleFileUpdate(file),
-        menuItems: withRename([
+        menuItems: withActions([
           { label: 'Rename', action: () => handleFileRename(file) },
+          { label: 'Share', action: () => handleShareClick(file) },
           { label: 'Move', action: () => handleMoveFile(file) },
         ]),
       };

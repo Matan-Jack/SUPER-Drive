@@ -38,7 +38,9 @@ async function getFiles(req, res) {
     }
     res.status(200).json(files.map(f => {
       const json = fileServices.parseFileToJson(f);
+      json.canWrite = checkPermissions(f.id, userId, 'write');
       if (view === 'trash') json.trashed = true;
+      json.isExplicitlyShared = userServices.getShared(userId).has(f.id);
       return json;
     }));
   } catch (error) {
@@ -63,16 +65,27 @@ async function getNode(req, res) {
       return res.status(403).json({ error: 'Forbidden: You do not have access to this node.' });
     }
     userServices.recordRecent(userId, nodeId);
+    const nodeJson = fileServices.parseFileToJson(node);
+    nodeJson.isExplicitlyShared = userServices.getShared(userId).has(node.id);
     if (node.type === 'dir') {
       // Parse the files to json objects
-      const children = fileServices.getChildren(nodeId, userId).map(child => fileServices.parseFileToJson(child));
+      const children = fileServices.getChildren(nodeId).map(child => {
+        const json = fileServices.parseFileToJson(child);
+        json.isExplicitlyShared = userServices.getShared(userId).has(child.id);
+        json.canWrite = checkPermissions(child.id, userId, 'write');
+        return json;
+      });
       return res.status(200).json({ ...node, children });
     }
     if (node.type === 'file' || node.type === 'image') {
         const content = await fileServices.getFileContent(nodeId);
-        return res.status(200).json({ metadata: fileServices.parseFileToJson(node), content });
+        const meta = fileServices.parseFileToJson(node);
+        meta.canWrite = checkPermissions(nodeId, userId, 'write');
+        return res.status(200).json({ metadata: meta, content });
     }
-    res.status(200).json(fileServices.parseFileToJson(node));
+    const json = fileServices.parseFileToJson(node);
+    json.canWrite = checkPermissions(nodeId, userId, 'write');
+    res.status(200).json(json);
   } catch (error) {
     res.status(500).json({ error: 'Failed to retrieve node', message: error.message });
   }

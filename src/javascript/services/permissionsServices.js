@@ -1,15 +1,17 @@
 const userService = require('./userServices');
-const fileService = require('./fileServices');
+
+// Lazy load fileServices to avoid circular dependency issues
+const getFileService = () => require('./fileServices');
 
 // Retrieves the permissions map for a given file
 function getPermissions(fileId) {
-  const file = fileService.getNodeById(fileId);
+  const file = getFileService().getNodeById(fileId);
   return file ? file.permissions : null;
 }
 
 // Checks if a user has any permissions set on a file
 function hasPermissions(fileId, userId) {
-  const file = fileService.getNodeById(fileId);
+  const file = getFileService().getNodeById(fileId);
   if (!file) return false;
   return file.permissions.has(userId);
 }
@@ -27,7 +29,7 @@ function syncRemoveFile(fileId, userId) {
 
 // Sets permissions for a user on a file
 function setPermissions(fileId, userId, newPermissions) {
-  const file = fileService.getNodeById(fileId);
+  const file = getFileService().getNodeById(fileId);
   if (!file) return;
   if (!newPermissions) {
     console.log("[Permissions] No permissions provided.");
@@ -43,7 +45,7 @@ function setPermissions(fileId, userId, newPermissions) {
 
 // Removes permissions for a user on a file
 function deletePermissions(fileId, userId) {
-  const file = fileService.getNodeById(fileId);
+  const file = getFileService().getNodeById(fileId);
   if (!file) return;
   if (!(file.permissions.has(userId))) console.log(`No permissions found for user on file ${fileId}.`);
   else file.permissions.delete(userId);
@@ -63,12 +65,12 @@ function validPermissions(permissions) {
 
 // Checks if a user has the required permission on a file, considering inheritance
 function checkPermissions(fileId, userId, requiredPermission) {
-  let file = fileService.getNodeById(fileId);
+  let file = getFileService().getNodeById(fileId);
   while (file) {
     if (file.ownerId === userId) return true;
     const userPermissions = file.permissions.get(userId);
     if (userPermissions && userPermissions.includes(requiredPermission)) return true;
-    file = fileService.getNodeById(file.parentId);
+    file = getFileService().getNodeById(file.parentId);
   }
   return false;
 }

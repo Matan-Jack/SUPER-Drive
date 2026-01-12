@@ -13,7 +13,7 @@ export const DashboardProvider = ({ children, user }) => {
   const fileLogic = useFileLogic();
   const editorLogic = useEditorLogic();
   const namePromptLogic = useNamePromptLogic();
-  const shareLogic = useShareLogic();
+  const shareLogic = useShareLogic(user);
 
   // Helper: we need this internally for the wrapper functions below
   const { refreshView } = fileLogic; 

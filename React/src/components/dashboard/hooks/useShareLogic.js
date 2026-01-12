@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { shareFile, addFilePermissions } from '../../../services/fileService';
 import { getUserByUsername } from '../../../services/userService';
 
-const useShareLogic = () => {
+const useShareLogic = (currentUser) => {
   const [shareModalState, setShareModalState] = useState({ isOpen: false, file: null });
 
   const handleShareClick = (file) => {
@@ -16,7 +16,11 @@ const useShareLogic = () => {
         setShareModalState({ isOpen: false, file: null });
       } catch (error) {
         console.error("Failed to remove permissions:", error);
-        alert("Failed to remove permissions. Please try again.");
+        if (error.message === 'User not found') {
+          alert(`User "${username}" does not exist.`);
+        } else {
+          alert("Failed to remove permissions. Please try again.");
+        }
       }
       return;
     }
@@ -24,6 +28,11 @@ const useShareLogic = () => {
     const permissions = permissionRole === 'editor' ? ['read', 'write'] : ['read'];
     try {
       const user = await getUserByUsername(username);
+
+      if (currentUser && user.id === currentUser.id) {
+        alert("You cannot share a file with yourself.");
+        return;
+      }
       
       try {
         // Try to create new permissions (POST)
@@ -39,7 +48,11 @@ const useShareLogic = () => {
       setShareModalState({ isOpen: false, file: null });
     } catch (error) {
       console.error("Failed to share file:", error);
-      alert("Failed to share file. Please try again.");
+      if (error.message === 'User not found') {
+        alert(`User "${username}" does not exist.`);
+      } else {
+        alert("Failed to share file. Please try again.");
+      }
     }
   };
 

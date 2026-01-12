@@ -175,33 +175,6 @@ The backend is built with an MVC architecture, exposing a RESTful JSON API for a
 
 ---
 
-## ✨ Features
-
-*   **File & Folder Management**: Create, delete, rename, and move files and folders.
-*   **File Viewer/Editor**: View and edit text-based files directly in the browser.
-*   **Recent Files**: Quickly access files you've recently opened or modified.
-*   **Favorites**: Mark important files and folders for easy access.
-*   **Trash & Restore**: Deleted files are moved to the trash and can be restored.
-*   **Sharing**: Share files and folders with other users with specific `read` or `read/write` permissions, and revoke access by deleting permissions.
-*   **Dark Mode**: A sleek dark theme for comfortable viewing in low-light environments.
-*   **Search**: Full-text search for files and folders by name and content.
-
----
-
-## 🖥️ Frontend Application
-
-The user interface is a Single Page Application (SPA) built with React. It consists of several main views:
-
-*   **Welcome Page**: The landing page for new or unauthenticated users, providing an overview of the application.
-*   **Login & Register Pages**: Standard forms for user authentication. New users can sign up, and existing users can sign in to access their drive.
-*   **Dashboard**: The main application interface shown after a successful login. This is where all user interaction happens. Its layout includes:
-    *   **Top Bar**: Located at the top of the page, this bar contains the global **Search Bar** for finding files, a **Theme Toggle** to switch between light and dark modes, and the **User Profile Menu** which displays the current user's avatar and provides the **Logout** option.
-    *   **Sidebar**: The primary navigation tool, allowing users to switch between different views: `My Drive`, `Shared with me`, `Recent`, `Favorites`, and `Trash`. From the sidebar, users can also navigate to view their own **Profile Details**.
-    *   **File Display & Breadcrumbs**: The main area displays the files and folders for the selected view. Breadcrumbs above the list show the current path and allow for easy navigation up the folder hierarchy.
-    *   **Modals**: Actions such as creating new files, sharing items, or renaming are handled through intuitive modal dialogs to keep the user experience smooth and centered.
-
----
-
 ## 🚀 Getting Started
 
 ### Configuration
@@ -252,9 +225,31 @@ This method runs the backend services in Docker and the React frontend on your l
 3.  **Install frontend dependencies:** `npm install`
 ![install](./image/npminstall.png)
 4.  **Start the React development server:** `npm start`
+**when asked "Would you like to run the app on another port instead?" press y**
+[!react](./image/runreact.png)
 5.  **Access the application:** The app will open at **http://localhost:3001**.
 
 ---
+
+## 🖥️ Frontend Application
+
+The user interface is a Single Page Application (SPA) built with React. It consists of several main views:
+
+*   **Welcome Page**: The landing page for new or unauthenticated users, providing an overview of the application.
+[!welcome](./image/welcome.png)
+*   **Login page**: Standard forms for user authentication. existing users can sign in to access their drive.
+[!login](./image/login.png)
+*   **Register page**: Standard forms for user registration. User must fill all fields according the the format the page shows.
+[!register](./image/register.png)
+*   **Dashboard**: The main application interface shown after a successful login. This is where all user interaction happens. Its layout includes:
+[!dashboard](./image/dashboard.png)
+    *   **Top Bar**: Located at the top of the page, this bar contains the global **Search Bar** for finding files, a **Theme Toggle** to switch between light and dark modes, and the **User Profile Menu** which displays the current user's avatar and provides the **Logout** option.
+    *   **Sidebar**: The primary navigation tool, allowing users to switch between different views: `My Drive`, `Shared with me`, `Recent`, `Favorites`, and `Trash`. From the sidebar, users can also navigate to view their own **Profile Details**.
+    *   **File Display & Breadcrumbs**: The main area displays the files and folders for the selected view. Breadcrumbs above the list show the current path and allow for easy navigation up the folder hierarchy.
+    *   **Modals**: Actions such as creating new files, sharing items, or renaming are handled through intuitive modal dialogs to keep the user experience smooth and centered.
+
+---
+
 ## 🔐 Authentication Flow (JWT)
 
 This application uses JSON Web Tokens (JWT) to secure its API and manage user sessions.
@@ -269,6 +264,30 @@ This application uses JSON Web Tokens (JWT) to secure its API and manage user se
 
 ---
 
+## ✨ Features
+
+*   **File & Folder Management**: Create, delete, rename, upload and move files and folders.
+![newfile](./image/new.png)
+![options](./image/options.png)
+*   **File Viewer/Editor**: View and edit text-based files directly in the browser.
+![edit](./image/edit.png)
+![fileviewer](./image/file.png)
+*   **Recent Files**: Quickly access files you've recently opened or modified.
+![recent](./image/recent.png)
+*   **Favorites**: Mark important files and folders for easy access.
+![favorite](./image/favorite.png)
+*   **Trash & Restore**: Deleted files are moved to the trash and can be restored.
+![trash](./image/trash.png)
+*   **Sharing**: Share files and folders with other users with specific `read` or `read/write` permissions, and revoke access by deleting permissions.
+![share](./image/share.png)
+![sharwdwithme](./image/sharedwithme.png)
+*   **Dark Mode**: A sleek dark theme for comfortable viewing in low-light environments.
+![dark](./image/dark.png)
+*   **Search**: Full-text search for files and folders by name and content.
+![search](./image/search.png)
+
+---
+
 ## ⚠️ Important Notes & Design Choices
 
 1.  **"Recent" Files Definition**: The "Recent" view is populated only when you **open or edit** a file, not upon creation.
@@ -276,6 +295,9 @@ This application uses JSON Web Tokens (JWT) to secure its API and manage user se
 3.  **Deleting Shared Items**: If you delete a file or folder that was shared with you, it is only removed from **your view**. It does not affect the owner or other users.
 4.  **Permissions on Restore**: When a file is restored from the trash, its previous sharing permissions are fully reinstated.
 5.  **Large Image Uploads**: Attempting to register with a very large profile picture may result in an `Internal Server Error`.
+6.  **Search in Trash**: When searching, the results will include files and directories in the trash as they are not deleted permenantly.
+
+---
 
 ---
 

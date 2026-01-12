@@ -5,16 +5,6 @@ const auth = require('../middleware/authorization');
 
 const router = express.Router();
 
-router.use((req, res, next) => {
-  if (req.method === 'GET' && req.accepts(['json', 'html']) === 'html' && !req.get('Authorization')) {
-    if (req.path === '/' || req.path === '') {
-      return res.redirect('http://localhost:8081/register');
-    }
-    return res.redirect('http://localhost:8081/login');
-  }
-  next();
-});
-
 // Public routes
 router.post('/', register);
 

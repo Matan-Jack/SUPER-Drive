@@ -69,7 +69,7 @@ const useFileLogic = () => {
 
   // Initial Load (Mount at Root)
   useEffect(() => {
-    refreshView();
+    refreshView(null);
   }, [refreshView]); // Run once on mount
 
   const injectFiles = useCallback((data) => {

@@ -32,6 +32,9 @@ export async function getUserByUsername(username) {
       window.location.href = '/login';
       throw new Error("Unauthorized");
     }
+    if (res.status === 404) {
+      throw new Error("User not found");
+    }
     throw new Error("Failed to fetch user");
   }
 

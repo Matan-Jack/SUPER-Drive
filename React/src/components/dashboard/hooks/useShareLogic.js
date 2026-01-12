@@ -16,7 +16,11 @@ const useShareLogic = (currentUser) => {
         setShareModalState({ isOpen: false, file: null });
       } catch (error) {
         console.error("Failed to remove permissions:", error);
-        alert("Failed to remove permissions. Please try again.");
+        if (error.message === 'User not found') {
+          alert(`User "${username}" does not exist.`);
+        } else {
+          alert("Failed to remove permissions. Please try again.");
+        }
       }
       return;
     }
@@ -44,7 +48,11 @@ const useShareLogic = (currentUser) => {
       setShareModalState({ isOpen: false, file: null });
     } catch (error) {
       console.error("Failed to share file:", error);
-      alert("Failed to share file. Please try again.");
+      if (error.message === 'User not found') {
+        alert(`User "${username}" does not exist.`);
+      } else {
+        alert("Failed to share file. Please try again.");
+      }
     }
   };
 

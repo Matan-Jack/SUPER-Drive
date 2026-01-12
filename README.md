@@ -35,7 +35,8 @@ The user interface is a Single Page Application (SPA) built with React. It consi
 *   **Login & Register Pages**: Standard forms for user authentication. New users can sign up, and existing users can sign in to access their drive.
 *   **Dashboard**: The main application interface shown after a successful login. This is where all user interaction happens. Its layout includes:
     *   **Top Bar**: Located at the top of the page, this bar contains the global **Search Bar** for finding files, a **Theme Toggle** to switch between light and dark modes, and the **User Profile Menu** which displays the current user's avatar and provides the **Logout** option.
-    *   **Sidebar**: The primary navigation tool, allowing users to switch between different views: `My Drive`, `Shared with me`, `Recent`, `Favorites`, and `Trash`. Also allows the user to view it's profile details.
+    *   **Sidebar**: The primary navigation tool, allowing users to switch between different views: `My Drive`, `Shared with me`, `Recent`, `Favorites`, and `Trash`.
+    Also allows the user to view it's profile details.
     *   **File Display & Breadcrumbs**: The main area displays the files and folders for the selected view. Breadcrumbs above the list show the current path and allow for easy navigation up the folder hierarchy.
     *   **Modals**: Actions such as creating new files, sharing items, or renaming are handled through intuitive modal dialogs to keep the user experience smooth and centered.
 

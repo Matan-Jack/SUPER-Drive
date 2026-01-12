@@ -6,12 +6,6 @@ const {
   searchContent
 } = require('../controllers/searchController');
 const auth = require('../middleware/authorization');
-router.use((req, res, next) => {
-  if (req.accepts(['json', 'html']) === 'html' && !req.get('Authorization')) {
-    return res.redirect('http://localhost:8081/login');
-  }
-  next();
-});
 
 router.use(auth);
 //if a get command with the relative path /:query arrives, call get user

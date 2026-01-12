@@ -34,10 +34,6 @@ export const DashboardProvider = ({ children, user }) => {
       }
     }
 
-    const isOwner = user && file.ownerId === user.id;
-    const hasWritePermission = user && file.permissions && file.permissions[user.id] && file.permissions[user.id].includes('write');
-    const canEdit = isOwner || hasWritePermission;
-
     // Open Editor Modal
     const result = await editorLogic.promptEditor({
       data: { ...file, content: originalContent },

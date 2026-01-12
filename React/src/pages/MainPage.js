@@ -1,5 +1,4 @@
 import React, { useState, useEffect } from 'react';
-import { Navigate } from 'react-router-dom';
 import WelcomeView from '../components/WelcomeView';
 import { checkAuth } from "../services/auth";
 import { getUserById } from "../services/userService";

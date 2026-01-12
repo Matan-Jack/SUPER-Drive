@@ -6,12 +6,6 @@ const {
   checkUser
 } = require('../controllers/tokenController');
 
-router.use((req, res, next) => {
-  if (req.method === 'GET' && req.accepts(['json', 'html']) === 'html') {
-    return res.redirect('http://localhost:8081/login');
-  }
-  next();
-});
 
 //if a post command with the relative path / arrives, call checkUser
 router.post('/', checkUser);

@@ -7,7 +7,6 @@ import UnknownView from './renderers/UnknownView';
 export const useFileStrategy = (file) => {
   const { 
     handleFileUpdate, 
-    deleteFile, 
     handleFileRename, 
     enterFolder,      // Replaces navigateTo
     handleMoveFile,

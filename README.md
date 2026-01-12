@@ -14,6 +14,167 @@ The backend is built with an MVC architecture, exposing a RESTful JSON API for a
 
 ---
 
+<details>
+<summary>Click to view Full Project File Structure</summary>
+
+```bash
+.
+├── .dockerignore
+├── .gitignore
+├── api_examples.md
+├── CMakeLists.txt
+├── docker-compose.yml
+├── Dockerfile.client-cpp
+├── Dockerfile.client-python
+├── Dockerfile.javascript
+├── Dockerfile.program
+├── Dockerfile.react
+├── Dockerfile.tests
+├── nginx.conf
+├── README.md
+│
+├── clients/
+│   ├── mainClient.cpp
+│   └── mainClient.py
+│
+├── React/
+│   ├── package.json
+│   ├── public/
+│   │   ├── favicon.ico
+│   │   ├── index.html
+│   │   ├── logo192.png
+│   │   ├── logo512.png
+│   │   ├── manifest.json
+│   │   └── robots.txt
+│   └── src/
+│       ├── App.css
+│       ├── App.js
+│       ├── App.test.js
+│       ├── index.css
+│       ├── index.js
+│       ├── logo-dark.png
+│       ├── logo-light.png
+│       ├── logo-white.png
+│       ├── reportWebVitals.js
+│       ├── setupTests.js
+│       ├── components/
+│       │   ├── AuthCard.jsx
+│       │   ├── FormField.jsx
+│       │   ├── WelcomeView.jsx
+│       │   ├── dashboard/
+│       │   │   ├── context/
+│       │   │   │   ├── DashboardContext.jsx
+│       │   │   │   └── ThemeContext.jsx
+│       │   │   ├── dashboard_style/
+│       │   │   │   ├── Breadcrumbs.css
+│       │   │   │   ├── DashboardLayout.css
+│       │   │   │   ├── FileList.css
+│       │   │   │   ├── LoadingIndicator.css
+│       │   │   │   ├── NewButton.css
+│       │   │   │   ├── ShareModal.css
+│       │   │   │   ├── SideBar.css
+│       │   │   │   └── ThemeToggle.css
+│       │   │   ├── features/
+│       │   │   ├── file/
+│       │   │   └── hooks/
+│       │   └── editor/
+│       │       ├── FileViewerModal.css
+│       │       ├── FileViewerModal.jsx
+│       │       ├── FolderPickerModal.css
+│       │       ├── FolderPickerModal.jsx
+│       │       ├── NamePrompt.css
+│       │       └── NamePrompt.jsx
+│       ├── pages/
+│       │   ├── DashboardView.jsx
+│       │   ├── LoginPage.js
+│       │   ├── MainPage.js
+│       │   ├── NotFoundPage.js
+│       │   └── RegisterPage.js
+│       ├── services/
+│       │   ├── auth.js
+│       │   ├── fileService.js
+│       │   └── userService.js
+│       └── styles/
+│           ├── auth.css
+│           ├── MainPage.css
+│           ├── NotFoundPage.css
+│           └── theme.css
+│
+└── src/
+    ├── cpp/
+    │   ├── AddCommand.cpp
+    │   ├── AddCommand.h
+    │   ├── App.cpp
+    │   ├── App.h
+    │   ├── CLIInput.cpp
+    │   ├── CLIInput.h
+    │   ├── CLIOutput.cpp
+    │   ├── CLIOutput.h
+    │   ├── DeleteCommand.cpp
+    │   ├── DeleteCommand.h
+    │   ├── FileHandleCommand.h
+    │   ├── GetCommand.cpp
+    │   ├── GetCommand.h
+    │   ├── ICommand.h
+    │   ├── ICompressor.h
+    │   ├── IExecutioner.h
+    │   ├── IFileManeger.h
+    │   ├── IInputDevice.h
+    │   ├── IOutputDevice.h
+    │   ├── LocalFileManeger.cpp
+    │   ├── LocalFileManeger.h
+    │   ├── main.cpp
+    │   ├── PollThreadExecutioner.cpp
+    │   ├── PollThreadExecutioner.h
+    │   ├── RLECompressor.cpp
+    │   ├── RLECompressor.h
+    │   ├── SearchCommand.cpp
+    │   ├── SearchCommand.h
+    │   ├── SimpleExecutioner.cpp
+    │   ├── SimpleExecutioner.h
+    │   ├── SocketInput.cpp
+    │   ├── SocketInput.h
+    │   ├── SocketOutput.cpp
+    │   ├── SocketOutput.h
+    │   ├── TcpServer.cpp
+    │   ├── TcpServer.h
+    │   ├── Utilities.cpp
+    │   └── Utilities.h
+    │
+    └── javascript/
+        ├── server.js
+        ├── package.json
+        ├── controllers/
+        │   ├── fileController.js
+        │   ├── permissionsController.js
+        │   ├── searchController.js
+        │   ├── tokenController.js
+        │   └── userController.js
+        ├── middleware/
+        │   └── authorization.js
+        ├── models/
+        │   ├── File.js
+        │   ├── FileSystem.js
+        │   └── User.js
+        ├── routes/
+        │   ├── authRoutes.js
+        │   ├── fileRoutes.js
+        │   ├── permissionsRoutes.js
+        │   ├── searchRoutes.js
+        │   ├── tokenRoutes.js
+        │   └── userRoutes.js
+        └── services/
+            ├── communicationModule.js
+            ├── fileServices.js
+            ├── permissionsServices.js
+            ├── userServices.js
+            └── validationService.js
+```
+
+</details>
+
+---
+
 ## ✨ Features
 
 *   **File & Folder Management**: Create, delete, rename, and move files and folders.
@@ -21,7 +182,7 @@ The backend is built with an MVC architecture, exposing a RESTful JSON API for a
 *   **Recent Files**: Quickly access files you've recently opened or modified.
 *   **Favorites**: Mark important files and folders for easy access.
 *   **Trash & Restore**: Deleted files are moved to the trash and can be restored.
-*   **Sharing**: Share files and folders with other users with read or read/write permissions.
+*   **Sharing**: Share files and folders with other users with specific `read` or `read/write` permissions, and revoke access by deleting permissions.
 *   **Dark Mode**: A sleek dark theme for comfortable viewing in low-light environments.
 *   **Search**: Full-text search for files and folders by name and content.
 
@@ -35,8 +196,7 @@ The user interface is a Single Page Application (SPA) built with React. It consi
 *   **Login & Register Pages**: Standard forms for user authentication. New users can sign up, and existing users can sign in to access their drive.
 *   **Dashboard**: The main application interface shown after a successful login. This is where all user interaction happens. Its layout includes:
     *   **Top Bar**: Located at the top of the page, this bar contains the global **Search Bar** for finding files, a **Theme Toggle** to switch between light and dark modes, and the **User Profile Menu** which displays the current user's avatar and provides the **Logout** option.
-    *   **Sidebar**: The primary navigation tool, allowing users to switch between different views: `My Drive`, `Shared with me`, `Recent`, `Favorites`, and `Trash`.
-    Also allows the user to view it's profile details.
+    *   **Sidebar**: The primary navigation tool, allowing users to switch between different views: `My Drive`, `Shared with me`, `Recent`, `Favorites`, and `Trash`. From the sidebar, users can also navigate to view their own **Profile Details**.
     *   **File Display & Breadcrumbs**: The main area displays the files and folders for the selected view. Breadcrumbs above the list show the current path and allow for easy navigation up the folder hierarchy.
     *   **Modals**: Actions such as creating new files, sharing items, or renaming are handled through intuitive modal dialogs to keep the user experience smooth and centered.
 
@@ -66,20 +226,31 @@ There are two primary ways to run the project.
 This method builds and runs the entire application stack (React, Node.js, C++) in containers.
 
 1.  **Build all services:** `docker-compose build`
+
+![docker build](./image/dockerbuild.png)
+
 2.  **Start all services:** `docker-compose up`
+
+![docker start](./image/dockerup.png)
+
 3.  **Access the application:** Open your browser and navigate to **http://localhost:8081**.
+![route ](./image/route.png)
 
 #### Method 2: Hybrid Approach (Faster for Frontend Development)
 
 This method runs the backend services in Docker and the React frontend on your local machine.
 
 1.  **Build and start the backend services:**
+![docker build](./image/buildserver.png)
+![docker](./image/success.png)
     ```bash
     docker-compose build web-server server
     docker-compose up -d web-server server
     ```
+![docker start](./image/upserver.png)
 2.  **Navigate to the React directory:** `cd React`
 3.  **Install frontend dependencies:** `npm install`
+![install](./image/npminstall.png)
 4.  **Start the React development server:** `npm start`
 5.  **Access the application:** The app will open at **http://localhost:3001**.
 
@@ -223,12 +394,16 @@ The Node.js server follows a standard Model-View-Controller (MVC) pattern.
 - **`Routes`**: Define the API endpoints.
 - **`Controllers`**: Handle request validation and response formatting.
 - **`Services`**: Encapsulate business logic and manage TCP communication with the C++ File Server.
+- **`Middleware`**: Handles authorization and authentication.
+
+
+![Web Server UML](./image/js_server.png)
+
 
 ### File Server (C++)
 
-The C++ server is responsible for low-level file operations. It is designed with a strong emphasis on modularity and SOLID principles, using a Thread Pool pattern for efficient concurrency.
+The C++ server is responsible for low-level file operations. It is designed with a strong emphasis on modularity and SOLID principles, using a Thread Pool pattern for efficient concurrency. 
 
-![Web Server UML](./image/js_server.png)
 ![File Server UML](./image/file_server.png)
 
 </details>

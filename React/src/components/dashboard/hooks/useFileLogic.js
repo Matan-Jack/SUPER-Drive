@@ -69,8 +69,8 @@ const useFileLogic = () => {
 
   // Initial Load (Mount at Root)
   useEffect(() => {
-    refreshView(null);
-  }, []); // Run once on mount
+    refreshView();
+  }, [refreshView]); // Run once on mount
 
   const injectFiles = useCallback((data) => {
     setCurrentFolderId(null);
@@ -245,7 +245,6 @@ const useFileLogic = () => {
     currentFolderId,
     currentFolderOwnerId,
     isLoading,
-    viewTitle,
     
     // Navigation
     enterFolder,

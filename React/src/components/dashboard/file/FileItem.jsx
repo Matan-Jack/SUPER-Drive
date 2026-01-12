@@ -6,7 +6,7 @@ import './FileItem.css';
 
 const FileItem = ({ file }) => {
   const strategy = useFileStrategy(file);
-  const { moveFileDirectly, handleToggleFavorite,handleMoveToTrash, handleRestoreFromTrash, handleDeleteForever, user, handleShareClick, currentFolderId } = useDashboard();
+  const { moveFileDirectly, handleToggleFavorite,handleMoveToTrash, handleRestoreFromTrash, handleDeleteForever, user, handleShareClick } = useDashboard();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isDragOver, setIsDragOver] = useState(false);
   const menuRef = useRef(null);

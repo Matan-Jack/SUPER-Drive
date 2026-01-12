@@ -221,7 +221,9 @@ This method runs the backend services in Docker and the React frontend on your l
     docker-compose up -d web-server server
     ```
 ![docker start](./image/upserver.png)
+
 2.  **Navigate to the React directory:** `cd React`
+
 3.  **Install frontend dependencies:** `npm install`
 ![install](./image/npminstall.png)
 

@@ -1,6 +1,6 @@
 const mongoose = require('mongoose');
+require('dotenv').config();
 
-// Ideally, put this URL in a .env file later!
 const mongoURI = process.env.MDB_CONN; 
 
 const connectDB = async () => {

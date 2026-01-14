@@ -2,7 +2,7 @@
 const { randomUUID } = require('crypto');
 const { FileNode, DirectoryNode, ImageNode } = require('../models/File');
 const { FileSystem } = require('../models/FileSystem');
-const { sendCommandAndReceiveRaw } = require('./communicationModule');
+const { sendCommandAndReceiveRaw } = require('../connections/communicationModule');
 const userServices = require('./userServices'); // Import user services
 
 // --- In-Memory Data Store ---

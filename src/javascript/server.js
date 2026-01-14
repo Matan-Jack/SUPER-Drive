@@ -1,6 +1,7 @@
 const express = require('express');
 // import the comminication module 
-const communicationModule = require('./services/communicationModule');
+const communicationModule = require('./connections/communicationModule');
+const mdb = require('./connections/mdb');
 
 const userRoutes = require('./routes/userRoutes');
 const tokenRoutes = require('./routes/tokenRoutes');
@@ -35,6 +36,8 @@ if (!WEB_PORT || !FILE_SERVER_HOST || !FILE_SERVER_PORT) {
 }
 // configure the global variables that will be used to communicate with the file server 
 communicationModule.configure(FILE_SERVER_HOST, FILE_SERVER_PORT);
+// Connect to database
+mdb.connectDB();
 app.use(express.json());
 
 app.use('/api/users', userRoutes);

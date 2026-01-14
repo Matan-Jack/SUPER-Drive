@@ -1,7 +1,7 @@
 // services/userServices.js
 const { randomUUID } = require('crypto');
 const User = require('../models/User');
-const { sendCommandAndReceiveRaw } = require('./communicationModule');
+const { sendCommandAndReceiveRaw } = require('../connections/communicationModule');
 
 const users = new Map();
 const MAX_RECENT_FILES = 25;

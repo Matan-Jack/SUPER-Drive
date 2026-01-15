@@ -1,17 +1,12 @@
 // services/userServices.js
 const { randomUUID } = require('crypto');
-const User = require('../models/User');
+const User = require('../models/User'); // Use the Mongoose User model
 const { sendCommandAndReceiveRaw } = require('../connections/communicationModule');
 
-const users = new Map();
 const MAX_RECENT_FILES = 25;
 
-function _save() {
-  // Placeholder for future persistence
-}
-
 /**
- * Atomically creates an avatar on the C++ server and then creates the user record.
+ * Atomically creates an avatar on the C++ server and then creates the user record in MongoDB.
  * @param {object} data
  * @param {string} data.username
  * @param {string} data.password
@@ -31,9 +26,8 @@ async function createUser({ username, password, name, avatar }) {
     throw new Error(`Failed to create avatar on file server: ${response}`);
   }
 
-  // 2. After avatar is successfully stored, create the user object
-  const user = new User({
-    id: randomUUID(),
+  // 2. After avatar is successfully stored, create the user in MongoDB
+  const newUser = await User.create({
     username,
     password, // Storing plain text as per project constraints
     name,
@@ -41,10 +35,8 @@ async function createUser({ username, password, name, avatar }) {
     imageMimeType: avatar.mimeType,
   });
 
-  users.set(user.id, user);
-  console.log(`[LOG] User created: ID=${user.id}, Username=${user.username}, AvatarID=${avatarId}`);
-  _save();
-  return user;
+  console.log(`[LOG] User created: ID=${newUser.id}, Username=${newUser.username}, AvatarID=${avatarId}`);
+  return newUser;
 }
 
 /**
@@ -53,7 +45,7 @@ async function createUser({ username, password, name, avatar }) {
  * @returns {Promise<{content: string, mimeType: string}|null>}
  */
 async function getUserAvatar(userId) {
-    const user = users.get(userId);
+    const user = await User.findById(userId);
     if (!user || !user.imageId) {
         return null;
     }
@@ -74,53 +66,78 @@ async function getUserAvatar(userId) {
     return { content, mimeType: user.imageMimeType };
 }
 
-
-function getUserById(id) {
-  const user = users.get(id);
-  if (!user) return null;
-  const { password, ...safeUser } = user;
-  return safeUser;
+/**
+ * Retrieves a user by their ID, excluding the password.
+ * @param {string} id
+ * @returns {Promise<User|null>}
+ */
+async function getUserById(id) {
+  // .lean() is not used here because the toJSON transform is needed to remove password
+  const user = await User.findById(id);
+  return user; // Mongoose's toJSON virtual handles password removal
 }
 
-function findByCredentials(username, password) {
-  const user = findByUsername(username);
+/**
+ * Finds a user by username and password.
+ * IMPORTANT: Compares passwords in plain text to honor the old contract.
+ * @param {string} username
+ * @param {string} password
+ * @returns {Promise<User|null>}
+ */
+async function findByCredentials(username, password) {
+  const user = await findByUsername(username);
   if (user && user.password === password) {
     return user;
   }
   return null;
 }
 
-function findByUsername(username) {
-  for (const user of users.values()) {
-    if (user.username === username) {
-      return user;
-    }
-  }
-  return null;
+/**
+ * Finds a user by their username.
+ * Returns the full user object, including password for internal credential checks.
+ * @param {string} username
+ * @returns {Promise<User|null>}
+ */
+async function findByUsername(username) {
+  const user = await User.findOne({ username });
+  return user;
 }
 
-function userExists(userId) {
-  return users.has(userId);
+/**
+ * Checks if a user exists in the database.
+ * @param {string} userId
+ * @returns {Promise<boolean>}
+ */
+async function userExists(userId) {
+  const exists = await User.exists({ _id: userId });
+  return !!exists;
 }
 
-function addFavorite(userId, fileId) {
-  const user = users.get(userId);
-  if (user) {
-    user.favorites.add(fileId);
-    _save();
-  }
+/**
+ * Adds a file to a user's favorites list.
+ * @param {string} userId
+ * @param {string} fileId
+ */
+async function addFavorite(userId, fileId) {
+  await User.findByIdAndUpdate(userId, { $addToSet: { favorites: fileId } });
 }
 
-function removeFavorite(userId, fileId) {
-  const user = users.get(userId);
-  if (user) {
-    user.favorites.delete(fileId);
-    _save();
-  }
+/**
+ * Removes a file from a user's favorites list.
+ * @param {string} userId
+ * @param {string} fileId
+ */
+async function removeFavorite(userId, fileId) {
+  await User.findByIdAndUpdate(userId, { $pull: { favorites: fileId } });
 }
 
-function recordRecent(userId, fileId) {
-  const user = users.get(userId);
+/**
+ * Records a file in a user's recent files list, maintaining a max size.
+ * @param {string} userId
+ * @param {string} fileId
+ */
+async function recordRecent(userId, fileId) {
+  const user = await User.findById(userId);
   if (user) {
     user.recent.delete(fileId);
     user.recent.set(fileId, Date.now());
@@ -128,60 +145,87 @@ function recordRecent(userId, fileId) {
       const oldestKey = user.recent.keys().next().value;
       user.recent.delete(oldestKey);
     }
-    _save();
+    await user.save();
   }
 }
 
-function addShared(userId, fileId) {
-    const user = users.get(userId);
-    if (user) {
-        user.shared.add(fileId);
-        _save();
+/**
+ * Adds a file to a user's shared files list.
+ * @param {string} userId
+ * @param {string} fileId
+ */
+async function addShared(userId, fileId) {
+    await User.findByIdAndUpdate(userId, { $addToSet: { shared: fileId } });
+}
+
+/**
+ * Removes a file from a user's shared files list.
+ * @param {string} userId
+ * @param {string} fileId
+ */
+async function removeShared(userId, fileId) {
+    await User.findByIdAndUpdate(userId, { $pull: { shared: fileId } });
+}
+
+/**
+ * Gets the set of shared file IDs for a user.
+ * @param {string} userId
+ * @returns {Promise<Set<string>>}
+ */
+async function getShared(userId) {
+    // .lean() provides a plain JS object for performance, as we only need the array.
+    const user = await User.findById(userId).select('shared').lean();
+    // HONORING CONTRACT: The old service returned a Set, so we convert the array.
+    // TODO: This conversion can be removed when controllers are updated to expect an array.
+    return user ? new Set(user.shared) : new Set();
+}
+
+/**
+ * Adds a file to a user's personal trash list.
+ * @param {string} userId
+ * @param {string} fileId
+ */
+async function addToTrash(userId, fileId) {
+    await User.findByIdAndUpdate(userId, { $addToSet: { trashed: fileId } });
+}
+
+/**
+ * Removes a file from a user's personal trash list.
+ * @param {string} userId
+ * @param {string} fileId
+ */
+async function removeFromTrash(userId, fileId) {
+    await User.findByIdAndUpdate(userId, { $pull: { trashed: fileId } });
+}
+
+/**
+ * Removes a file ID from all users' relational arrays (favorites, shared, trashed, recent).
+ * @param {string} fileId
+ */
+async function removeFileFromAllUsers(fileId) {
+  console.log(`[LOG] Scrubbing file ID ${fileId} from all user lists in DB.`);
+  // Atomically remove from all arrays.
+  const updatePull = User.updateMany({}, {
+    $pull: {
+      favorites: fileId,
+      shared: fileId,
+      trashed: fileId,
     }
+  });
+
+  // To remove a key from a map across many documents, we must use $unset.
+  const updateUnset = User.updateMany({}, { $unset: { [`recent.${fileId}`]: "" } });
+
+  await Promise.all([updatePull, updateUnset]);
 }
 
-function removeShared(userId, fileId) {
-    const user = users.get(userId);
-    if (user) {
-        user.shared.delete(fileId);
-        _save();
-    }
-}
-
-function getShared(userId) {
-    const user = users.get(userId);
-    return user ? user.shared : new Set();
-}
-
-function addToTrash(userId, fileId) {
-    const user = users.get(userId);
-    if (user) {
-        user.trashed.add(fileId);
-        _save();
-    }
-}
-
-function removeFromTrash(userId, fileId) {
-    const user = users.get(userId);
-    if (user) {
-        user.trashed.delete(fileId);
-        _save();
-    }
-}
-
-function removeFileFromAllUsers(fileId) {
-  console.log(`[LOG] Scrubbing file ID ${fileId} from all user favorites, recents, and shared lists.`);
-  for (const user of users.values()) {
-    user.favorites.delete(fileId);
-    user.recent.delete(fileId);
-    user.shared.delete(fileId);
-    user.trashed.delete(fileId);
-  }
-  _save();
-}
-
-function getFullUser(userId) {
-  return users.get(userId);
+/**
+ * Gets the full Mongoose user document. For internal service use.
+ * @param {string} userId
+ * @returns {Promise<User|null>}
+ */
+async function getFullUser(userId) {
+  return User.findById(userId);
 }
 
 module.exports = {

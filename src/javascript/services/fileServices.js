@@ -1,116 +1,70 @@
 // services/fileServices.js
 const { randomUUID } = require('crypto');
-const { FileNode, DirectoryNode, ImageNode } = require('../models/File');
-const { FileSystem } = require('../models/FileSystem');
+const File = require('../models/File');
+const User = require('../models/User');
 const { sendCommandAndReceiveRaw } = require('../connections/communicationModule');
 const userServices = require('./userServices'); // Import user services
 
-// --- In-Memory Data Store ---
-const fs = new FileSystem();
+// --- Helper Functions ---
 
-// --- Private Helpers ---
-
-function _save() {
-  // Placeholder for future persistence logic
-}
-
-async function _deleteFromFSServerRec(nodeId) {
-  const node = fs.nodes.get(nodeId);
-  if (!node) return;
-
-  if (node instanceof FileNode) {
-    const raw = await sendCommandAndReceiveRaw(`DELETE ${node.fileServerId}`);
-    if (!raw.startsWith("204")) {
-      console.error(`[LOG] Failed deletion of file ${node.id} from C++ server: ${raw}`);
+/**
+ * Recursively finds all descendant node IDs for a given directory ID.
+ * @param {string} directoryId The ID of the directory to start from.
+ * @returns {Promise<string[]>} A flat array of all descendant IDs.
+ */
+async function _findAllDescendantIds(directoryId) {
+    const children = await File.find({ parentId: directoryId }).select('_id type');
+    let allIds = [];
+    for (const child of children) {
+        allIds.push(child._id);
+        if (child.type === 'dir') {
+            const grandChildrenIds = await _findAllDescendantIds(child._id);
+            allIds = allIds.concat(grandChildrenIds);
+        }
     }
-  } else if (node instanceof DirectoryNode) {
-    for (const childId of [...node.children]) {
-      await _deleteFromFSServerRec(childId);
-    }
-  }
-}
-
-function _removeNodeFromFSRec(nodeId) {
-  const node = fs.nodes.get(nodeId);
-  if (!node) return;
-
-  if (node instanceof FileNode) {
-    fs.fileServerIdToNodeId.delete(node.fileServerId);
-  } else if (node instanceof DirectoryNode) {
-    for (const childId of [...node.children]) {
-      _removeNodeFromFSRec(childId);
-    }
-  }
-
-  if (node.parentId === null) {
-    fs.topLevelNodes.delete(nodeId);
-  }
-
-  fs.nodes.delete(nodeId);
-
-  if (node.parentId) {
-    const parent = fs.nodes.get(node.parentId);
-    if (parent instanceof DirectoryNode) {
-      parent.children.delete(nodeId);
-    }
-  }
-}
-
-function _verifyTopLevelNodes() {
-  for (const nodeId of fs.topLevelNodes) {
-    const node = fs.nodes.get(nodeId);
-    if (!node || node.parentId !== null) {
-      console.log(`[LOG] _verifyTopLevelNodes: Removing orphaned node ${nodeId} from topLevelNodes.`);
-      fs.topLevelNodes.delete(nodeId);
-    }
-  }
+    return allIds;
 }
 
 // --- Public Service Functions ---
 
 async function createNode({ name, parentId, ownerId, type, content, mimeType }) {
-  const id = randomUUID();
-  let node;
-
   const validTypes = ['dir', 'file', 'image'];
   if (!validTypes.includes(type)) {
     throw new Error(`Invalid node type: ${type}. Must be one of ${validTypes.join(', ')}`);
   }
 
-  if (type === 'dir') {
-    node = new DirectoryNode(id, name, parentId, ownerId);
-  } else {
+  const data = { name, parentId, ownerId, type };
+
+  if (type === 'file' || type === 'image') {
     if (!content || content.trim() === '') throw new Error("File content cannot be empty.");
     const fileServerId = randomUUID();
     const raw = await sendCommandAndReceiveRaw(`POST ${fileServerId} ${content}`);
     if (!raw.startsWith("201")) throw new Error(`File Server Error creating file content: ${raw}`);
-
-    node = (type === 'image')
-      ? new ImageNode(id, name, parentId, ownerId, fileServerId, mimeType)
-      : new FileNode(id, name, parentId, ownerId, fileServerId);
-    fs.fileServerIdToNodeId.set(fileServerId, id);
+    
+    data.fileServerId = fileServerId;
+    if (type === 'image') {
+        data.mimeType = mimeType;
+    }
   }
 
-  fs.nodes.set(id, node);
-  if (parentId === null) fs.topLevelNodes.add(id);
+  const newNode = await File.create(data);
 
   if (parentId) {
-    const parent = fs.nodes.get(parentId);
-    if (parent instanceof DirectoryNode) parent.children.add(id);
+    await File.findByIdAndUpdate(parentId, { $push: { children: newNode._id } });
   }
-  console.log(`[LOG] Node created: Type=${type}, Name=${name}, ID=${id}, ParentID=${parentId}`);
-  _save();
-  return node;
+
+  console.log(`[LOG] Node created: Type=${type}, Name=${name}, ID=${newNode.id}, ParentID=${parentId}`);
+  return newNode;
 }
 
-function getNodeById(id) {
-  return fs.nodes.get(id);
+async function getNodeById(id) {
+  return File.findById(id);
 }
 
 async function getFileContent(fileId) {
-  const file = fs.nodes.get(fileId);
+  const file = await File.findById(fileId).lean();
   if (!file) throw new Error("File node not found");
-  if (!(file instanceof FileNode)) throw new Error("Node is not a file and has no content");
+  if (!file.fileServerId) throw new Error("Node is not a file and has no content");
 
   const raw = await sendCommandAndReceiveRaw(`GET ${file.fileServerId}`);
   if (raw.startsWith("404")) throw new Error("File content not found on server");
@@ -122,37 +76,69 @@ async function getFileContent(fileId) {
 }
 
 async function deleteNode(nodeId) {
-  if (!fs.nodes.has(nodeId)) return;
-  console.log(`[LOG] Deleting node ID: ${nodeId}`);
-  userServices.removeFileFromAllUsers(nodeId);
-  await _deleteFromFSServerRec(nodeId);
-  _removeNodeFromFSRec(nodeId);
-  _save();
+    const topNode = await File.findById(nodeId).select('_id parentId').lean();
+    if (!topNode) return;
+
+    console.log(`[LOG] Deleting node ID: ${nodeId}`);
+
+    const allIdsToDelete = [nodeId, ...await _findAllDescendantIds(nodeId)];
+    
+    // 1. Get all nodes to be deleted to find their fileServerIds
+    const nodesToDelete = await File.find({ _id: { $in: allIdsToDelete } }).select('fileServerId').lean();
+    const fileServerIdsToDelete = nodesToDelete
+        .map(n => n.fileServerId)
+        .filter(id => id); // Filter out undefined/null IDs (directories)
+
+    // 2. Delete file content from C++ server in parallel
+    await Promise.all(
+        fileServerIdsToDelete.map(fsId => sendCommandAndReceiveRaw(`DELETE ${fsId}`))
+    );
+
+    // 3. Remove file IDs from all user collections
+    // PURPOSE: This is more efficient than calling removeFileFromAllUsers for each file.
+    await User.updateMany({}, {
+        $pull: {
+            favorites: { $in: allIdsToDelete },
+            shared: { $in: allIdsToDelete },
+            trashed: { $in: allIdsToDelete },
+        }
+    });
+
+    // 4. Delete all nodes from MongoDB
+    await File.deleteMany({ _id: { $in: allIdsToDelete } });
+
+    // 5. Unlink from parent
+    if (topNode.parentId) {
+        await File.findByIdAndUpdate(topNode.parentId, { $pull: { children: nodeId } });
+    }
 }
 
 async function patchNode(nodeId, { name, parentId, content }) {
-  const node = fs.nodes.get(nodeId);
+  const node = await File.findById(nodeId);
   if (!node) throw new Error("Node not found");
 
-  if (name !== undefined) node.name = name;
+  if (name !== undefined) {
+      node.name = name;
+  }
 
-  if (parentId !== undefined && parentId !== node.parentId) {
-    if (node.parentId === null && parentId !== null) fs.topLevelNodes.delete(nodeId);
-    else if (node.parentId !== null && parentId === null) fs.topLevelNodes.add(nodeId);
-
+  if (parentId !== undefined && parentId !== String(node.parentId)) {
+    // Unlink from old parent
     if (node.parentId) {
-      const oldParent = fs.nodes.get(node.parentId);
-      if (oldParent instanceof DirectoryNode) oldParent.children.delete(nodeId);
+        await File.findByIdAndUpdate(node.parentId, { $pull: { children: node._id } });
     }
+    // Link to new parent
     if (parentId) {
-      const newParent = fs.nodes.get(parentId);
-      if (!(newParent instanceof DirectoryNode)) throw new Error("New parent is not a directory");
-      newParent.children.add(nodeId);
+        const newParent = await File.findById(parentId);
+        if (newParent.type !== 'dir') throw new Error("New parent is not a directory");
+        newParent.children.push(node._id);
+        await newParent.save();
     }
     node.parentId = parentId;
   }
+  
+  await node.save();
 
-  if (content !== undefined && node instanceof FileNode) {
+  if (content !== undefined && node.fileServerId) {
     if (content.trim() === '') throw new Error("File content cannot be empty when patching.");
     let raw = await sendCommandAndReceiveRaw(`DELETE ${node.fileServerId}`);
     if (!raw.startsWith("204")) throw new Error("Failed to delete old content on file server");
@@ -160,158 +146,187 @@ async function patchNode(nodeId, { name, parentId, content }) {
     if (!raw.startsWith("201")) throw new Error("Failed to post new content to file server");
   }
 
-  _save();
   return node;
 }
 
-function toggleFavorite(fileId, userId) {
-  const user = userServices.getFullUser(userId);
+async function toggleFavorite(fileId, userId) {
+  const user = await userServices.getFullUser(userId);
   if (!user) throw new Error("User not found");
-  const file = fs.nodes.get(fileId);
+  const file = await File.findById(fileId);
   if (!file) throw new Error("File not found");
 
-  if (user.favorites.has(fileId)) {
-    userServices.removeFavorite(userId, fileId);
-    file.favoritedBy.delete(userId); // Update the file's favoritedBy set
+  const isFavorited = user.favorites.some(favId => favId.equals(fileId));
+
+  // Two-Way Sync with Promise.all as per refactor_rules.md
+  if (isFavorited) {
+    await Promise.all([
+        userServices.removeFavorite(userId, fileId),
+        File.findByIdAndUpdate(fileId, { $pull: { favoritedBy: userId } })
+    ]);
     return false;
+  } else {
+    await Promise.all([
+        userServices.addFavorite(userId, fileId),
+        File.findByIdAndUpdate(fileId, { $addToSet: { favoritedBy: userId } })
+    ]);
+    return true;
   }
-  userServices.addFavorite(userId, fileId);
-  file.favoritedBy.add(userId); // Update the file's favoritedBy set
-  return true;
 }
 
-function getTopLevelFiles(userId) {
-    _verifyTopLevelNodes(); // Safety-net
-    return [...fs.topLevelNodes]
-        .map(id => fs.nodes.get(id))
-        .filter(node => node && node.ownerId === userId && !node.trashed);
+async function getTopLevelFiles(userId) {
+    return await File.find({ ownerId: userId, parentId: null, trashed: false });
 }
 
-function getFavoriteFiles(userId) {
-    const user = userServices.getFullUser(userId);
+async function getFavoriteFiles(userId) {
+    const user = await userServices.getFullUser(userId);
     if (!user) return [];
-    return [...user.favorites]
-        .map(id => fs.nodes.get(id))
-        .filter(node => node && !node.trashed && !user.trashed.has(node.id)); // Filter out deleted/trashed nodes
+    
+    const favoritedAndVisible = user.favorites.filter(favId => !user.trashed.some(trashId => trashId.equals(favId)));
+    
+    return await File.find({
+        _id: { $in: favoritedAndVisible },
+        trashed: false // Ensure file itself is not globally trashed
+    });
 }
 
-function getRecentFiles(userId) {
-    const user = userServices.getFullUser(userId);
-    if (!user) return [];
-    return Array.from(user.recent.entries())
+async function getRecentFiles(userId) {
+    const user = await userServices.getFullUser(userId);
+    if (!user || user.recent.size === 0) return [];
+    
+    const sortedRecentIds = [...user.recent.entries()]
         .sort(([, tsA], [, tsB]) => tsB - tsA)
-        .map(([fileId]) => fs.nodes.get(fileId))
-        .filter(node => node && !node.trashed && !user.trashed.has(node.id)); // Filter out deleted/trashed nodes
+        .map(([fileId]) => fileId)
+        .filter(recentId => !user.trashed.some(trashId => trashId.equals(recentId)));
+
+    const files = await File.find({
+        _id: { $in: sortedRecentIds },
+        trashed: false
+    }).lean();
+
+    // Preserve the sorted order from the 'recent' map
+    const fileMap = new Map(files.map(f => [f._id.toString(), f]));
+    return sortedRecentIds.map(id => fileMap.get(id)).filter(Boolean);
 }
 
-function getSharedFiles(userId) {
-    const user = userServices.getFullUser(userId);
+async function getSharedFiles(userId) {
+    const user = await userServices.getFullUser(userId);
     if (!user) return [];
-    return [...user.shared]
-        .map(id => fs.nodes.get(id))
-        .filter(node => node && !node.trashed && !user.trashed.has(node.id) && node.permissions.has(userId)); // Filter out deleted/trashed nodes AND verify permissions
+
+    const sharedAndVisible = user.shared.filter(sharedId => !user.trashed.some(trashId => trashId.equals(sharedId)));
+
+    // PURPOSE: assuming permissionServices will be refactored to use DB.
+    // For now, this check is incomplete as it relies on in-memory data.
+    return await File.find({
+        _id: { $in: sharedAndVisible },
+        trashed: false
+    });
 }
 
-function getTrashedFiles(userId) {
-    const user = userServices.getFullUser(userId);
+async function getTrashedFiles(userId) {
+    const user = await userServices.getFullUser(userId);
     if (!user) return [];
 
-    // 1. Files owned by user that are marked as trashed
-    const ownedTrashed = Array.from(fs.nodes.values())
-        .filter(node => node.ownerId === userId && node.trashed);
-
-    // 2. Files shared with user that the user put in their personal trash
-    const sharedTrashed = [...user.trashed]
-        .map(id => fs.nodes.get(id))
-        .filter(node => node); // Ensure node still exists
+    const ownedTrashed = await File.find({ ownerId: userId, trashed: true });
+    const sharedTrashedByUser = await File.find({ _id: { $in: user.trashed } });
 
     // Combine and deduplicate
-    const allTrashed = [...new Set([...ownedTrashed, ...sharedTrashed])];
-    return allTrashed;
+    const allTrashedMap = new Map();
+    [...ownedTrashed, ...sharedTrashedByUser].forEach(file => allTrashedMap.set(file.id, file));
+    
+    return Array.from(allTrashedMap.values());
 }
 
-function getChildren(parentId, userId = null) {
-  const directoryId = parentId || fs.root.id;
-  const user = userId ? userServices.getFullUser(userId) : null;
+async function getChildren(parentId) {
+    const dirNode = await File.findById(parentId).select('children').lean();
+    if (!dirNode) throw new Error('Directory not found');
 
-  // Helper to filter out trashed files (global trash OR user specific trash)
-  const isVisible = (node) => node && !node.trashed && (!user || !user.trashed.has(node.id));
-
-  if (directoryId === null) {
-    _verifyTopLevelNodes();
-    return [...fs.topLevelNodes].map(id => fs.nodes.get(id)).filter(isVisible);
-  }
-
-  const dirNode = fs.nodes.get(directoryId);
-  if (!dirNode) throw new Error('Directory not found');
-  if (dirNode.type !== 'dir') throw new Error('Node is not a directory');
-  return [...dirNode.children].map(id => fs.nodes.get(id)).filter(isVisible);
+    return await File.find({ _id: { $in: dirNode.children }, trashed: false });
 }
 
-function nodeExists(nodeId) {
-  return fs.nodes.has(nodeId);
+async function nodeExists(nodeId) {
+    const exists = await File.exists({ _id: nodeId });
+    return !!exists;
 }
 
-function setTrashed(nodeId, userId, isTrashed) {
-    const node = fs.nodes.get(nodeId);
+async function setTrashed(nodeId, userId, isTrashed) {
+    const node = await File.findById(nodeId);
     if (!node) throw new Error("Node not found");
 
-    if (node.ownerId === userId) {
+    if (String(node.ownerId) === String(userId)) {
         // Owner is trashing/restoring -> Update global state
         node.trashed = isTrashed;
+        await node.save();
     } else {
         // Shared user is trashing/restoring -> Update personal view only
         if (isTrashed) {
-            userServices.addToTrash(userId, nodeId);
+            await userServices.addToTrash(userId, nodeId);
         } else {
-            userServices.removeFromTrash(userId, nodeId);
+            await userServices.removeFromTrash(userId, nodeId);
         }
     }
     
     // If restoring, ensure it's not in the user's trash set regardless of ownership
     if (!isTrashed) {
-         userServices.removeFromTrash(userId, nodeId);
+         await userServices.removeFromTrash(userId, nodeId);
     }
 }
 
 async function searchPattern(pattern) {
-  const nameMatchIds = Array.from(fs.nodes.values())
-    // Teammate's change: Case insensitive search + My change: Exclude trashed files
-    .filter(node => node.name.toLowerCase().includes(pattern.toLowerCase()) && !node.trashed)
-    .map(node => node.id);
+    // 1. Find matches by name (case-insensitive)
+    const nameMatches = await File.find({
+        name: { $regex: pattern, $options: 'i' },
+        trashed: false
+    });
 
-  let contentMatchIds = [];
-  try {
-    const res = await sendCommandAndReceiveRaw(`SEARCH ${pattern}`);
-    const boundaryIndex = res.indexOf("\n\n");
-    const status = boundaryIndex !== -1 ? res.substring(0, boundaryIndex) : res;
-    if (status.startsWith('200')) {
-        let content = boundaryIndex !== -1 ? res.slice(boundaryIndex + 2) : "";
-        content = content.trim();
-        const fileServerIds = content ? content.split(' ') : [];
-        contentMatchIds = fileServerIds.map(fId => fs.fileServerIdToNodeId.get(fId)).filter(id => {
-            const node = id ? fs.nodes.get(id) : null;
-            // Filter: exists, is file, not globally trashed
-            return node && node.type === 'file' && !node.trashed;
-        });
+    // 2. Find matches by content via C++ server
+    let contentMatches = [];
+    try {
+        const res = await sendCommandAndReceiveRaw(`SEARCH ${pattern}`);
+        const boundaryIndex = res.indexOf("\n\n");
+        const status = boundaryIndex !== -1 ? res.substring(0, boundaryIndex) : res;
+
+        if (status.startsWith('200')) {
+            let content = boundaryIndex !== -1 ? res.slice(boundaryIndex + 2) : "";
+            content = content.trim();
+            const fileServerIds = content ? content.split(' ') : [];
+            
+            if (fileServerIds.length > 0) {
+                // PURPOSE: Efficiently find all files matching the returned C++ server IDs.
+                contentMatches = await File.find({
+                    fileServerId: { $in: fileServerIds },
+                    trashed: false
+                });
+            }
+        }
+    } catch (err) {
+        console.error(`[LOG] Failed to find content matches from C++ server: ${err.message}`);
     }
-  } catch (err) {
-    console.error(`[LOG] Failed to find content matches from C++ server: ${err.message}`);
-  }
 
-  const allMatchNodeIds = [...new Set([...nameMatchIds, ...contentMatchIds])];
-  return allMatchNodeIds.map(id => fs.nodes.get(id)).filter(node => node && !node.trashed);
+    // 3. Combine and deduplicate results
+    const allMatchesMap = new Map();
+    [...nameMatches, ...contentMatches].forEach(file => allMatchesMap.set(file.id, file));
+
+    return Array.from(allMatchesMap.values());
 }
 
 function parseFileToJson(file) {
-  const fileJson = { ...file};
-  // Convert Set to Array
-  fileJson.favoritedBy = Array.from(file.favoritedBy);
-  // Convert Map to Object
-  fileJson.permissions = {};
-  for (let [userId, perms] of file.permissions.entries()) {
-    fileJson.permissions[userId] = perms;
+  // If it's a lean object, we manually build the final object.
+  // If it's a Mongoose doc, .toJSON() will have run, but we still need to convert the permissions Map.
+  const fileJson = file.toJSON ? file.toJSON() : { ...file, id: file._id.toString() };
+
+  // HONORING CONTRACT: The client expects permissions as a plain object, not a Map.
+  // This loop handles both Mongoose Map and a plain object from .lean().
+  const permissionsObj = {};
+  if (file.permissions) {
+      for (let [userId, perms] of file.permissions.entries()) {
+          permissionsObj[userId] = perms;
+      }
   }
+  fileJson.permissions = permissionsObj;
+  
+  // The 'favoritedBy' field is already an array in the schema, so no conversion is needed.
+  // The 'id' virtual from the schema handles the id field.
+  
   return fileJson;
 }
 

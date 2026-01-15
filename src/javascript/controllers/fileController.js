@@ -23,7 +23,7 @@ async function _enrichFileDTO(file, userId, view) {
     ]);
 
     dto.canWrite = canWrite;
-    dto.isExplicitlyShared = sharedList.includes(file.id);
+    dto.isExplicitlyShared = sharedList.some(sharedId => sharedId.equals(file._id));
 
     // The 'trashed' status in the UI depends on the view context.
     if (view === 'trash') {

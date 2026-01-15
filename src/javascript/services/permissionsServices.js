@@ -7,7 +7,7 @@ const File = require('../models/File');
  * @returns {Promise<Map<string, string[]>|null>}
  */
 async function getPermissions(fileId) {
-  const file = await File.findById(fileId).select('permissions').lean();
+  const file = await File.findById(fileId).select('permissions');
   return file ? file.permissions : null;
 }
 
@@ -18,8 +18,7 @@ async function getPermissions(fileId) {
  * @returns {Promise<boolean>}
  */
 async function hasPermissions(fileId, userId) {
-  const file = await File.findById(fileId).select('permissions').lean();
-  // Mongoose .lean() returns a plain object, but the map is still a map.
+  const file = await File.findById(fileId).select('permissions');
   return file ? file.permissions.has(userId) : false;
 }
 
@@ -79,7 +78,7 @@ async function checkPermissions(fileId, userId, requiredPermission) {
   let currentId = fileId;
 
   while (currentId) {
-    const file = await File.findById(currentId).select('ownerId parentId permissions').lean();
+    const file = await File.findById(currentId).select('ownerId parentId permissions');
     if (!file) return false; // Node doesn't exist
 
     // 1. Owner has all permissions

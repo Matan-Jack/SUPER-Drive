@@ -207,7 +207,7 @@ async function getRecentFiles(userId) {
     const files = await File.find({
         _id: { $in: sortedRecentIds },
         trashed: false
-    }).lean();
+    });
 
     // Preserve the sorted order from the 'recent' map
     const fileMap = new Map(files.map(f => [f._id.toString(), f]));

@@ -1,5 +1,5 @@
-const { searchPattern, parseFileToJson } = require('../services/fileServices'); // Add this line
-const { checkPermissions } = require('../services/permissionsServices');
+const { searchPattern, parseFileToJson } = require('../services/fileServices');
+const permissionsServices = require('../services/permissionsServices');
 const userServices = require('../services/userServices');
 
 /**
@@ -7,43 +7,46 @@ const userServices = require('../services/userServices');
  */
 async function searchContent(req, res, next) {
   const { query } = req.params;
-
   const userId = req.user ? req.user.userId : null;
+
   if (!userId) return res.status(401).json({ error: "Unauthorized" });
-
-
-  // Validation
   if (!query) {
     return res.status(400).json({ error: 'Search query is required' });
   }
 
   try {
-    // Use the searchPattern service to get a list of file objects
-    const results = await searchPattern(query);
+    const [results, user, sharedList] = await Promise.all([
+        searchPattern(query),
+        userServices.getFullUser(userId),
+        userServices.getShared(userId) // Fetch shared list once
+    ]);
 
-    // The searchPattern service handles internal errors and returns an empty array if no matches or 404.
-    // It returns an array of file objects.
-    
-    const user = userServices.getFullUser(userId);
+    if (!user) {
+        return res.status(401).json({ error: "Unauthorized, user not found."});
+    }
 
-    // Filter results to include only files the user has permission to read
-    // AND exclude files the user has moved to their personal trash
-    const allowedResults = results.filter(file => {
-        const hasPermission = checkPermissions(file.id, userId, 'read');
-        const inTrash = user && user.trashed.has(file.id);
-        return hasPermission && !inTrash && !file.trashed;
-    });
-    res.status(200).json(allowedResults.map(file => {
-      const json = parseFileToJson(file);
-      json.canWrite = checkPermissions(file.id, userId, 'write');
-      json.isExplicitlyShared = userServices.getShared(userId).has(file.id);
-      return json;
-    }));
+    // Asynchronously filter and enrich the results in a single loop.
+    const enrichedResults = await results.reduce(async (accPromise, file) => {
+        const acc = await accPromise;
+
+        // Check if user has read permission and if the file is not in their personal trash.
+        const hasPermission = await permissionsServices.checkPermissions(file.id, userId, 'read');
+        const inUserTrash = user.trashed.some(trashId => trashId.equals(file._id));
+
+        if (hasPermission && !inUserTrash) {
+            const dto = parseFileToJson(file);
+            dto.canWrite = await permissionsServices.checkPermissions(file.id, userId, 'write');
+            dto.isExplicitlyShared = sharedList.some(sharedId => sharedId.equals(file._id));
+            acc.push(dto);
+        }
+        return acc;
+    }, Promise.resolve([]));
+
+    res.status(200).json(enrichedResults);
 
   } catch (err) {
-    // Handle any errors that occurred in the service layer (e.g., file server issues)
     console.error(`Error in searchContent controller: ${err.message}`);
-    next(err); // Pass the error to the next middleware (error handler)
+    next(err);
   }
 }
 

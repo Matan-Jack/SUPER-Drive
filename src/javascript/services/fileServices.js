@@ -95,14 +95,20 @@ async function deleteNode(nodeId) {
     );
 
     // 3. Remove file IDs from all user collections
-    // PURPOSE: This is more efficient than calling removeFileFromAllUsers for each file.
-    await User.updateMany({}, {
+    const userUpdateOps = {
         $pull: {
             favorites: { $in: allIdsToDelete },
             shared: { $in: allIdsToDelete },
             trashed: { $in: allIdsToDelete },
-        }
+        },
+        $unset: {}
+    };
+    // Dynamically build the $unset command for each file to be removed from the recent map
+    allIdsToDelete.forEach(id => {
+        userUpdateOps.$unset[`recent.${id}`] = "";
     });
+    await User.updateMany({}, userUpdateOps);
+
 
     // 4. Delete all nodes from MongoDB
     await File.deleteMany({ _id: { $in: allIdsToDelete } });

@@ -168,16 +168,15 @@ async function removeShared(userId, fileId) {
 }
 
 /**
- * Gets the set of shared file IDs for a user.
+ * Gets the array of shared file IDs for a user.
  * @param {string} userId
- * @returns {Promise<Set<string>>}
+ * @returns {Promise<string[]>}
  */
 async function getShared(userId) {
     // .lean() provides a plain JS object for performance, as we only need the array.
     const user = await User.findById(userId).select('shared').lean();
-    // HONORING CONTRACT: The old service returned a Set, so we convert the array.
-    // TODO: This conversion can be removed when controllers are updated to expect an array.
-    return user ? new Set(user.shared) : new Set();
+    // The contract has been updated. Consumers should now expect an array.
+    return user ? user.shared : [];
 }
 
 /**

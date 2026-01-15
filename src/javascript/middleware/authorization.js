@@ -1,7 +1,7 @@
 const jwt = require('jsonwebtoken');
 const userService = require('../services/userServices');
 
-function authorization(req, res, next) {
+async function authorization(req, res, next) {
   const authHeader = req.headers.authorization;
 
   if (!authHeader || !authHeader.startsWith('Bearer ')) {
@@ -12,14 +12,19 @@ function authorization(req, res, next) {
 
   try {
     const decoded = jwt.verify(token, process.env.JWT_SECRET);
-    const user = userService.getUserById(decoded.userId);
+    
+    // Await the asynchronous service call to get the user
+    const user = await userService.getUserById(decoded.userId);
     if (!user) {
-      return res.status(401).json({ error: 'Invalid token' });
+      // If user not found (e.g., deleted), the token is technically invalid for current state
+      return res.status(401).json({ error: 'Invalid token: User not found' });
     }
+
     req.user = decoded; // { userId: ... }
     next();
   } catch (err) {
-    return res.status(401).json({ error: 'Invalid or expired token' });
+    // Handle JWT verification errors and any errors from userService.getUserById
+    return res.status(401).json({ error: 'Invalid or expired token', details: err.message });
   }
 }
 

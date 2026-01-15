@@ -1,5 +1,6 @@
 const userServices = require('./userServices');
 const File = require('../models/File');
+const mongoose = require('mongoose');
 
 /**
  * Retrieves the permissions map for a given file.
@@ -68,32 +69,59 @@ function validPermissions(permissions) {
 }
 
 /**
- * Checks if a user has a required permission on a file, traversing up the folder hierarchy.
+ * Checks if a user has a required permission on a file by fetching the file and all its ancestors
+ * in a single, efficient database query using $graphLookup.
  * @param {string} fileId
  * @param {string} userId
  * @param {string} requiredPermission
  * @returns {Promise<boolean>}
  */
 async function checkPermissions(fileId, userId, requiredPermission) {
-  let currentId = fileId;
+  try {
+    // The aggregation pipeline returns plain JavaScript objects.
+    const results = await File.aggregate([
+      // 1. Start with the specific file
+      { $match: { _id: new mongoose.Types.ObjectId(fileId) } },
+      // 2. Traverse up the parentId chain to get all ancestors
+      {
+        $graphLookup: {
+          from: 'files',
+          startWith: '$parentId',
+          connectFromField: 'parentId',
+          connectToField: '_id',
+          as: 'ancestors'
+        }
+      }
+    ]);
 
-  while (currentId) {
-    const file = await File.findById(currentId).select('ownerId parentId permissions');
-    if (!file) return false; // Node doesn't exist
+    // If the file doesn't exist, the aggregation returns an empty array
+    if (results.length === 0) {
+      return false;
+    }
 
-    // 1. Owner has all permissions
-    if (String(file.ownerId) === String(userId)) return true;
-    
-    // 2. Check for explicit permission on this node
-    const userPermissions = file.permissions.get(userId);
-    if (userPermissions && userPermissions.includes(requiredPermission)) return true;
+    const file = results[0];
+    const allNodesToCheck = [file, ...file.ancestors];
 
-    // 3. Move to the parent node for the next iteration
-    currentId = file.parentId;
+    // 3. Check the file and all its ancestors in memory for permissions
+    for (const node of allNodesToCheck) {
+      // Owner has all permissions
+      if (node.ownerId && node.ownerId.toString() === userId) {
+        return true;
+      }
+      // Check for explicit permission. node.permissions is a plain object here.
+      const userPermissions = node.permissions ? node.permissions[userId] : undefined;
+      if (userPermissions && userPermissions.includes(requiredPermission)) {
+        return true;
+      }
+    }
+
+    // If the loop completes, no permission was found
+    return false;
+
+  } catch (error) {
+    console.error(`Error in checkPermissions for fileId ${fileId}:`, error);
+    return false; // Fail securely
   }
-
-  // Reached the top of the hierarchy with no permissions found
-  return false;
 }
 
 module.exports = {

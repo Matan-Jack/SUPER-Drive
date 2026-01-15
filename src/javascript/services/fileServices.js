@@ -316,24 +316,11 @@ async function searchPattern(pattern) {
 }
 
 function parseFileToJson(file) {
-  // If it's a lean object, we manually build the final object.
-  // If it's a Mongoose doc, .toJSON() will have run, but we still need to convert the permissions Map.
-  const fileJson = file.toJSON ? file.toJSON() : { ...file, id: file._id.toString() };
-
-  // HONORING CONTRACT: The client expects permissions as a plain object, not a Map.
-  // This loop handles both Mongoose Map and a plain object from .lean().
-  const permissionsObj = {};
-  if (file.permissions) {
-      for (let [userId, perms] of file.permissions.entries()) {
-          permissionsObj[userId] = perms;
-      }
-  }
-  fileJson.permissions = permissionsObj;
-  
-  // The 'favoritedBy' field is already an array in the schema, so no conversion is needed.
-  // The 'id' virtual from the schema handles the id field.
-  
-  return fileJson;
+  // The model's toJSON() method now handles all transformations,
+  // including virtuals, id formatting, and permissions Map conversion.
+  // This function is kept as a consistent wrapper for controllers to call.
+  if (!file) return null;
+  return file.toJSON ? file.toJSON() : { ...file, id: file._id.toString() };
 }
 
 module.exports = {

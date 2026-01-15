@@ -57,7 +57,15 @@ const FileSchema = new mongoose.Schema({
       // Customize the JSON output
       delete ret._id; // Remove _id
       delete ret.__v; // Remove __v
-      // note: 'id' is supplied by the virtual below
+      
+      // Convert permissions Map to a plain object for client-side consumption
+      if (doc.permissions && doc.permissions instanceof Map) {
+        const permissionsObj = {};
+        for (const [key, value] of doc.permissions.entries()) {
+          permissionsObj[key] = value;
+        }
+        ret.permissions = permissionsObj;
+      }
     }
   },
   toObject: {

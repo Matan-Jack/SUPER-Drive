@@ -103,15 +103,7 @@ async function findByUsername(username) {
   return user;
 }
 
-/**
- * Checks if a user exists in the database.
- * @param {string} userId
- * @returns {Promise<boolean>}
- */
-async function userExists(userId) {
-  const exists = await User.exists({ _id: userId });
-  return !!exists;
-}
+
 
 /**
  * Adds a file to a user's favorites list.
@@ -197,26 +189,7 @@ async function removeFromTrash(userId, fileId) {
     await User.findByIdAndUpdate(userId, { $pull: { trashed: fileId } });
 }
 
-/**
- * Removes a file ID from all users' relational arrays (favorites, shared, trashed, recent).
- * @param {string} fileId
- */
-async function removeFileFromAllUsers(fileId) {
-  console.log(`[LOG] Scrubbing file ID ${fileId} from all user lists in DB.`);
-  // Atomically remove from all arrays.
-  const updatePull = User.updateMany({}, {
-    $pull: {
-      favorites: fileId,
-      shared: fileId,
-      trashed: fileId,
-    }
-  });
 
-  // To remove a key from a map across many documents, we must use $unset.
-  const updateUnset = User.updateMany({}, { $unset: { [`recent.${fileId}`]: "" } });
-
-  await Promise.all([updatePull, updateUnset]);
-}
 
 /**
  * Gets the full Mongoose user document. For internal service use.
@@ -233,7 +206,6 @@ module.exports = {
   getUserById,
   findByCredentials,
   findByUsername,
-  userExists,
   addFavorite,
   removeFavorite,
   recordRecent,
@@ -242,7 +214,6 @@ module.exports = {
   getShared,
   addToTrash,
   removeFromTrash,
-  removeFileFromAllUsers,
   getFullUser,
 };
 

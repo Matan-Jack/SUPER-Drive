@@ -1,2 +1,4 @@
 # Ignore the local build directory
 build/
+**/node_modules
+npm-debug.log

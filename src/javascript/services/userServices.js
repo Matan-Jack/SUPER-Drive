@@ -29,7 +29,7 @@ async function createUser({ username, password, name, avatar }) {
   // 2. After avatar is successfully stored, create the user in MongoDB
   const newUser = await User.create({
     username,
-    password, // Storing plain text as per project constraints
+    password,
     name,
     imageId: avatarId, // This is the C++ server ID
     imageMimeType: avatar.mimeType,
@@ -41,8 +41,6 @@ async function createUser({ username, password, name, avatar }) {
 
 /**
  * Retrieves the user's avatar content and MIME type.
- * @param {string} userId
- * @returns {Promise<{content: string, mimeType: string}|null>}
  */
 async function getUserAvatar(userId) {
     const user = await User.findById(userId);
@@ -61,6 +59,7 @@ async function getUserAvatar(userId) {
     if (boundaryIndex === -1) {
         throw new Error("Invalid response format from file server for avatar content.");
     }
+    // content is the real image data after the headers
     const content = response.slice(boundaryIndex + 2);
     
     return { content, mimeType: user.imageMimeType };
@@ -68,21 +67,15 @@ async function getUserAvatar(userId) {
 
 /**
  * Retrieves a user by their ID, excluding the password.
- * @param {string} id
- * @returns {Promise<User|null>}
  */
 async function getUserById(id) {
-  // .lean() is not used here because the toJSON transform is needed to remove password
+  // Returns the user full object.
   const user = await User.findById(id);
   return user; // Mongoose's toJSON virtual handles password removal
 }
 
 /**
  * Finds a user by username and password.
- * IMPORTANT: Compares passwords in plain text to honor the old contract.
- * @param {string} username
- * @param {string} password
- * @returns {Promise<User|null>}
  */
 async function findByCredentials(username, password) {
   const user = await findByUsername(username);
@@ -95,8 +88,6 @@ async function findByCredentials(username, password) {
 /**
  * Finds a user by their username.
  * Returns the full user object, including password for internal credential checks.
- * @param {string} username
- * @returns {Promise<User|null>}
  */
 async function findByUsername(username) {
   const user = await User.findOne({ username });
@@ -107,8 +98,6 @@ async function findByUsername(username) {
 
 /**
  * Adds a file to a user's favorites list.
- * @param {string} userId
- * @param {string} fileId
  */
 async function addFavorite(userId, fileId) {
   await User.findByIdAndUpdate(userId, { $addToSet: { favorites: fileId } });
@@ -116,8 +105,6 @@ async function addFavorite(userId, fileId) {
 
 /**
  * Removes a file from a user's favorites list.
- * @param {string} userId
- * @param {string} fileId
  */
 async function removeFavorite(userId, fileId) {
   await User.findByIdAndUpdate(userId, { $pull: { favorites: fileId } });
@@ -125,8 +112,6 @@ async function removeFavorite(userId, fileId) {
 
 /**
  * Records a file in a user's recent files list, maintaining a max size.
- * @param {string} userId
- * @param {string} fileId
  */
 async function recordRecent(userId, fileId) {
   const user = await User.findById(userId);
@@ -143,8 +128,6 @@ async function recordRecent(userId, fileId) {
 
 /**
  * Adds a file to a user's shared files list.
- * @param {string} userId
- * @param {string} fileId
  */
 async function addShared(userId, fileId) {
     await User.findByIdAndUpdate(userId, { $addToSet: { shared: fileId } });
@@ -152,8 +135,6 @@ async function addShared(userId, fileId) {
 
 /**
  * Removes a file from a user's shared files list.
- * @param {string} userId
- * @param {string} fileId
  */
 async function removeShared(userId, fileId) {
     await User.findByIdAndUpdate(userId, { $pull: { shared: fileId } });
@@ -161,8 +142,6 @@ async function removeShared(userId, fileId) {
 
 /**
  * Gets the array of shared file IDs for a user.
- * @param {string} userId
- * @returns {Promise<string[]>}
  */
 async function getShared(userId) {
     // .lean() provides a plain JS object for performance, as we only need the array.
@@ -173,8 +152,6 @@ async function getShared(userId) {
 
 /**
  * Adds a file to a user's personal trash list.
- * @param {string} userId
- * @param {string} fileId
  */
 async function addToTrash(userId, fileId) {
     await User.findByIdAndUpdate(userId, { $addToSet: { trashed: fileId } });
@@ -182,8 +159,6 @@ async function addToTrash(userId, fileId) {
 
 /**
  * Removes a file from a user's personal trash list.
- * @param {string} userId
- * @param {string} fileId
  */
 async function removeFromTrash(userId, fileId) {
     await User.findByIdAndUpdate(userId, { $pull: { trashed: fileId } });
@@ -193,8 +168,6 @@ async function removeFromTrash(userId, fileId) {
 
 /**
  * Gets the full Mongoose user document. For internal service use.
- * @param {string} userId
- * @returns {Promise<User|null>}
  */
 async function getFullUser(userId) {
   return User.findById(userId);

@@ -1,4 +1,3 @@
-// models/User.js
 const mongoose = require('mongoose');
 
 const UserSchema = new mongoose.Schema({
@@ -20,7 +19,7 @@ const UserSchema = new mongoose.Schema({
     trim: true,
   },
   imageId: {
-    type: String, // This is the ID on the C++ file server
+    type: String, // This is the ID on the C++ file server of the user's profile image
     required: true,
   },
   imageMimeType: {
@@ -51,7 +50,7 @@ const UserSchema = new mongoose.Schema({
     transform: (doc, ret) => {
       delete ret._id;
       delete ret.__v;
-      delete ret.password; // Never return the password hash
+      delete ret.password;
     }
   },
   toObject: {

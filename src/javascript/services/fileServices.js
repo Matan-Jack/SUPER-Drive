@@ -35,7 +35,7 @@ async function createNode({ name, parentId, ownerId, type, content, mimeType }) 
 
   const data = { name, parentId, ownerId, type };
 
-  if (type === 'file' || type === 'image') {
+  if (type === 'file' || type === 'image') { // Save content in the C++ file server
     if (!content || content.trim() === '') throw new Error("File content cannot be empty.");
     const fileServerId = randomUUID();
     const raw = await sendCommandAndReceiveRaw(`POST ${fileServerId} ${content}`);
@@ -146,6 +146,7 @@ async function patchNode(nodeId, { name, parentId, content }) {
 
   if (content !== undefined && node.fileServerId) {
     if (content.trim() === '') throw new Error("File content cannot be empty when patching.");
+    // Delete old content and post new content to C++ file server
     let raw = await sendCommandAndReceiveRaw(`DELETE ${node.fileServerId}`);
     if (!raw.startsWith("204")) throw new Error("Failed to delete old content on file server");
     raw = await sendCommandAndReceiveRaw(`POST ${node.fileServerId} ${content}`);
@@ -199,11 +200,13 @@ async function getRecentFiles(userId) {
     const user = await userServices.getFullUser(userId);
     if (!user || user.recent.size === 0) return [];
     
+    // Sort recent IDs by timestamp descending and filter out trashed files
     const sortedRecentIds = [...user.recent.entries()]
         .sort(([, tsA], [, tsB]) => tsB - tsA)
         .map(([fileId]) => fileId)
         .filter(recentId => !user.trashed.some(trashId => trashId.equals(recentId)));
 
+    // Fetch file documents
     const files = await File.find({
         _id: { $in: sortedRecentIds },
         trashed: false
@@ -220,8 +223,6 @@ async function getSharedFiles(userId) {
 
     const sharedAndVisible = user.shared.filter(sharedId => !user.trashed.some(trashId => trashId.equals(sharedId)));
 
-    // PURPOSE: assuming permissionServices will be refactored to use DB.
-    // For now, this check is incomplete as it relies on in-memory data.
     return await File.find({
         _id: { $in: sharedAndVisible },
         trashed: false
@@ -316,7 +317,7 @@ async function searchPattern(pattern) {
 }
 
 function parseFileToJson(file) {
-  // The model's toJSON() method now handles all transformations,
+  // The model's toJSON() method handles all transformations,
   // including virtuals, id formatting, and permissions Map conversion.
   // This function is kept as a consistent wrapper for controllers to call.
   if (!file) return null;

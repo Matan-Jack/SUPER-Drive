@@ -38,6 +38,7 @@ async function _enrichFileDTO(file, userId, view) {
  * Retrieves a list of files based on a view type ('default', 'favorite', 'recent').
  */
 async function getFiles(req, res) {
+  // Ensure the user is authenticated
   const userId = req.user.userId;
   if (!userId) return res.status(401).json({ error: "Unauthorized" });
 
@@ -82,6 +83,7 @@ async function getFiles(req, res) {
  * Retrieves a single node (file or directory) by its ID.
  */
 async function getNode(req, res) {
+  // Ensure the user is authenticated
   const userId = req.user.userId;
   if (!userId) return res.status(401).json({ error: "Unauthorized" });
 
@@ -124,6 +126,7 @@ async function getNode(req, res) {
  * Creates a new node (file, directory, or image).
  */
 async function createNode(req, res) {
+  // Ensure the user is authenticated
   const ownerId = req.user.userId;
   if (!ownerId) return res.status(401).json({ error: "Unauthorized" });
 
@@ -168,6 +171,7 @@ async function createNode(req, res) {
  * Updates a node (name, parent, content, favorite status or trash).
  */
 async function updateNode(req, res) {
+  // Ensure the user is authenticated
   const userId = req.user.userId;
   if (!userId) return res.status(401).json({ error: "Unauthorized" });
 
@@ -225,6 +229,7 @@ async function updateNode(req, res) {
  * Deletes a node.
  */
 async function deleteNode(req, res) {
+  // Ensure the user is authenticated
   const userId = req.user.userId;
   if (!userId) return res.status(401).json({ error: "Unauthorized" });
 

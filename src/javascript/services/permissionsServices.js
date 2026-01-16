@@ -4,8 +4,6 @@ const mongoose = require('mongoose');
 
 /**
  * Retrieves the permissions map for a given file.
- * @param {string} fileId
- * @returns {Promise<Map<string, string[]>|null>}
  */
 async function getPermissions(fileId) {
   const file = await File.findById(fileId).select('permissions');
@@ -14,9 +12,6 @@ async function getPermissions(fileId) {
 
 /**
  * Checks if a user has any explicit permissions set on a file.
- * @param {string} fileId
- * @param {string} userId
- * @returns {Promise<boolean>}
  */
 async function hasPermissions(fileId, userId) {
   const file = await File.findById(fileId).select('permissions');
@@ -44,8 +39,6 @@ async function setPermissions(fileId, userId, newPermissions) {
 
 /**
  * Deletes a user's permissions from a file and cleans up their related lists. (Two-Way Sync)
- * @param {string} fileId
- * @param {string} userId
  */
 async function deletePermissions(fileId, userId) {
   // Atomically update both the File and User documents
@@ -61,8 +54,6 @@ async function deletePermissions(fileId, userId) {
 
 /**
  * Validates the format of a permissions array.
- * @param {any} permissions
- * @returns {boolean}
  */
 function validPermissions(permissions) {
   return Array.isArray(permissions) && permissions.every((perm) => typeof perm === 'string');
@@ -71,10 +62,6 @@ function validPermissions(permissions) {
 /**
  * Checks if a user has a required permission on a file by fetching the file and all its ancestors
  * in a single, efficient database query using $graphLookup.
- * @param {string} fileId
- * @param {string} userId
- * @param {string} requiredPermission
- * @returns {Promise<boolean>}
  */
 async function checkPermissions(fileId, userId, requiredPermission) {
   try {

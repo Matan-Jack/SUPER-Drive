@@ -23,8 +23,24 @@ services:
     command: ["node", "server.js", "3000", "8080", "server"]
     env_file:
       - .env
+    environment:
+      MDB_CONN: mongodb://mongo:27017/super-drive
     depends_on:
-      - server
+      server:
+        condition: service_started
+      mongo:
+        condition: service_started
+    restart: unless-stopped
+
+  # --------------------------------
+  # Mongo DB
+  # --------------------------------
+  mongo:
+    image: mongo:latest
+    ports:
+      - "27017:27017"
+    volumes:
+      - ./drive_data:/data/db
 
   # --------------------------------
   # Clients from Assignment 2 (kept, not used)

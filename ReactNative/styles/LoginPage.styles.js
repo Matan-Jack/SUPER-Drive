@@ -9,8 +9,8 @@ export const getLoginStyles = (colors = lightColors) => StyleSheet.create({
     backgroundColor: colors.background,
   },
   logo: {
-    width: 120,
-    height: 120,
+    width: 180,
+    height: 180,
     alignSelf: 'center',
     marginBottom: 20,
     resizeMode: 'contain',
@@ -30,7 +30,7 @@ export const getLoginStyles = (colors = lightColors) => StyleSheet.create({
     borderColor: colors.border,
     borderRadius: 8,
     paddingHorizontal: 10,
-    backgroundColor: colors.white,
+    backgroundColor: colors.inputBackground,
     color: colors.textTitle,
   },
   button: {

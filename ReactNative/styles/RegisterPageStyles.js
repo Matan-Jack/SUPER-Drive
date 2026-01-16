@@ -56,7 +56,7 @@ export const getRegisterStyles = (colors) => StyleSheet.create({
     borderRadius: 8,
     paddingHorizontal: 12,
     fontSize: 16,
-    backgroundColor: colors.white,
+    backgroundColor: colors.inputBackground,
   },
   inputError: {
     borderColor: colors.error,

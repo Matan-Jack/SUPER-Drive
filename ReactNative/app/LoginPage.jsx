@@ -16,7 +16,6 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useRouter } from 'expo-router';
 
 import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
 import { getLoginStyles } from '../styles/LoginPage.styles';
 import { API_BASE } from '@/config/api';
 import { useTheme } from '../context/ThemeContext';
@@ -27,7 +26,7 @@ export default function LoginScreen() {
   const [password, setPassword] = useState('');
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  const { colors } = useTheme();
+  const { theme, colors } = useTheme();
   const styles = useMemo(() => getLoginStyles(colors), [colors]);
 
   const handleLogin = async () => {
@@ -89,13 +88,26 @@ export default function LoginScreen() {
               keyboardShouldPersistTaps="handled"
               showsVerticalScrollIndicator={false}
             >
-              <Image
-                source={require('../assets/images/logo-light.png')}
-                style={styles.logo}
-              />
+              {/* Preload both images to avoid flicker on theme switch */}
+              <View style={{ width: 180, height: 180, alignSelf: 'center', marginBottom: 20 }}>
+                <Image
+                  source={require('../assets/images/logo-dark.png')}
+                  style={[
+                    styles.logo,
+                    { position: 'absolute', opacity: theme === 'dark' ? 1 : 0, marginBottom: 0 }
+                  ]}
+                />
+                <Image
+                  source={require('../assets/images/logo-light.png')}
+                  style={[
+                    styles.logo,
+                    { position: 'absolute', opacity: theme === 'light' ? 1 : 0, marginBottom: 0 }
+                  ]}
+                />
+              </View>
 
-              <ThemedText type="title" style={[styles.title, { color: colors.textTitle }]}>
-                Login
+              <ThemedText type="title" style={[styles.title, { color: colors.primary }]}>
+                Sign in to SUPER Drive
               </ThemedText>
 
               <ThemedText style={[styles.label, { color: colors.textLabel }]}>Username</ThemedText>
@@ -119,15 +131,15 @@ export default function LoginScreen() {
               />
 
               <TouchableOpacity style={styles.button} onPress={handleLogin}>
-                <ThemedText style={styles.buttonText}>Login</ThemedText>
+                <ThemedText style={styles.buttonText}>Sign in</ThemedText>
               </TouchableOpacity>
 
               <TouchableOpacity
                 style={styles.linkButton}
                 onPress={handleRegister}
               >
-                <ThemedText type="link" style={{ color: colors.textLink }}>
-                  Don't have an account? Register here
+                <ThemedText style={{ color: colors.textLink }}>
+                  Don't have an account? <ThemedText style={{ color: colors.primary, fontWeight: 'bold' }}>Register here</ThemedText>
                 </ThemedText>
               </TouchableOpacity>
             </ScrollView>

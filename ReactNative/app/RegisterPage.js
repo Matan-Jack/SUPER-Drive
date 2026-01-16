@@ -25,9 +25,6 @@ import ThemeToggle from '../components/ThemeToggle';
  * Constants aligned with backend
  * ===========================
  */
-// React Native does not support "proxy" in package.json.
-// Therefore, for Web, we set localhost:3000 (ensure the server supports CORS).
-const API_URL = Platform.OS === 'web' ? 'http://localhost:3000' : 'http://10.0.2.2:3000'; 
 
 const usernameRe = /^[A-Za-z][A-Za-z0-9_]*$/;
 const passwordRe = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)[^\s]+$/;
@@ -75,7 +72,7 @@ function validateImageDataUrl(dataUrl) {
 export default function RegisterPage() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  const { colors } = useTheme();
+  const { theme, colors } = useTheme();
   const styles = useMemo(() => getRegisterStyles(colors), [colors]);
   // State
   const [username, setUsername] = useState("");
@@ -291,7 +288,22 @@ export default function RegisterPage() {
       >
         <ScrollView contentContainerStyle={styles.scrollContent}>
           <View style={styles.card}>
-            <Image source={require('../assets/images/logo-light.png')} style={styles.logo} />
+            <View style={{ width: 120, height: 40, alignSelf: 'flex-start', marginBottom: 10 }}>
+              <Image 
+                source={require('../assets/images/logo-dark.png')} 
+                style={[
+                  styles.logo, 
+                  { position: 'absolute', opacity: theme === 'dark' ? 1 : 0, marginBottom: 0 }
+                ]} 
+              />
+              <Image 
+                source={require('../assets/images/logo-white.png')} 
+                style={[
+                  styles.logo, 
+                  { position: 'absolute', opacity: theme === 'light' ? 1 : 0, marginBottom: 0 }
+                ]} 
+              />
+            </View>
             <Text style={styles.title}>Create Account</Text>
             <Text style={styles.subtitle}>Register to SUPER Drive</Text>
 
@@ -306,7 +318,6 @@ export default function RegisterPage() {
                 value={username}
                 onChangeText={(t) => { setUsername(t); setUsernameErr(validateUsername(t)); }}
                 placeholder="Enter username"
-                placeholderTextColor={colors.textSecondary}
                 autoCapitalize="none"
               />
               {usernameErr ? <Text style={styles.errorText}>{usernameErr}</Text> : null}
@@ -324,7 +335,6 @@ export default function RegisterPage() {
                 value={password}
                 onChangeText={(t) => { setPassword(t); setPasswordErr(validatePassword(t)); }}
                 placeholder="Enter password"
-                placeholderTextColor={colors.textSecondary}
                 secureTextEntry
               />
               {passwordErr ? <Text style={styles.errorText}>{passwordErr}</Text> : null}
@@ -342,7 +352,6 @@ export default function RegisterPage() {
                 value={password2}
                 onChangeText={(t) => { setPassword2(t); setPassword2Err(validatePassword2(t, password)); }}
                 placeholder="Repeat password"
-                placeholderTextColor={colors.textSecondary}
                 secureTextEntry
               />
               {password2Err ? <Text style={styles.errorText}>{password2Err}</Text> : null}
@@ -357,7 +366,6 @@ export default function RegisterPage() {
                 value={displayName}
                 onChangeText={(t) => { setDisplayName(t); setNameErr(validateName(t)); }}
                 placeholder="Your name"
-                placeholderTextColor={colors.textSecondary}
               />
               {nameErr ? <Text style={styles.errorText}>{nameErr}</Text> : null}
             </View>

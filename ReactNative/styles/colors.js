@@ -2,7 +2,7 @@ export const lightColors = {
   primary: '#1a73e8',
   primaryDisabled: '#aecbfa',
   primaryLight: '#e8f0fe',
-  background: '#f0f2f5',
+  background: '#f8f9fa',
   card: '#ffffff',
   textTitle: '#1f1f1f',
   textLabel: '#333333',
@@ -14,13 +14,14 @@ export const lightColors = {
   white: '#ffffff',
   black: '#000000',
   placeholder: '#666666',
+  inputBackground: '#f0f2f5',
 };
 
 export const darkColors = {
   primary: '#8ab4f8',
   primaryDisabled: '#3c4043',
   primaryLight: '#303134',
-  background: '#121212', 
+  background: '#202124', 
   card: '#1e1e1e', 
   textTitle: '#e8eaed',
   textLabel: '#b0b3b8',
@@ -32,4 +33,5 @@ export const darkColors = {
   white: '#e8eaed', 
   black: '#000000',
   placeholder: '#9aa0a6',
+  inputBackground: '#303134',
 };

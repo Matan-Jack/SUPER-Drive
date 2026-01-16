@@ -40,7 +40,7 @@ services:
     ports:
       - "27017:27017"
     volumes:
-      - ./drive_data:/data/db
+      - ./mongo_data:/data/db
 
   # --------------------------------
   # Clients from Assignment 2 (kept, not used)
@@ -87,3 +87,4 @@ services:
 
 volumes:
   drive_data:
+  mongo_data:

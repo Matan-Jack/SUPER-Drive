@@ -122,6 +122,13 @@ export const styles = StyleSheet.create({
     fontSize: 16,
     fontWeight: '600',
   },
+  hint: {
+    textAlign: 'center',
+    fontSize: 12,
+    color: colors.textSecondary,
+    marginBottom: 16,
+    marginTop: -8,
+  },
   linkText: {
     textAlign: 'center',
     fontSize: 14,

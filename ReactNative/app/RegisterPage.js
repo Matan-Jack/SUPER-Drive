@@ -306,6 +306,7 @@ export default function RegisterPage() {
                 value={username}
                 onChangeText={(t) => { setUsername(t); setUsernameErr(validateUsername(t)); }}
                 placeholder="Enter username"
+                placeholderTextColor={colors.textSecondary}
                 autoCapitalize="none"
               />
               {usernameErr ? <Text style={styles.errorText}>{usernameErr}</Text> : null}
@@ -323,6 +324,7 @@ export default function RegisterPage() {
                 value={password}
                 onChangeText={(t) => { setPassword(t); setPasswordErr(validatePassword(t)); }}
                 placeholder="Enter password"
+                placeholderTextColor={colors.textSecondary}
                 secureTextEntry
               />
               {passwordErr ? <Text style={styles.errorText}>{passwordErr}</Text> : null}
@@ -340,6 +342,7 @@ export default function RegisterPage() {
                 value={password2}
                 onChangeText={(t) => { setPassword2(t); setPassword2Err(validatePassword2(t, password)); }}
                 placeholder="Repeat password"
+                placeholderTextColor={colors.textSecondary}
                 secureTextEntry
               />
               {password2Err ? <Text style={styles.errorText}>{password2Err}</Text> : null}
@@ -354,6 +357,7 @@ export default function RegisterPage() {
                 value={displayName}
                 onChangeText={(t) => { setDisplayName(t); setNameErr(validateName(t)); }}
                 placeholder="Your name"
+                placeholderTextColor={colors.textSecondary}
               />
               {nameErr ? <Text style={styles.errorText}>{nameErr}</Text> : null}
             </View>

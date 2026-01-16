@@ -285,7 +285,7 @@ export default function RegisterPage() {
       >
         <ScrollView contentContainerStyle={styles.scrollContent}>
           <View style={styles.card}>
-            <Image source={require('../assets/logolight.png')} style={styles.logo} />
+            <Image source={require('../assets/logo-white.png')} style={styles.logo} />
             <Text style={styles.title}>Create Account</Text>
             <Text style={styles.subtitle}>Register to SUPER Drive</Text>
 
@@ -299,6 +299,7 @@ export default function RegisterPage() {
                 value={username}
                 onChangeText={(t) => { setUsername(t); setUsernameErr(validateUsername(t)); }}
                 placeholder="Enter username"
+                placeholderTextColor={colors.textSecondary}
                 autoCapitalize="none"
               />
               {usernameErr ? <Text style={styles.errorText}>{usernameErr}</Text> : null}
@@ -315,6 +316,7 @@ export default function RegisterPage() {
                 value={password}
                 onChangeText={(t) => { setPassword(t); setPasswordErr(validatePassword(t)); }}
                 placeholder="Enter password"
+                placeholderTextColor={colors.textSecondary}
                 secureTextEntry
               />
               {passwordErr ? <Text style={styles.errorText}>{passwordErr}</Text> : null}
@@ -331,6 +333,7 @@ export default function RegisterPage() {
                 value={password2}
                 onChangeText={(t) => { setPassword2(t); setPassword2Err(validatePassword2(t, password)); }}
                 placeholder="Repeat password"
+                placeholderTextColor={colors.textSecondary}
                 secureTextEntry
               />
               {password2Err ? <Text style={styles.errorText}>{password2Err}</Text> : null}
@@ -344,6 +347,7 @@ export default function RegisterPage() {
                 value={displayName}
                 onChangeText={(t) => { setDisplayName(t); setNameErr(validateName(t)); }}
                 placeholder="Your name"
+                placeholderTextColor={colors.textSecondary}
               />
               {nameErr ? <Text style={styles.errorText}>{nameErr}</Text> : null}
             </View>

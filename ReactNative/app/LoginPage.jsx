@@ -138,7 +138,7 @@ export default function LoginScreen() {
                 style={styles.linkButton}
                 onPress={handleRegister}
               >
-                <ThemedText style={{ color: colors.textLink }}>
+                <ThemedText style={{ color: colors.textSecondary }}>
                   Don't have an account? <ThemedText style={{ color: colors.primary, fontWeight: 'bold' }}>Register here</ThemedText>
                 </ThemedText>
               </TouchableOpacity>

@@ -1,7 +1,6 @@
 import { StyleSheet } from 'react-native';
-import { colors } from './colors';
 
-export const styles = StyleSheet.create({
+export const getRegisterStyles = (colors) => StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: colors.background,
@@ -57,7 +56,8 @@ export const styles = StyleSheet.create({
     borderRadius: 8,
     paddingHorizontal: 12,
     fontSize: 16,
-    backgroundColor: colors.white,
+    backgroundColor: colors.inputBackground,
+    color: colors.textTitle,
   },
   inputError: {
     borderColor: colors.error,

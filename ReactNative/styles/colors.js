@@ -1,21 +1,37 @@
-export const colors = {
+export const lightColors = {
   primary: '#1a73e8',
   primaryDisabled: '#aecbfa',
   primaryLight: '#e8f0fe',
-  
-  background: '#f0f2f5',
+  background: '#f8f9fa',
   card: '#ffffff',
-  
   textTitle: '#1f1f1f',
   textLabel: '#333333',
   textSecondary: '#666666',
   textLink: '#5f6368',
-  
   border: '#dddddd',
-  
   error: '#d93025',
   errorBackground: '#fce8e6',
-  
   white: '#ffffff',
   black: '#000000',
+  placeholder: '#666666',
+  inputBackground: '#f0f2f5',
+};
+
+export const darkColors = {
+  primary: '#8ab4f8',
+  primaryDisabled: '#3c4043',
+  primaryLight: '#303134',
+  background: '#202124', 
+  card: '#1e1e1e', 
+  textTitle: '#e8eaed',
+  textLabel: '#b0b3b8',
+  textSecondary: '#9aa0a6',
+  textLink: '#8ab4f8',
+  border: '#5f6368',
+  error: '#f28b82',
+  errorBackground: '#5c2b29',
+  white: '#e8eaed', 
+  black: '#000000',
+  placeholder: '#9aa0a6',
+  inputBackground: '#303134',
 };

@@ -59,11 +59,14 @@ export const DashboardProvider = ({ children, initialUser, viewType = 'home' }) 
 
       const data = await response.json();
       
+      let fetchedFiles = [];
       if (folderId) {
-        setFiles(data.children || (Array.isArray(data) ? data : []));
+        fetchedFiles = data.children || (Array.isArray(data) ? data : []);
       } else {
-        setFiles(Array.isArray(data) ? data : []);
+        fetchedFiles = Array.isArray(data) ? data : [];
       }
+      // Filter out trashed or deleted files so they don't appear in Home, Shared, or Starred views
+      setFiles(fetchedFiles.filter(f => !f.trashed && !f.isDeleted));
       console.log('Files loaded');
     } catch (error) {
       console.error(error);
@@ -77,10 +80,13 @@ export const DashboardProvider = ({ children, initialUser, viewType = 'home' }) 
     try {
       const token = await AsyncStorage.getItem('token');
       if (!token) return;
+      // Use jwt-decode to get userId directly from token (more reliable)
+
       const decoded = jwtDecode(token);
       const response = await fetch(`${API_BASE}/api/users/${decoded.userId}`, {
         headers: { Authorization: `Bearer ${token}` }
       });
+
       if (response.ok) {
         const userdata = await response.json();
         setCurrentUser(userdata);
@@ -90,6 +96,7 @@ export const DashboardProvider = ({ children, initialUser, viewType = 'home' }) 
     }
   }, []);
 
+  // Reload whenever the folder changes
   useEffect(() => {
     const subscription = DeviceEventEmitter.addListener('resetDashboard', () => {
       setCurrentFolder(null);

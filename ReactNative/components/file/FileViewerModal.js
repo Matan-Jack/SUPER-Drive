@@ -100,7 +100,6 @@ export default function FileViewerModal() {
           <Text style={[styles.title, { color: colors.textTitle }]} numberOfLines={1}>
             {selectedFile.name}
           </Text>
-
           {!isImage && !isFileLoading && (
             <TouchableOpacity 
               onPress={isEditing ? handleSave : () => setIsEditing(true)} 

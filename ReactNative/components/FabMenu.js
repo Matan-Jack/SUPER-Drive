@@ -1,32 +1,55 @@
 import React, { useState, useEffect } from 'react';
+// Core React Native UI components
 import { View, TouchableOpacity, Modal, Text, TextInput, Alert, Platform, KeyboardAvoidingView } from 'react-native';
 import { useRouter } from 'expo-router';
+
+// Local storage for saving auth token
 import AsyncStorage from '@react-native-async-storage/async-storage';
+
+// Icons
 import { Ionicons } from '@expo/vector-icons';
+
+// Image picker for uploading images
 import * as ImagePicker from 'expo-image-picker';
+
+// Styles and theme
 import { styles } from '../styles/FabStyles';
 import { useTheme } from '../context/ThemeContext';
+
+// API base URL
 import { API_BASE } from '@/config/api';
 
 export default function FabMenu({ currentFolder, onUpdate }) {
+  // Theme colors (dark/light)
   const { colors } = useTheme();
+
+  // Router instance for navigation
   const router = useRouter();
+
+  // Floating Action Button open/close state
   const [isFabOpen, setIsFabOpen] = useState(false);
+
+  // Loading indicator for API requests
   const [loading, setLoading] = useState(false);
+
+  // JWT token
   const [token, setToken] = useState(null);
   
-  // Folder State
+  // ===== Folder creation state =====
   const [createFolderVisible, setCreateFolderVisible] = useState(false);
   const [newFolderName, setNewFolderName] = useState('');
   
-  // File State
+  // ===== File creation state =====
   const [createFileVisible, setCreateFileVisible] = useState(false);
   const [newFileName, setNewFileName] = useState('');
   const [newFileContent, setNewFileContent] = useState('');
 
+  // Check authentication on mount
   useEffect(() => {
     const checkAuth = async () => {
       const storedToken = await AsyncStorage.getItem('token');
+
+      // If no token → redirect to login
       if (!storedToken) {
         router.replace('/LoginPage');
       } else {
@@ -36,6 +59,7 @@ export default function FabMenu({ currentFolder, onUpdate }) {
     checkAuth();
   }, []);
 
+  // ===== Generic API call to create folder / file / image =====
   const uploadFileToBackend = async (payload) => {
     if (!token) return false;
     setLoading(true);
@@ -48,16 +72,23 @@ export default function FabMenu({ currentFolder, onUpdate }) {
         },
         body: JSON.stringify(payload)
       });
+
+      // Success response
       if (res.ok) {
         Alert.alert("Success", "Item created successfully");
+
+        // Notify parent to refresh file list
         if (onUpdate) onUpdate();
         return true;
-      } else {
+      } 
+      // Backend error response
+      else {
         const errorData = await res.json().catch(() => ({}));
         Alert.alert("Error", errorData.error || "Operation failed");
         return false;
       }
     } catch (e) {
+      // Network / fetch error
       Alert.alert("Error", "Network error");
       return false;
     } finally {
@@ -65,14 +96,17 @@ export default function FabMenu({ currentFolder, onUpdate }) {
     }
   };
 
+  // ===== Upload image from gallery =====
   const handleImageUpload = async () => {
     setIsFabOpen(false);
+
     const result = await ImagePicker.launchImageLibraryAsync({
       mediaTypes: ImagePicker.MediaTypeOptions.Images,
       quality: 0.5,
       base64: true,
     });
 
+    // If user selected an image
     if (!result.canceled && result.assets[0]) {
       const asset = result.assets[0];
       const mimeType = asset.mimeType || 'image/jpeg'; // Fallback if mimeType is missing
@@ -82,10 +116,12 @@ export default function FabMenu({ currentFolder, onUpdate }) {
         parentId: currentFolder.id,
         content: `data:${mimeType};base64,${asset.base64}`
       };
+
       await uploadFileToBackend(payload);
     }
   };
 
+  // ===== Create a new text file =====
   const handleCreateFile = async () => {
     if (!newFileName.trim()) {
       Alert.alert("Error", "File name is required");
@@ -95,7 +131,7 @@ export default function FabMenu({ currentFolder, onUpdate }) {
     const payload = {
       name: newFileName,
       type: 'file', 
-      parentId: currentFolder.id,
+      parentId: currentFolder.id || currentFolder._id || null,
       content: newFileContent
     };
     
@@ -107,6 +143,7 @@ export default function FabMenu({ currentFolder, onUpdate }) {
     }
   };
 
+  // ===== Create a new folder =====
   const handleCreateFolder = async () => {
     if (!newFolderName.trim()) return;
     
@@ -124,29 +161,39 @@ export default function FabMenu({ currentFolder, onUpdate }) {
     }
   };
 
-  if (currentFolder.isShared) return null;
+  const isShared = currentFolder?.isShared;
 
   return (
     <>
-      {isFabOpen && (
+      {/* Expanded FAB options */}
+      {!isShared && isFabOpen && (
         <View style={styles.fabContainer}>
-          {/* Add Folder */}
+
+          {/* Create folder */}
           <TouchableOpacity 
             style={styles.fabOption}
-            onPress={() => { setIsFabOpen(false); setNewFolderName('New Folder'); setCreateFolderVisible(true); }}
+            onPress={() => { 
+              setIsFabOpen(false); 
+              setNewFolderName('New Folder'); 
+              setCreateFolderVisible(true); 
+            }}
           >
             <Ionicons name="folder-open-outline" size={24} color={colors.primary} />
           </TouchableOpacity>
           
-          {/* Create File */}
+          {/* Create text file */}
           <TouchableOpacity 
             style={styles.fabOption}
-            onPress={() => { setIsFabOpen(false); setNewFileName('New-file.txt'); setCreateFileVisible(true); }}
+            onPress={() => { 
+              setIsFabOpen(false); 
+              setNewFileName('New-file.txt'); 
+              setCreateFileVisible(true); 
+            }}
           >
             <Ionicons name="document-text-outline" size={24} color={colors.primary} />
           </TouchableOpacity>
 
-          {/* Upload Image */}
+          {/* Upload image */}
           <TouchableOpacity 
             style={styles.fabOption}
             onPress={handleImageUpload}
@@ -156,11 +203,16 @@ export default function FabMenu({ currentFolder, onUpdate }) {
         </View>
       )}
 
-      <TouchableOpacity style={styles.fab} onPress={() => setIsFabOpen(!isFabOpen)}>
+      {/* Main floating action button */}
+      <TouchableOpacity 
+        style={[styles.fab, isShared && { backgroundColor: colors.primaryDisabled }]} 
+        onPress={() => !isShared && setIsFabOpen(!isFabOpen)}
+        activeOpacity={isShared ? 1 : 0.7}
+      >
         <Ionicons name={isFabOpen ? "close" : "add"} size={30} color="#fff" />
       </TouchableOpacity>
 
-      {/* Create Folder Modal */}
+      {/* ===== Create Folder Modal ===== */}
       <Modal
         visible={createFolderVisible}
         transparent
@@ -173,6 +225,7 @@ export default function FabMenu({ currentFolder, onUpdate }) {
         >
           <View style={styles.modalContent}>
             <Text style={styles.modalTitle}>New Folder</Text>
+
             <TextInput
               style={styles.input}
               placeholder="Folder Name"
@@ -180,19 +233,29 @@ export default function FabMenu({ currentFolder, onUpdate }) {
               onChangeText={setNewFolderName}
               autoFocus
             />
+
             <View style={styles.modalButtons}>
-              <TouchableOpacity onPress={() => setCreateFolderVisible(false)} style={styles.cancelBtn}>
+              <TouchableOpacity 
+                onPress={() => setCreateFolderVisible(false)} 
+                style={styles.cancelBtn}
+              >
                 <Text style={{ color: colors.textSecondary }}>Cancel</Text>
               </TouchableOpacity>
-              <TouchableOpacity onPress={handleCreateFolder} style={styles.createBtn}>
-                <Text style={{ color: colors.white, fontWeight: 'bold' }}>Create</Text>
+
+              <TouchableOpacity 
+                onPress={handleCreateFolder} 
+                style={styles.createBtn}
+              >
+                <Text style={{ color: colors.white, fontWeight: 'bold' }}>
+                  Create
+                </Text>
               </TouchableOpacity>
             </View>
           </View>
         </KeyboardAvoidingView>
       </Modal>
 
-      {/* Create File Modal */}
+      {/* ===== Create File Modal ===== */}
       <Modal
         visible={createFileVisible}
         transparent
@@ -205,12 +268,14 @@ export default function FabMenu({ currentFolder, onUpdate }) {
         >
           <View style={styles.modalContent}>
             <Text style={styles.modalTitle}>New File</Text>
+
             <TextInput
               style={styles.input}
               placeholder="File Name"
               value={newFileName}
               onChangeText={setNewFileName}
             />
+
             <TextInput
               style={styles.textArea}
               placeholder="File Content..."
@@ -218,12 +283,22 @@ export default function FabMenu({ currentFolder, onUpdate }) {
               onChangeText={setNewFileContent}
               multiline
             />
+
             <View style={styles.modalButtons}>
-              <TouchableOpacity onPress={() => setCreateFileVisible(false)} style={styles.cancelBtn}>
+              <TouchableOpacity 
+                onPress={() => setCreateFileVisible(false)} 
+                style={styles.cancelBtn}
+              >
                 <Text style={{ color: colors.textSecondary }}>Cancel</Text>
               </TouchableOpacity>
-              <TouchableOpacity onPress={handleCreateFile} style={styles.createBtn}>
-                <Text style={{ color: colors.white, fontWeight: 'bold' }}>Create</Text>
+
+              <TouchableOpacity 
+                onPress={handleCreateFile} 
+                style={styles.createBtn}
+              >
+                <Text style={{ color: colors.white, fontWeight: 'bold' }}>
+                  Create
+                </Text>
               </TouchableOpacity>
             </View>
           </View>

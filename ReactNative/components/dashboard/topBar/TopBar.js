@@ -4,7 +4,6 @@ import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '../../../context/ThemeContext';
 import { getTopBarStyles } from '../../../styles/TopBarStyles';
-
 // TopBar component receives callback functions and user avatar as props
 export default function TopBar({ onMenuPress, onProfilePress, userAvatar }) {
   const insets = useSafeAreaInsets();
@@ -48,6 +47,7 @@ export default function TopBar({ onMenuPress, onProfilePress, userAvatar }) {
           <Image 
             source={{ uri: userAvatar }} // Remote image source
             style={styles.avatar} // Ensure it is round
+            onError={(e) => console.log("TopBar Avatar Error:", e.nativeEvent.error)}
           />
         ) : (
           // Fallback icon if no avatar is provided

@@ -20,7 +20,6 @@ export default function MoveFileModal() {
   const [path, setPath] = useState([]);
   const [selectedFolderId, setSelectedFolderId] = useState(null);
 
-
   useEffect(() => {
     if (movingFile) {
       setCurrentFolder(null);
@@ -45,8 +44,7 @@ export default function MoveFileModal() {
       
       if (res.ok) {
         const data = await res.json();
-        // Filter only folders and exclude the file being moved (if it's a folder)
-        
+
         if (Array.isArray(data)) {
           const movingId = String(movingFile.id || movingFile._id);
           const folderList = data.filter(f => {
@@ -131,7 +129,6 @@ export default function MoveFileModal() {
               <FlatList
                  data={folders}
                  keyExtractor={item => item.id || item._id}
-            
                     renderItem={({item}) => {
                     const itemId = item.id || item._id;
                     const isSelected = itemId === selectedFolderId;

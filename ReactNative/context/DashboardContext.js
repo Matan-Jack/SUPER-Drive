@@ -205,13 +205,21 @@ export const DashboardProvider = ({ children, initialUser, viewType = 'home' }) 
     }
   };
 
-  const toggleFavorite = async (fileId, status) => {
-    console.log(`Toggling favorite for ${fileId} to ${status}`);
+  const toggleFavorite = async (fileId) => {
+    const file = files.find(f => String(f.id || f._id) === String(fileId));
+    if (!file) return;
+
+    const currentUserId = currentUser?.id || currentUser?.userId || currentUser?._id;
+    if (!currentUserId) return;
+
+    const isFavorited = file.favoritedBy && file.favoritedBy.includes(currentUserId);
+    const newStatus = !isFavorited;
+    console.log(`Toggling favorite for ${fileId}. New status: ${newStatus}`);
     
     // Optimistic update - Combined logic
     setFiles(prev => {
       // If we are in the favorites view and unfavoriting, remove it immediately
-      if (viewType === 'favorite' && !status) {
+      if (viewType === 'favorite' && !newStatus) {
         return prev.filter(f => String(f.id || f._id) !== String(fileId));
       }
       
@@ -220,8 +228,13 @@ export const DashboardProvider = ({ children, initialUser, viewType = 'home' }) 
         const currentId = String(f.id || f._id);
         const targetId = String(fileId);
         if (currentId === targetId) {
-          console.log(`Optimistic update: Setting favorited=${status} for ${currentId}`);
-          return { ...f, favorited: status };
+          let newFavoritedBy = f.favoritedBy ? [...f.favoritedBy] : [];
+          if (newStatus) {
+            if (!newFavoritedBy.includes(currentUserId)) newFavoritedBy.push(currentUserId);
+          } else {
+            newFavoritedBy = newFavoritedBy.filter(id => id !== currentUserId);
+          }
+          return { ...f, favoritedBy: newFavoritedBy, favorited: newStatus };
         }
         return f;
       });
@@ -232,7 +245,7 @@ export const DashboardProvider = ({ children, initialUser, viewType = 'home' }) 
       const response = await fetch(`${API_BASE}/api/files/${fileId}`, {
         method: 'PATCH',
         headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' },
-        body: JSON.stringify({ favorited: status }),
+        body: JSON.stringify({ favorited: newStatus }),
       });
       
       if (!response.ok) {

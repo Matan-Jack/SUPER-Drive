@@ -3,11 +3,13 @@ import { TouchableOpacity, View, Text, Image } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { IconSymbol } from '@/components/ui/icon-symbol';
 import { useTheme } from '@/context/ThemeContext';
+import { useDashboard } from '../../context/DashboardContext';
 import { getFileItemStyles } from '../../styles/FileItemStyles';
 import { API_BASE } from '../../config/api';
 
-export function FileItem({ id, name, type, favorited, onPress, onActionPress }) {
+export function FileItem({ id, name, type, favorited, favoritedBy, onPress, onActionPress }) {
   const { colors } = useTheme();
+  const { currentUser } = useDashboard();
   const styles = useMemo(() => getFileItemStyles(colors), [colors]);
   const [imageUrl, setImageUrl] = useState(null);
   const [imageLoadError, setImageLoadError] = useState(false);
@@ -30,7 +32,13 @@ export function FileItem({ id, name, type, favorited, onPress, onActionPress }) 
     iconColor = colors.primary;
   }
 
-  // טעינת תמונה אם הקובץ הוא מסוג תמונה
+  const isFavorited = useMemo(() => {
+    if (favoritedBy && currentUser && Array.isArray(favoritedBy)) {
+      return favoritedBy.includes(currentUser.id);
+    }
+    return Boolean(favorited);
+  }, [favoritedBy, currentUser, favorited]);
+
   useEffect(() => {
     setImageUrl(null);
     setImageLoadError(false);
@@ -87,8 +95,7 @@ export function FileItem({ id, name, type, favorited, onPress, onActionPress }) 
       <View style={styles.textContainer}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
           <Text style={[styles.fileName, { color: colors.textTitle }]}>{name}</Text>
-          {/* Ensure boolean check for favorited */}
-          {Boolean(favorited) && (
+          {isFavorited && (
             <IconSymbol size={14} name="star.fill" color={colors.primary} />
           )}
         </View>

@@ -6,7 +6,7 @@ import { useTheme } from '../../context/ThemeContext';
 import { getFileListStyles } from '../../styles/FileListStyles';
 
 export default function FileList() {
-  const { files, loading, enterFolder, refresh, openFile, openActionMenu } = useDashboard();
+  const { files, loading, enterFolder, refresh, openFile, openActionMenu, currentUser } = useDashboard();
   const { colors } = useTheme();
   const styles = useMemo(() => getFileListStyles(), []);
 
@@ -31,16 +31,22 @@ export default function FileList() {
     <FlatList
       data={files}
       keyExtractor={(item) => item.id || item._id || item.name}
-      renderItem={({ item }) => (
-        <FileItem
-          id={item.id || item._id}
-          name={item.name}
-          type={item.type}
-          favorited={item.favorited}
-          onPress={() => handlePress(item)}
-          onActionPress={() => openActionMenu(item)}
-        />
-      )}
+      renderItem={({ item }) => {
+        // Calculate favorited status based on favoritedBy array
+        const currentUserId = currentUser?.id || currentUser?.userId || currentUser?._id;
+        const isFavorited = item.favoritedBy && currentUserId && item.favoritedBy.includes(currentUserId);
+        
+        return (
+          <FileItem
+            id={item.id || item._id}
+            name={item.name}
+            type={item.type}
+            favorited={isFavorited}
+            onPress={() => handlePress(item)}
+            onActionPress={() => openActionMenu(item)}
+          />
+        );
+      }}
       contentContainerStyle={styles.listContent}
       refreshing={loading}
       onRefresh={refresh}

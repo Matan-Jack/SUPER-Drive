@@ -6,21 +6,27 @@ import { IconSymbol } from '../ui/icon-symbol';
 import { getFileActionMenuStyles } from '../../styles/FileActionMenuStyles';
 
 export default function FileActionMenu() {
-  // Destructure state and actions from the Dashboard Context.
-  // actionFile: The file object currently selected for action (clicked on '...'). If null, menu is hidden.
-  // currentFolder: The folder we are currently viewing (used to check if it's shared).
-  const { actionFile, closeActionMenu, currentUser, enterFolder, openFile, toggleFavorite, moveToTrash, refresh, setRenamingFile, setMovingFile, currentFolder } = useDashboard();
+  const { actionFile, closeActionMenu, currentUser, enterFolder, openFile, toggleFavorite, moveToTrash, refresh, setRenamingFile, setMovingFile, currentFolder, files } = useDashboard();
 
   const { colors } = useTheme();
   const styles = useMemo(() => getFileActionMenuStyles(colors), [colors]);
 
-  // If no file is selected, do not render the modal.
-  if (!actionFile) return null;
+  // Use the live file from the files list to ensure we have the latest state (e.g. favorited status)
+  const file = useMemo(() => {
+    if (!actionFile) return null;
+    return files.find(f => (f.id || f._id) === (actionFile.id || actionFile._id)) || actionFile;
+  }, [files, actionFile]);
+
+  if (!file) return null;
 
   // Check if we are currently inside a "Shared with me" folder.
   const isSharedFolder = currentFolder?.isShared;
 
   const canEdit = !isSharedFolder;
+
+  // Calculate isFavorited based on favoritedBy array
+  const currentUserId = currentUser?.id || currentUser?.userId || currentUser?._id;
+  const isFavorited = file.favoritedBy && currentUserId && file.favoritedBy.includes(currentUserId);
 
   const handleAction = async (action) => {
     // Close the menu immediately when an action is selected
@@ -29,19 +35,17 @@ export default function FileActionMenu() {
     try {
       switch (action) {
         case 'enter':
-          // Navigate into the selected folder
-          enterFolder(actionFile);
+          enterFolder(file);
           break;
         case 'edit':
-          // Open the file viewer/editor modal
-          openFile(actionFile);
+          openFile(file);
           break;
         case 'rename':
-          // Open the rename modal
-          setRenamingFile(actionFile);
+          setRenamingFile(file);
           break;
         case 'favorite':
-          await toggleFavorite(actionFile.id || actionFile._id, !Boolean(actionFile.favorited));
+          // Just pass the ID, context handles the logic
+          await toggleFavorite(actionFile.id || actionFile._id);
            // refresh() removed because toggleFavorite handles state optimistically
           break;
         case 'trash':
@@ -53,7 +57,7 @@ export default function FileActionMenu() {
           
           break;
         case 'move':
-          setMovingFile(actionFile);
+          setMovingFile(file);
           break;
       }
     } catch (error) {
@@ -70,22 +74,21 @@ export default function FileActionMenu() {
   );
 
   // Identify file type for conditional rendering
-  const isFolder = actionFile.type === 'dir' || actionFile.type === 'folder';
-  const isImage = actionFile.type === 'image' || (actionFile.name && /\.(jpg|jpeg|png|gif)$/i.test(actionFile.name));
+  const isFolder = file.type === 'dir' || file.type === 'folder';
+  const isImage = file.type === 'image' || (file.name && /\.(jpg|jpeg|png|gif)$/i.test(file.name));
   const isFile = !isFolder && !isImage;
 
   return (
-    <Modal transparent visible={!!actionFile} animationType="fade" onRequestClose={closeActionMenu}>
+    <Modal transparent visible={!!file} animationType="fade" onRequestClose={closeActionMenu}>
       {/* Touching the background overlay closes the menu */}
       <TouchableWithoutFeedback onPress={closeActionMenu}>
         <View style={styles.overlay}>
           {/* Prevent touches inside the menu from closing it */}
           <TouchableWithoutFeedback>
             <View style={styles.menuContainer}>
-              {/* Header displaying the file name */}
               <View style={styles.header}>
                 <Text numberOfLines={1} style={styles.title}>
-                  {actionFile.name}
+                  {file.name}
                 </Text>
               </View>
 
@@ -103,10 +106,10 @@ export default function FileActionMenu() {
               {canEdit && (
                 <>
                   <MenuOption 
-                    icon={actionFile.favorited ? "star.fill" : "star"} 
-                    label={actionFile.favorited ? "Unfavorite" : "Favorite"} 
+                    icon={isFavorited ? "star.fill" : "star"} 
+                    label={isFavorited ? "Unfavorite" : "Favorite"} 
                     onPress={() => handleAction('favorite')} 
-                    color={actionFile.favorited ? colors.primary : undefined}
+                    color={isFavorited ? colors.primary : undefined}
                   />
                   <MenuOption icon="square.and.arrow.up" label="Share" onPress={() => handleAction('share')} />
                   <MenuOption icon="pencil.line" label="Rename" onPress={() => handleAction('rename')} />

@@ -16,7 +16,7 @@ import TopBar from './topBar/TopBar';
 import SideMenu from './topBar/SideMenu';
 import ProfileModal from './topBar/ProfileModal';
 import FileListModal from '../../app/FileListModal';
-import ThemeToggle from '../../ThemeToggle';
+import ThemeToggle from '../ThemeToggle';
 
 // Dashboard Context Components
 import FileList from '../file/FileList';
@@ -201,36 +201,49 @@ export default function Dashboard() {
       setTrashVisible(true);
       fetchModalFiles('trash');
     } else if (action === 'upload') {
-      handleImageUpload();
+      // Add delay to allow modal to close before opening picker
+      setTimeout(() => {
+        handleImageUpload();
+      }, 600);
     }
   };
 
   const handleImageUpload = async () => {
-    const result = await ImagePicker.launchImageLibraryAsync({
-      mediaTypes: ImagePicker.MediaTypeOptions.Images,
-      quality: 0.5,
-      base64: true,
-    });
-
-    if (!result.canceled && result.assets[0]) {
-      const asset = result.assets[0];
-      const token = await AsyncStorage.getItem('token');
-      const payload = {
-        name: asset.fileName || `upload_${Date.now()}.jpg`,
-        type: 'image',
-        parentId: currentFolder ? (currentFolder.id || currentFolder._id) : null,
-        content: `data:${asset.mimeType};base64,${asset.base64}`
-      };
-      
-      await fetch(`${API_BASE}/api/files`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-        body: JSON.stringify(payload)
+    try {
+      const result = await ImagePicker.launchImageLibraryAsync({
+        mediaTypes: ImagePicker.MediaTypeOptions.Images,
+        quality: 0.5,
+        base64: true,
       });
-      refresh();
+
+      if (!result.canceled && result.assets[0]) {
+        const asset = result.assets[0];
+        const token = await AsyncStorage.getItem('token');
+        const mimeType = asset.mimeType || 'image/jpeg';
+        const payload = {
+          name: asset.fileName || `upload_${Date.now()}.jpg`,
+          type: 'image',
+          parentId: currentFolder ? (currentFolder.id || currentFolder._id) : null,
+          content: `data:${mimeType};base64,${asset.base64}`
+        };
+        
+        const res = await fetch(`${API_BASE}/api/files`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+          body: JSON.stringify(payload)
+        });
+        if (res.ok) {
+          refresh();
+          Alert.alert("Success", "Image uploaded successfully");
+        } else {
+          Alert.alert("Error", "Failed to upload image");
+        }
+      }
+    } catch (error) {
+      console.log("Upload error:", error);
+      Alert.alert("Error", "Failed to pick image");
     }
   };
-
   const handleLogout = async () => {
     await AsyncStorage.removeItem('token');
     setProfileVisible(false);

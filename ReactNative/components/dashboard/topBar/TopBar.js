@@ -47,6 +47,7 @@ export default function TopBar({ onMenuPress, onProfilePress, userAvatar }) {
           <Image 
             source={{ uri: userAvatar }} // Remote image source
             style={styles.avatar} // Ensure it is round
+            onError={(e) => console.log("TopBar Avatar Error:", e.nativeEvent.error)}
           />
         ) : (
           // Fallback icon if no avatar is provided

@@ -50,7 +50,28 @@ export default function Dashboard() {
         });
         if (res.ok) {
           const userData = await res.json();
-          setUser(userData);
+          
+          // Fetch image separately like in React (fetchPfp)
+          try {
+            const imageRes = await fetch(`${API_BASE}/api/users/${decoded.userId}/image`, {
+              headers: { Authorization: `Bearer ${token}` }
+            });
+
+            if (imageRes.ok) {
+              const blob = await imageRes.blob();
+              const reader = new FileReader();
+              reader.readAsDataURL(blob);
+              reader.onloadend = () => {
+                userData.image = reader.result; // This is the base64 string
+                setUser({ ...userData });
+              };
+            } else {
+              setUser(userData);
+            }
+          } catch (error) {
+            console.log("Error fetching image:", error);
+            setUser(userData);
+          }
         }
       } catch (e) {
         console.log("Error loading user", e);

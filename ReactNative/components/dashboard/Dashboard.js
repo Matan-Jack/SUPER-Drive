@@ -35,7 +35,7 @@ export default function Dashboard() {
   const { colors } = useTheme();
   
   // Context Data
-  const { currentFolder, refresh, currentUser, navigateUp, enterFolder, openFile, viewType } = useDashboard();
+  const { currentFolder, refresh, currentUser, navigateUp, enterFolder, openFile, viewType, searchFiles } = useDashboard();
 
   // Local User State (fallback if context doesn't provide it)
   const [user, setUser] = useState(null);
@@ -88,10 +88,12 @@ export default function Dashboard() {
   const [profileVisible, setProfileVisible] = useState(false);
   const [recentVisible, setRecentVisible] = useState(false);
   const [trashVisible, setTrashVisible] = useState(false);
+  const [searchVisible, setSearchVisible] = useState(false);
 
   // Local State for Recent/Trash Data
   const [recentFiles, setRecentFiles] = useState([]);
   const [trashFiles, setTrashFiles] = useState([]);
+  const [searchResults, setSearchResults] = useState([]);
 
   // Fetch Recent/Trash for Modals (Separate from main context files)
   const fetchModalFiles = async (type) => {
@@ -125,12 +127,21 @@ export default function Dashboard() {
 
     setRecentVisible(false);
     setTrashVisible(false);
+    setSearchVisible(false);
     
     if (file.type === 'dir' || file.type === 'folder') {
       enterFolder(file);
     } else {
       openFile(file);
     }
+  };
+
+  const handleSearchSubmit = async (query) => {
+    if (!query.trim()) return;
+    const data = await searchFiles(query);
+    const validResults = Array.isArray(data) ? data.filter(f => !f.trashed && !f.isDeleted) : [];
+    setSearchResults(validResults);
+    setSearchVisible(true);
   };
 
   // --- Trash Actions ---
@@ -258,6 +269,7 @@ export default function Dashboard() {
 
         onProfilePress={() => setProfileVisible(true)}
         userAvatar={user?.image || currentUser?.image}
+        onSearchSubmit={handleSearchSubmit}
       />
 
       <ThemeToggle floating={false} />
@@ -322,6 +334,14 @@ export default function Dashboard() {
         onRestore={handleRestore}
         onDelete={handleDeleteForever}
         onEmptyTrash={handleEmptyTrash}
+        onFilePress={handleModalFilePress}
+      />
+
+      <FileListModal
+        visible={searchVisible}
+        onClose={() => setSearchVisible(false)}
+        title="Search Results"
+        files={searchResults}
         onFilePress={handleModalFilePress}
       />
 

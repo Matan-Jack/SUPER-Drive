@@ -24,6 +24,7 @@ export default function FileListModal({
 
   const renderItem = ({ item }) => (
     <FileItem 
+      id={item.id || item._id}
       name={item.name}
       type={item.type}
       onPress={() => onFilePress && onFilePress(item)}
@@ -33,8 +34,8 @@ export default function FileListModal({
             "Trash Actions",
             "Choose an action",
             [
-              { text: "Restore", onPress: () => onRestore && onRestore(item.id) },
-              { text: "Delete Forever", onPress: () => onDelete && onDelete(item.id), style: 'destructive' },
+              { text: "Restore", onPress: () => onRestore && onRestore(item.id || item._id) },
+              { text: "Delete Forever", onPress: () => onDelete && onDelete(item.id || item._id), style: 'destructive' },
               { text: "Cancel", style: "cancel" }
             ]
           );

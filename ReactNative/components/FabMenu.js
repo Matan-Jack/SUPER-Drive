@@ -37,7 +37,7 @@ export default function FabMenu({ currentFolder, onUpdate }) {
   }, []);
 
   const uploadFileToBackend = async (payload) => {
-    if (!token) return;
+    if (!token) return false;
     setLoading(true);
     try {
       const res = await fetch(`${API_BASE}/api/files`, {
@@ -51,11 +51,15 @@ export default function FabMenu({ currentFolder, onUpdate }) {
       if (res.ok) {
         Alert.alert("Success", "Item created successfully");
         if (onUpdate) onUpdate();
+        return true;
       } else {
-        Alert.alert("Error", "Operation failed");
+        const errorData = await res.json().catch(() => ({}));
+        Alert.alert("Error", errorData.error || "Operation failed");
+        return false;
       }
     } catch (e) {
       Alert.alert("Error", "Network error");
+      return false;
     } finally {
       setLoading(false);
     }
@@ -81,7 +85,7 @@ export default function FabMenu({ currentFolder, onUpdate }) {
     }
   };
 
-  const handleCreateFile = () => {
+  const handleCreateFile = async () => {
     if (!newFileName.trim()) {
       Alert.alert("Error", "File name is required");
       return;
@@ -94,13 +98,15 @@ export default function FabMenu({ currentFolder, onUpdate }) {
       content: newFileContent
     };
     
-    uploadFileToBackend(payload);
-    setCreateFileVisible(false);
-    setNewFileName('');
-    setNewFileContent('');
+    const success = await uploadFileToBackend(payload);
+    if (success) {
+      setCreateFileVisible(false);
+      setNewFileName('');
+      setNewFileContent('');
+    }
   };
 
-  const handleCreateFolder = () => {
+  const handleCreateFolder = async () => {
     if (!newFolderName.trim()) return;
     
     const payload = {
@@ -110,9 +116,11 @@ export default function FabMenu({ currentFolder, onUpdate }) {
       content: '' 
     };
 
-    uploadFileToBackend(payload);
-    setCreateFolderVisible(false);
-    setNewFolderName('');
+    const success = await uploadFileToBackend(payload);
+    if (success) {
+      setCreateFolderVisible(false);
+      setNewFolderName('');
+    }
   };
 
   if (currentFolder.isShared) return null;

@@ -113,8 +113,10 @@ export const DashboardProvider = ({ children, initialUser, viewType = 'home' }) 
   }, [currentFolder, fetchFiles]);
 
   const enterFolder = (folder) => {
-    setPath((prev) => [...prev, folder]);
-    setCurrentFolder(folder);
+    const isShared = viewType === 'shared' || currentFolder?.isShared || folder?.isShared || folder?.isExplicitlyShared;
+    const nextFolder = isShared ? { ...folder, isShared: true } : folder;
+    setPath((prev) => [...prev, nextFolder]);
+    setCurrentFolder(nextFolder);
   };
 
   const navigateUp = () => {

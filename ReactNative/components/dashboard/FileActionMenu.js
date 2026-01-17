@@ -7,7 +7,7 @@ import { getFileActionMenuStyles } from '../../styles/FileActionMenuStyles';
 import ShareFileModal from './ShareFileModal';
 
 export default function FileActionMenu() {
-  const { actionFile, closeActionMenu, currentUser, enterFolder, openFile, toggleFavorite, moveToTrash, refresh, setRenamingFile, setMovingFile, files, shareFile, removeShare } = useDashboard();
+  const { actionFile, closeActionMenu, currentUser, enterFolder, openFile, toggleFavorite, moveToTrash, refresh, setRenamingFile, setMovingFile, files, shareFile, removeShare, currentFolder } = useDashboard();
 
   const { colors } = useTheme();
   const styles = useMemo(() => getFileActionMenuStyles(colors), [colors]);
@@ -30,6 +30,7 @@ export default function FileActionMenu() {
     ? Boolean((currentUserId && file.ownerId === currentUserId) || file.canWrite)
     : false;
   const canFavoriteOrTrash = Boolean(currentUserId);
+  const canTrash = canFavoriteOrTrash && !currentFolder?.isShared;
 
   // Calculate isFavorited based on favoritedBy array
   const isFavorited = file
@@ -165,7 +166,7 @@ export default function FileActionMenu() {
                       <MenuOption icon="folder" label="Move" onPress={() => handleAction('move')} />
                     </>
                   )}
-                  {canFavoriteOrTrash && (
+                  {canTrash && (
                     <>
                       <View style={styles.divider} />
                       <MenuOption icon="trash" label="Move to Trash" onPress={() => handleAction('trash')} color={colors.error} />

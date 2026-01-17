@@ -40,7 +40,7 @@ export default function FabMenu({ currentFolder, onUpdate }) {
     if (!token) return false;
     setLoading(true);
     try {
-      const res = await fetch(`${API_BASE}/api/files`, {
+      const res = await fetch(`${API_URL}/api/files`, {
         method: 'POST',
         headers: { 
           'Content-Type': 'application/json',

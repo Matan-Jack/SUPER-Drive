@@ -33,8 +33,8 @@ export default function ProfileModal({ visible, onClose, user, onLogout }) {
           </View>
 
           {/* User Info */}
-          <Text style={styles.name}>{user?.name || 'User Name'}</Text>
-          <Text style={styles.username}>{user?.username || 'username'}</Text>
+          <Text style={styles.name}>{user?.name}</Text>
+          <Text style={styles.username}>{user?.username}</Text>
 
           {/* Logout Button */}
           <TouchableOpacity style={styles.logoutBtn} onPress={onLogout}>

@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { View, TouchableOpacity, Modal, Text, TextInput, Alert, Platform } from 'react-native';
+import { View, TouchableOpacity, Modal, Text, TextInput, Alert, Platform, KeyboardAvoidingView } from 'react-native';
 import { useRouter } from 'expo-router';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Ionicons } from '@expo/vector-icons';
@@ -167,7 +167,10 @@ export default function FabMenu({ currentFolder, onUpdate }) {
         animationType="fade"
         onRequestClose={() => setCreateFolderVisible(false)}
       >
-        <View style={styles.modalOverlay}>
+        <KeyboardAvoidingView 
+          behavior={Platform.OS === "ios" ? "padding" : "height"}
+          style={styles.modalOverlay}
+        >
           <View style={styles.modalContent}>
             <Text style={styles.modalTitle}>New Folder</Text>
             <TextInput
@@ -186,7 +189,7 @@ export default function FabMenu({ currentFolder, onUpdate }) {
               </TouchableOpacity>
             </View>
           </View>
-        </View>
+        </KeyboardAvoidingView>
       </Modal>
 
       {/* Create File Modal */}
@@ -196,7 +199,10 @@ export default function FabMenu({ currentFolder, onUpdate }) {
         animationType="fade"
         onRequestClose={() => setCreateFileVisible(false)}
       >
-        <View style={styles.modalOverlay}>
+        <KeyboardAvoidingView 
+          behavior={Platform.OS === "ios" ? "padding" : "height"}
+          style={styles.modalOverlay}
+        >
           <View style={styles.modalContent}>
             <Text style={styles.modalTitle}>New File</Text>
             <TextInput
@@ -221,7 +227,7 @@ export default function FabMenu({ currentFolder, onUpdate }) {
               </TouchableOpacity>
             </View>
           </View>
-        </View>
+        </KeyboardAvoidingView>
       </Modal>
     </>
   );

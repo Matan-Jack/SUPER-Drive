@@ -1,9 +1,9 @@
 import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { Alert } from 'react-native';
+import { Alert, DeviceEventEmitter } from 'react-native';
 import { API_BASE } from '@/config/api';
 import { useRouter } from 'expo-router';
-
+import { jwtDecode } from 'jwt-decode';
 const DashboardContext = createContext(null);
 
 export const useDashboard = () => useContext(DashboardContext);
@@ -11,13 +11,15 @@ export const useDashboard = () => useContext(DashboardContext);
 export const DashboardProvider = ({ children }) => {
   const [files, setFiles] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [currentFolder, setCurrentFolder] = useState(null); // null = root
-  const [path, setPath] = useState([]); // Breadcrumbs stack
+  const [currentFolder, setCurrentFolder] = useState(null); 
+  const [path, setPath] = useState([]); 
   const [selectedFile, setSelectedFile] = useState(null);
   const [isFileLoading, setIsFileLoading] = useState(false);
-  const [actionFile, setActionFile] = useState(null); // הקובץ שעליו מתבצעת הפעולה
+  const [actionFile, setActionFile] = useState(null); 
   const [currentUser, setCurrentUser] = useState(null);
-  const [isRenaming, setIsRenaming] = useState(false);
+  const [renamingFile, setRenamingFile] = useState(null);
+  const [movingFile, setMovingFile ] = useState(null);
+
   const router = useRouter();
 
   const fetchFiles = useCallback(async (folderId = null) => {
@@ -31,10 +33,8 @@ export const DashboardProvider = ({ children }) => {
 
       let url;
       if (folderId) {
-        // התאמה ללוגיקה של React: קבלת תיקייה ספציפית
         url = `${API_BASE}/api/files/${folderId}`;
       } else {
-        // התאמה ללוגיקה של React: קבלת קבצי Root
         url = `${API_BASE}/api/files?view=home`;
       }
       console.log('Fetching files from:', url);
@@ -60,7 +60,6 @@ export const DashboardProvider = ({ children }) => {
       const data = await response.json();
       
       if (folderId) {
-        // אם זו תיקייה, הקבצים נמצאים בתוך children
         setFiles(data.children || (Array.isArray(data) ? data : []));
       } else {
         setFiles(Array.isArray(data) ? data : []);
@@ -78,19 +77,27 @@ export const DashboardProvider = ({ children }) => {
     try {
       const token = await AsyncStorage.getItem('token');
       if (!token) return;
-      const response = await fetch(`${API_BASE}/auth/check`, {
-        headers: { 'Authorization': `Bearer ${token}` }
+      const decoded = jwtDecode(token);
+      const response = await fetch(`${API_BASE}/api/users/${decoded.userId}`, {
+        headers: { Authorization: `Bearer ${token}` }
       });
       if (response.ok) {
-        const data = await response.json();
-        setCurrentUser(data.user);
+        const userdata = await response.json();
+        setCurrentUser(userdata);
       }
     } catch (error) {
       console.error("Failed to fetch user", error);
     }
   }, []);
 
-  // טעינה מחדש בכל פעם שהתיקייה משתנה
+  useEffect(() => {
+    const subscription = DeviceEventEmitter.addListener('resetDashboard', () => {
+      setCurrentFolder(null);
+      setPath([]);
+    });
+    return () => subscription.remove();
+  }, []);
+
   useEffect(() => {
     fetchFiles(currentFolder?.id || currentFolder?._id);
     if (!currentUser) {
@@ -99,8 +106,6 @@ export const DashboardProvider = ({ children }) => {
   }, [currentFolder, fetchFiles]);
 
   const enterFolder = (folder) => {
-    console.log('Entering folder:', folder.name);
-    console.log('Entering folder:', folder.name);
     setPath((prev) => [...prev, folder]);
     setCurrentFolder(folder);
   };
@@ -108,7 +113,7 @@ export const DashboardProvider = ({ children }) => {
   const navigateUp = () => {
     if (path.length === 0) return;
     const newPath = [...path];
-    newPath.pop(); // הסרת התיקייה האחרונה
+    newPath.pop(); 
     setPath(newPath);
     setCurrentFolder(newPath.length > 0 ? newPath[newPath.length - 1] : null);
   };
@@ -196,6 +201,15 @@ export const DashboardProvider = ({ children }) => {
     });
   };
 
+  const moveFile = async (fileId, destinationId) => {
+    const token = await AsyncStorage.getItem('token');
+    return fetch(`${API_BASE}/api/files/${fileId}`, {
+      method: 'PATCH',
+      headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ parentId: destinationId }),
+    });
+  };
+
   const createFile = async (payload) => {
     const token = await AsyncStorage.getItem('token');
     return fetch(`${API_BASE}/api/files`, {
@@ -226,9 +240,12 @@ export const DashboardProvider = ({ children }) => {
       renameFile,
       toggleFavorite,
       moveToTrash,
-      isRenaming,
-      setIsRenaming,
-      createFile
+      renamingFile,
+      setRenamingFile,
+      createFile, 
+      moveFile,
+      movingFile,
+      setMovingFile
     }}>
       {children}
     </DashboardContext.Provider>

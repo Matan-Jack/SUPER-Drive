@@ -81,7 +81,6 @@ export default function FileViewerModal() {
     }
   };
 
-  // מנגנון בטיחות: האם התוכן בטוח להצגה כטקסט?
   const isContentSafeAsText = !isImage && content.length < 5000;
 
   return (
@@ -143,8 +142,12 @@ export default function FileViewerModal() {
               )}
             </View>
           ) : isEditing ? (
-            <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={{ flex: 1 }}>
-              <ScrollView contentContainerStyle={styles.scrollContent}>
+            <KeyboardAvoidingView 
+              behavior={Platform.OS === 'ios' ? 'padding' : 'height'} 
+              style={{ flex: 1 }}
+              keyboardVerticalOffset={Platform.OS === 'ios' ? 80 : 0}
+            >
+              <ScrollView contentContainerStyle={styles.scrollContent} keyboardShouldPersistTaps="handled">
                 <TextInput
                   style={styles.textInput}
                   multiline

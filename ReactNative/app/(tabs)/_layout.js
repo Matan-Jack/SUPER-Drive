@@ -1,5 +1,6 @@
 import { Tabs } from 'expo-router';
 import React from 'react';
+import { DeviceEventEmitter } from 'react-native';
 
 import { IconSymbol } from '@/components/ui/icon-symbol';
 import { useTheme } from '@/context/ThemeContext';
@@ -24,6 +25,11 @@ export default function TabLayout() {
         options={{
           title: 'My Drive',
           tabBarIcon: ({ color }) => <IconSymbol size={28} name="folder.fill" color={color} />,
+        }}
+        listeners={{
+          tabPress: () => {
+            DeviceEventEmitter.emit('resetDashboard');
+          },
         }}
       />
     </Tabs>

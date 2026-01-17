@@ -6,7 +6,7 @@ import { IconSymbol } from '../ui/icon-symbol';
 import { getFileActionMenuStyles } from '../../styles/FileActionMenuStyles';
 
 export default function FileActionMenu() {
-  const { actionFile, closeActionMenu, currentUser, enterFolder, openFile, toggleFavorite, moveToTrash, refresh, setIsRenaming } = useDashboard();
+  const { actionFile, closeActionMenu, currentUser, enterFolder, openFile, toggleFavorite, moveToTrash, refresh, setRenamingFile, setMovingFile } = useDashboard();
   const { colors } = useTheme();
   const styles = useMemo(() => getFileActionMenuStyles(colors), [colors]);
 
@@ -27,7 +27,7 @@ export default function FileActionMenu() {
           openFile(actionFile);
           break;
         case 'rename':
-          setIsRenaming(true);
+          setRenamingFile(actionFile);
           break;
         case 'favorite':
           await toggleFavorite(actionFile.id || actionFile._id, !actionFile.favorited);
@@ -41,7 +41,7 @@ export default function FileActionMenu() {
           Alert.alert('Share', 'Sharing functionality coming soon');
           break;
         case 'move':
-          Alert.alert('Move', 'Move functionality coming soon');
+          setMovingFile(actionFile);
           break;
       }
     } catch (error) {

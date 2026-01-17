@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
-import { View, Text, Alert } from 'react-native';
+import { View, Text, Alert, TouchableOpacity } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Ionicons } from '@expo/vector-icons';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { jwtDecode } from "jwt-decode";
 import { useRouter } from 'expo-router';
@@ -21,6 +22,8 @@ import FileList from '../file/FileList';
 import FileViewerModal from '../file/FileViewerModal';
 import FileActionMenu from './FileActionMenu';
 import RenameModal from './RenameModal';
+import MoveFileModal from './MoveFileModal';
+
 
 // Contexts
 import { useDashboard } from '../../context/DashboardContext';
@@ -32,7 +35,7 @@ export default function Dashboard() {
   const { colors } = useTheme();
   
   // Context Data
-  const { currentFolder, refresh, currentUser } = useDashboard();
+  const { currentFolder, refresh, currentUser, navigateUp } = useDashboard();
 
   // Local User State (fallback if context doesn't provide it)
   const [user, setUser] = useState(null);
@@ -134,6 +137,22 @@ export default function Dashboard() {
 
       <ThemeToggle floating={false} />
 
+      {/* Folder Header */}
+      <View style={{ paddingHorizontal: 20, paddingVertical: 10 }}>
+        {currentFolder ? (
+          <TouchableOpacity onPress={navigateUp} style={{ flexDirection: 'row', alignItems: 'center' }}>
+            <Ionicons name="arrow-back" size={28} color={colors.textTitle} />
+            <Text style={{ fontSize: 24, fontWeight: 'bold', marginLeft: 10, color: colors.textTitle }}>
+              {currentFolder.name}
+            </Text>
+          </TouchableOpacity>
+        ) : (
+          <Text style={{ fontSize: 24, fontWeight: 'bold', color: colors.textTitle }}>
+            My Drive
+          </Text>
+        )}
+      </View>
+
       {/* Main File List */}
       <View style={{ flex: 1 }}>
         <FileList />
@@ -182,7 +201,7 @@ export default function Dashboard() {
       <FileViewerModal />
       <FileActionMenu />
       <RenameModal />
-
+      <MoveFileModal/>
     </View>
   );
 }

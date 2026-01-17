@@ -44,6 +44,18 @@ export default function TabLayout() {
           },
         }}
       />
+      <Tabs.Screen
+        name="Shared"
+        options={{
+          title: 'Shared With Me',
+          tabBarIcon: ({ color }) => <IconSymbol size={28} name="person.2.fill" color={color} />,
+        }}
+        listeners={{
+          tabPress: () => {
+            DeviceEventEmitter.emit('resetDashboard');
+          },
+        }}
+      />
     </Tabs>
   );
 }

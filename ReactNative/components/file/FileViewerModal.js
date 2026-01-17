@@ -39,9 +39,9 @@ export default function FileViewerModal() {
   // Permission check: Owner OR has 'write' permission
   const canEdit = useMemo(() => {
     if (!selectedFile || !currentUser) return false;
-    const isOwner = selectedFile.ownerId === currentUser.id;
-    const hasWritePermission = selectedFile.permissions && selectedFile.permissions.includes('write');
-    // Note: Backend usually handles the 'permissions' array logic for shared files
+    const currentUserId = currentUser?.id || currentUser?.userId || currentUser?._id;
+    const isOwner = selectedFile.ownerId === currentUserId;
+    const hasWritePermission = Boolean(selectedFile.canWrite);
     return isOwner || hasWritePermission;
   }, [selectedFile, currentUser]);
 

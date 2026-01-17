@@ -144,8 +144,16 @@ export const DashboardProvider = ({ children, initialUser, viewType = 'home' }) 
 
       if (response.ok) {
         const data = await response.json();
-        // Merge with existing data to preserve properties like 'type' if missing in detail response
-        setSelectedFile(prev => ({ ...prev, ...data }));
+        if (data && data.metadata) {
+          setSelectedFile(prev => ({
+            ...prev,
+            ...data.metadata,
+            content: data.content
+          }));
+        } else {
+          // Merge with existing data to preserve properties like 'type' if missing in detail response
+          setSelectedFile(prev => ({ ...prev, ...data }));
+        }
       } else {
         Alert.alert('Error', 'Failed to open file');
         setSelectedFile(null);

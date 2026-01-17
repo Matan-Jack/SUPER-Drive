@@ -1,17 +1,19 @@
-import React from 'react';
-import { TouchableOpacity, Text, StyleSheet } from 'react-native';
+import React, { useMemo } from 'react';
+import { TouchableOpacity, Text } from 'react-native';
 import { useTheme } from '../context/ThemeContext';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { getThemeToggleStyles } from '../styles/ThemeToggleStyles';
 
 export default function ThemeToggle() {
   const { theme, toggleTheme, colors } = useTheme();
   const insets = useSafeAreaInsets();
+  const styles = useMemo(() => getThemeToggleStyles(colors), [colors]);
 
   return (
     <TouchableOpacity
       style={[
         styles.button, 
-        { top: insets.top + 10, backgroundColor: colors.card, borderColor: colors.border }
+        { top: insets.top + 10 }
       ]}
       onPress={toggleTheme}
     >
@@ -19,15 +21,3 @@ export default function ThemeToggle() {
     </TouchableOpacity>
   );
 }
-
-const styles = StyleSheet.create({
-  button: {
-    position: 'absolute',
-    right: 20,
-    zIndex: 100,
-    padding: 10,
-    borderRadius: 20,
-    borderWidth: 1,
-    elevation: 5,
-  },
-});

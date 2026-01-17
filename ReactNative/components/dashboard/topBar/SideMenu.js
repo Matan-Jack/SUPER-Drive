@@ -19,7 +19,8 @@ import { getSideMenuStyles } from '../../../styles/SideMenuStyles';
 // - onClose: function to close the menu
 // - onMenuItemPress: callback when a menu item is selected
 // - topPadding: padding value for safe area (status bar)
-export default function SideMenu({ visible, onClose, onMenuItemPress, topPadding }) {
+// - currentFolder: the current folder object to check permissions
+export default function SideMenu({ visible, onClose, onMenuItemPress, topPadding, currentFolder }) {
   const { colors } = useTheme();
   const styles = useMemo(() => getSideMenuStyles(colors), [colors]);
 
@@ -71,6 +72,7 @@ export default function SideMenu({ visible, onClose, onMenuItemPress, topPadding
           </TouchableOpacity>
 
           {/* Upload menu item */}
+          {!currentFolder?.isShared && (
           <TouchableOpacity
             style={styles.sideMenuItem}
             onPress={() => onMenuItemPress('upload')}
@@ -82,6 +84,7 @@ export default function SideMenu({ visible, onClose, onMenuItemPress, topPadding
             />
             <Text style={styles.sideMenuText}>Upload</Text>
           </TouchableOpacity>
+          )}
 
           {/* Trash menu item */}
           <TouchableOpacity

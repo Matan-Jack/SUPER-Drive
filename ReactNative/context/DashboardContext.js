@@ -59,11 +59,14 @@ export const DashboardProvider = ({ children }) => {
 
       const data = await response.json();
       
+      let fetchedFiles = [];
       if (folderId) {
-        setFiles(data.children || (Array.isArray(data) ? data : []));
+        fetchedFiles = data.children || (Array.isArray(data) ? data : []);
       } else {
-        setFiles(Array.isArray(data) ? data : []);
+        fetchedFiles = Array.isArray(data) ? data : [];
       }
+      // Filter out trashed or deleted files so they don't appear in Home, Shared, or Starred views
+      setFiles(fetchedFiles.filter(f => !f.trashed && !f.isDeleted));
       console.log('Files loaded');
     } catch (error) {
       console.error(error);

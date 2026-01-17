@@ -161,13 +161,12 @@ export default function FabMenu({ currentFolder, onUpdate }) {
     }
   };
 
-  // If folder is shared → disable FAB actions
-  if (currentFolder.isShared) return null;
+  const isShared = currentFolder?.isShared;
 
   return (
     <>
       {/* Expanded FAB options */}
-      {isFabOpen && (
+      {!isShared && isFabOpen && (
         <View style={styles.fabContainer}>
 
           {/* Create folder */}
@@ -206,8 +205,9 @@ export default function FabMenu({ currentFolder, onUpdate }) {
 
       {/* Main floating action button */}
       <TouchableOpacity 
-        style={styles.fab} 
-        onPress={() => setIsFabOpen(!isFabOpen)}
+        style={[styles.fab, isShared && { backgroundColor: colors.primaryDisabled }]} 
+        onPress={() => !isShared && setIsFabOpen(!isFabOpen)}
+        activeOpacity={isShared ? 1 : 0.7}
       >
         <Ionicons name={isFabOpen ? "close" : "add"} size={30} color="#fff" />
       </TouchableOpacity>

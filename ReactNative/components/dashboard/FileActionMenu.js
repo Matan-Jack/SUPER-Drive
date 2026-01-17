@@ -17,8 +17,10 @@ export default function FileActionMenu() {
   // If no file is selected, do not render the modal.
   if (!actionFile) return null;
 
-  const isOwner = currentUser && (actionFile.ownerId === currentUser.id || actionFile.userId === currentUser.id);
-  const canEdit = isOwner;
+  // Check if we are currently inside a "Shared with me" folder.
+  const isSharedFolder = currentFolder?.isShared;
+
+  const canEdit = !isSharedFolder;
 
   const handleAction = async (action) => {
     // Close the menu immediately when an action is selected

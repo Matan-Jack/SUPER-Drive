@@ -35,7 +35,7 @@ export default function Dashboard() {
   const { colors } = useTheme();
   
   // Context Data
-  const { currentFolder, refresh, currentUser, navigateUp } = useDashboard();
+  const { currentFolder, refresh, currentUser, navigateUp, enterFolder, openFile } = useDashboard();
 
   // Local User State (fallback if context doesn't provide it)
   const [user, setUser] = useState(null);
@@ -102,10 +102,34 @@ export default function Dashboard() {
         headers: { Authorization: `Bearer ${token}` }
       });
       const data = await res.json();
-      if (type === 'recent') setRecentFiles(data);
-      if (type === 'trash') setTrashFiles(data);
+      
+      // Recent: Show all history (even if deleted/inaccessible), as requested.
+      if (type === 'recent') {
+        setRecentFiles(Array.isArray(data) ? data : []);
+      }
+      
+      // Trash: Show only items currently in trash (backend handles logic).
+      if (type === 'trash') {
+        setTrashFiles(Array.isArray(data) ? data : []);
+      }
     } catch (e) {
       Alert.alert("Error", "Failed to fetch files");
+    }
+  };
+
+  const handleModalFilePress = (file) => {
+    if (file.isDeleted || file.trashed) {
+      Alert.alert("Unavailable", "This item is in the trash or has been deleted.");
+      return;
+    }
+
+    setRecentVisible(false);
+    setTrashVisible(false);
+    
+    if (file.type === 'dir' || file.type === 'folder') {
+      enterFolder(file);
+    } else {
+      openFile(file);
     }
   };
 
@@ -153,16 +177,15 @@ export default function Dashboard() {
       { text: "Delete", style: "destructive", onPress: async () => {
           const token = await AsyncStorage.getItem('token');
           if (!token) return;
-          // Assuming backend has an endpoint or we loop. 
-          // Safe approach: Loop delete visible trash items
-          for (const file of trashFiles) {
-             try {
-               await fetch(`${API_BASE}/api/files/${file.id || file._id}`, {
-                  method: 'DELETE',
-                  headers: { Authorization: `Bearer ${token}` }
-               });
-             } catch(e) {}
-          }
+          // Run deletions in parallel using Promise.all
+          const deletePromises = trashFiles.map(file => 
+            fetch(`${API_BASE}/api/files/${file.id || file._id}`, {
+              method: 'DELETE',
+              headers: { Authorization: `Bearer ${token}` }
+            }).catch(e => console.log("Failed to delete file", e))
+          );
+
+          await Promise.all(deletePromises);
           fetchModalFiles('trash');
       }}
     ]);
@@ -177,6 +200,8 @@ export default function Dashboard() {
     } else if (action === 'trash') {
       setTrashVisible(true);
       fetchModalFiles('trash');
+    } else if (action === 'upload') {
+      handleImageUpload();
     }
   };
 
@@ -193,7 +218,7 @@ export default function Dashboard() {
       const payload = {
         name: asset.fileName || `upload_${Date.now()}.jpg`,
         type: 'image',
-        parentId: currentFolder.id || currentFolder._id || null,
+        parentId: currentFolder ? (currentFolder.id || currentFolder._id) : null,
         content: `data:${asset.mimeType};base64,${asset.base64}`
       };
       
@@ -257,6 +282,7 @@ export default function Dashboard() {
         onClose={() => setSideMenuVisible(false)}
         onMenuItemPress={handleMenuAction}
         topPadding={insets.top}
+        currentFolder={currentFolder}
       />
 
       <ProfileModal
@@ -271,6 +297,7 @@ export default function Dashboard() {
         onClose={() => setRecentVisible(false)}
         title="Recent Files"
         files={recentFiles}
+        onFilePress={handleModalFilePress}
       />
 
       <FileListModal
@@ -282,6 +309,7 @@ export default function Dashboard() {
         onRestore={handleRestore}
         onDelete={handleDeleteForever}
         onEmptyTrash={handleEmptyTrash}
+        onFilePress={handleModalFilePress}
       />
 
       {/* Context-driven Modals */}

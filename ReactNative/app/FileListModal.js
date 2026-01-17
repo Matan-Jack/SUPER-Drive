@@ -1,9 +1,10 @@
-import React from 'react';
-import { View, Text, Modal, FlatList, TouchableOpacity, StyleSheet, Alert } from 'react-native';
+import React, { useMemo } from 'react';
+import { View, Text, Modal, FlatList, TouchableOpacity, Alert } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { colors } from '../styles/colors';
 import { FileItem } from '../components/file/FileItem';
+import { useTheme } from '../context/ThemeContext';
+import { getFileListModalStyles } from '../styles/FileListModalStyles';
 
 export default function FileListModal({ 
   visible, 
@@ -13,15 +14,19 @@ export default function FileListModal({
   isTrash, 
   onRestore, 
   onDelete,
-  canDelete = true
+  canDelete = true,
+  onFilePress,
+  onEmptyTrash
 }) {
   const insets = useSafeAreaInsets();
+  const { colors } = useTheme();
+  const styles = useMemo(() => getFileListModalStyles(colors), [colors]);
 
   const renderItem = ({ item }) => (
     <FileItem 
       name={item.name}
       type={item.type}
-      onPress={() => {}}
+      onPress={() => onFilePress && onFilePress(item)}
       onActionPress={() => {
         if (isTrash) {
           Alert.alert(
@@ -51,12 +56,17 @@ export default function FileListModal({
             <Ionicons name="arrow-back" size={24} color={colors.textTitle} />
           </TouchableOpacity>
           <Text style={styles.title}>{title}</Text>
+          {isTrash && files.length > 0 && (
+            <TouchableOpacity onPress={onEmptyTrash} style={{ marginLeft: 'auto' }}>
+              <Ionicons name="trash-outline" size={24} color={colors.error} />
+            </TouchableOpacity>
+          )}
         </View>
 
         {/* Content */}
         <FlatList
           data={files}
-          keyExtractor={(item) => item.id?.toString() || Math.random().toString()}
+          keyExtractor={(item) => (item.id || item._id).toString()}
           renderItem={renderItem}
           contentContainerStyle={styles.listContent}
           ListEmptyComponent={
@@ -69,36 +79,3 @@ export default function FileListModal({
     </Modal>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: colors.background,
-  },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    padding: 16,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.border,
-  },
-  backBtn: {
-    marginRight: 16,
-  },
-  title: {
-    fontSize: 20,
-    fontWeight: 'bold',
-    color: colors.textTitle,
-  },
-  listContent: {
-    padding: 16,
-  },
-  emptyState: {
-    padding: 40,
-    alignItems: 'center',
-  },
-  emptyText: {
-    color: colors.textSecondary,
-    fontSize: 16,
-  },
-});

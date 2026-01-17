@@ -35,7 +35,7 @@ export default function Dashboard() {
   const { colors } = useTheme();
   
   // Context Data
-  const { currentFolder, refresh, currentUser, navigateUp } = useDashboard();
+  const { currentFolder, refresh, currentUser, navigateUp, viewType } = useDashboard();
 
   // Local User State (fallback if context doesn't provide it)
   const [user, setUser] = useState(null);
@@ -148,7 +148,7 @@ export default function Dashboard() {
           </TouchableOpacity>
         ) : (
           <Text style={{ fontSize: 24, fontWeight: 'bold', color: colors.textTitle }}>
-            My Drive
+            {viewType === 'favorite' ? 'Favorites' : 'My Drive'}
           </Text>
         )}
       </View>

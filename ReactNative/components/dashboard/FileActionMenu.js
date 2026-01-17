@@ -30,12 +30,12 @@ export default function FileActionMenu() {
           setRenamingFile(actionFile);
           break;
         case 'favorite':
-          await toggleFavorite(actionFile.id || actionFile._id, !actionFile.favorited);
-          refresh();
+          await toggleFavorite(actionFile.id || actionFile._id, !Boolean(actionFile.favorited));
+           // refresh() removed because toggleFavorite handles state optimistically
           break;
         case 'trash':
           await moveToTrash(actionFile.id || actionFile._id);
-          refresh();
+          // refresh() removed because moveToTrash handles state optimistically
           break;
         case 'share':
           Alert.alert('Share', 'Sharing functionality coming soon');

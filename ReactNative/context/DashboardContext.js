@@ -8,7 +8,7 @@ const DashboardContext = createContext(null);
 
 export const useDashboard = () => useContext(DashboardContext);
 
-export const DashboardProvider = ({ children }) => {
+export const DashboardProvider = ({ children, initialUser, viewType = 'home' }) => {
   const [files, setFiles] = useState([]);
   const [loading, setLoading] = useState(true);
   const [currentFolder, setCurrentFolder] = useState(null); 
@@ -16,14 +16,14 @@ export const DashboardProvider = ({ children }) => {
   const [selectedFile, setSelectedFile] = useState(null);
   const [isFileLoading, setIsFileLoading] = useState(false);
   const [actionFile, setActionFile] = useState(null); 
-  const [currentUser, setCurrentUser] = useState(null);
+  const [currentUser, setCurrentUser] = useState(initialUser || null);
   const [renamingFile, setRenamingFile] = useState(null);
   const [movingFile, setMovingFile ] = useState(null);
 
   const router = useRouter();
 
-  const fetchFiles = useCallback(async (folderId = null) => {
-    setLoading(true);
+  const fetchFiles = useCallback(async (folderId = null, showLoader = true) => {
+    if (showLoader) setLoading(true);
     try {
       const token = await AsyncStorage.getItem('token');
       if (!token) {
@@ -35,7 +35,7 @@ export const DashboardProvider = ({ children }) => {
       if (folderId) {
         url = `${API_BASE}/api/files/${folderId}`;
       } else {
-        url = `${API_BASE}/api/files?view=home`;
+        url = `${API_BASE}/api/files?view=${viewType}`;
       }
       console.log('Fetching files from:', url);
 
@@ -69,9 +69,9 @@ export const DashboardProvider = ({ children }) => {
       console.error(error);
       Alert.alert('Error', 'Could not load files');
     } finally {
-      setLoading(false);
+      if (showLoader) setLoading(false);
     }
-  }, [router]);
+  }, [router, viewType]);
 
   const fetchCurrentUser = useCallback(async () => {
     try {
@@ -118,8 +118,8 @@ export const DashboardProvider = ({ children }) => {
     setCurrentFolder(newPath.length > 0 ? newPath[newPath.length - 1] : null);
   };
 
-  const refresh = () => {
-    fetchFiles(currentFolder?.id || currentFolder?._id);
+  const refresh = (showLoader = true) => {
+    fetchFiles(currentFolder?.id || currentFolder?._id, showLoader);
   };
 
   const openFile = async (file) => {
@@ -175,30 +175,89 @@ export const DashboardProvider = ({ children }) => {
   };
 
   const renameFile = async (fileId, newName) => {
-    const token = await AsyncStorage.getItem('token');
-    return fetch(`${API_BASE}/api/files/${fileId}`, {
-      method: 'PATCH',
-      headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ name: newName }),
-    });
+    // Optimistic update
+    setFiles(prev => prev.map(f => {
+      const currentId = String(f.id || f._id);
+      const targetId = String(fileId);
+      if (currentId === targetId) return { ...f, name: newName };
+      return f;
+    }));
+
+    try {
+      const token = await AsyncStorage.getItem('token');
+      const response = await fetch(`${API_BASE}/api/files/${fileId}`, {
+        method: 'PATCH',
+        headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name: newName }),
+      });
+      if (!response.ok) refresh(); // Revert on error
+      return response;
+    } catch (error) {
+      refresh();
+      throw error;
+    }
   };
 
   const toggleFavorite = async (fileId, status) => {
-    const token = await AsyncStorage.getItem('token');
-    return fetch(`${API_BASE}/api/files/${fileId}`, {
-      method: 'PATCH',
-      headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ favorited: status }),
+    console.log(`Toggling favorite for ${fileId} to ${status}`);
+    
+    // Optimistic update - Combined logic
+    setFiles(prev => {
+      // If we are in the favorites view and unfavoriting, remove it immediately
+      if (viewType === 'favorite' && !status) {
+        return prev.filter(f => String(f.id || f._id) !== String(fileId));
+      }
+      
+      // Otherwise, update the status in the list
+      return prev.map(f => {
+        const currentId = String(f.id || f._id);
+        const targetId = String(fileId);
+        if (currentId === targetId) {
+          console.log(`Optimistic update: Setting favorited=${status} for ${currentId}`);
+          return { ...f, favorited: status };
+        }
+        return f;
+      });
     });
+
+    try {
+      const token = await AsyncStorage.getItem('token');
+      const response = await fetch(`${API_BASE}/api/files/${fileId}`, {
+        method: 'PATCH',
+        headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ favorited: status }),
+      });
+      
+      if (!response.ok) {
+        console.error("Server returned error for toggleFavorite");
+        refresh(); // Revert on error
+      }
+      return response;
+    } catch (error) {
+      console.error("Network error in toggleFavorite", error);
+      refresh();
+      throw error;
+    }
   };
 
   const moveToTrash = async (fileId) => {
-    const token = await AsyncStorage.getItem('token');
-    return fetch(`${API_BASE}/api/files/${fileId}`, {
-      method: 'PATCH',
-      headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ trashed: true }),
-    });
+    // Optimistic update: remove from list immediately
+    setFiles(prev => prev.filter(f => String(f.id || f._id) !== String(fileId)));
+
+    try {
+      const token = await AsyncStorage.getItem('token');
+      const response = await fetch(`${API_BASE}/api/files/${fileId}`, {
+        method: 'PATCH',
+        headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ trashed: true }),
+      });
+
+      if (!response.ok) refresh(); // Revert on error
+      return response;
+    } catch (error) {
+      refresh();
+      throw error;
+    }
   };
 
   const moveFile = async (fileId, destinationId) => {
@@ -245,7 +304,8 @@ export const DashboardProvider = ({ children }) => {
       createFile, 
       moveFile,
       movingFile,
-      setMovingFile
+      setMovingFile,
+      viewType
     }}>
       {children}
     </DashboardContext.Provider>

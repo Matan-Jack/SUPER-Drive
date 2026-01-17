@@ -6,7 +6,7 @@ import { useTheme } from '@/context/ThemeContext';
 import { getFileItemStyles } from '../../styles/FileItemStyles';
 import { API_BASE } from '../../config/api';
 
-export function FileItem({ id, name, type, onPress, onActionPress }) {
+export function FileItem({ id, name, type, favorited, onPress, onActionPress }) {
   const { colors } = useTheme();
   const styles = useMemo(() => getFileItemStyles(colors), [colors]);
   const [imageUrl, setImageUrl] = useState(null);
@@ -85,7 +85,13 @@ export function FileItem({ id, name, type, onPress, onActionPress }) {
         />
       )}
       <View style={styles.textContainer}>
-        <Text style={[styles.fileName, { color: colors.textTitle }]}>{name}</Text>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+          <Text style={[styles.fileName, { color: colors.textTitle }]}>{name}</Text>
+          {/* Ensure boolean check for favorited */}
+          {Boolean(favorited) && (
+            <IconSymbol size={14} name="star.fill" color={colors.primary} />
+          )}
+        </View>
         <Text style={[styles.fileType, { color: colors.textSecondary }]}>
           {typeLabel}
         </Text>

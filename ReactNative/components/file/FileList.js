@@ -36,6 +36,7 @@ export default function FileList() {
           id={item.id || item._id}
           name={item.name}
           type={item.type}
+          favorited={item.favorited}
           onPress={() => handlePress(item)}
           onActionPress={() => openActionMenu(item)}
         />

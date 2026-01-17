@@ -1,0 +1,207 @@
+import React, { useState, useEffect } from 'react';
+import { View, Text, Alert, TouchableOpacity } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Ionicons } from '@expo/vector-icons';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { jwtDecode } from "jwt-decode";
+import { useRouter } from 'expo-router';
+
+import { styles } from '../../styles/MainPageStyles';
+import { API_BASE } from '@/config/api';
+
+// Components
+import FabMenu from '../FabMenu';
+import ThemeToggle from '../ThemeToggle';
+import TopBar from './topBar/TopBar';
+//import SideMenu from './topBar/SideMenu';
+import ProfileModal from './topBar/ProfileModal';
+//import FileListModal from '../../app/FileListModal';
+
+// Dashboard Context Components
+import FileList from '../file/FileList';
+import FileViewerModal from '../file/FileViewerModal';
+import FileActionMenu from './FileActionMenu';
+import RenameModal from './RenameModal';
+import MoveFileModal from './MoveFileModal';
+
+
+// Contexts
+import { useDashboard } from '../../context/DashboardContext';
+import { useTheme } from '../../context/ThemeContext';
+
+export default function Dashboard() {
+  const insets = useSafeAreaInsets();
+  const router = useRouter();
+  const { colors } = useTheme();
+  
+  // Context Data
+  const { currentFolder, refresh, currentUser, navigateUp } = useDashboard();
+
+  // Local User State (fallback if context doesn't provide it)
+  const [user, setUser] = useState(null);
+
+  useEffect(() => {
+    loadUserData();
+  }, []);
+
+  const loadUserData = async () => {
+    const token = await AsyncStorage.getItem('token');
+    if (token) {
+      try {
+        const decoded = jwtDecode(token);
+        const res = await fetch(`${API_BASE}/api/users/${decoded.userId}`, {
+          headers: { Authorization: `Bearer ${token}` }
+        });
+        if (res.ok) {
+          const userData = await res.json();
+          
+          // Fetch image separately like in React (fetchPfp)
+          try {
+            const imageRes = await fetch(`${API_BASE}/api/users/${decoded.userId}/image`, {
+              headers: { Authorization: `Bearer ${token}` }
+            });
+
+            if (imageRes.ok) {
+              const blob = await imageRes.blob();
+              const reader = new FileReader();
+              reader.readAsDataURL(blob);
+              reader.onloadend = () => {
+                userData.image = reader.result; // This is the base64 string
+                setUser({ ...userData });
+              };
+            } else {
+              setUser(userData);
+            }
+          } catch (error) {
+            console.log("Error fetching image:", error);
+            setUser(userData);
+          }
+        }
+      } catch (e) {
+        console.log("Error loading user", e);
+      }
+    }
+  };
+
+  // Local State for Modals
+  //const [sideMenuVisible, setSideMenuVisible] = useState(false);
+  const [profileVisible, setProfileVisible] = useState(false);
+  const [recentVisible, setRecentVisible] = useState(false);
+  const [trashVisible, setTrashVisible] = useState(false);
+
+  // Local State for Recent/Trash Data
+  const [recentFiles, setRecentFiles] = useState([]);
+  const [trashFiles, setTrashFiles] = useState([]);
+
+  // Fetch Recent/Trash
+  const fetchFiles = async (type) => {
+    const token = await AsyncStorage.getItem('token');
+    if (!token) return;
+    try {
+      const res = await fetch(`${API_BASE}/api/files?view=${type}`, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      const data = await res.json();
+      if (type === 'recent') setRecentFiles(data);
+      if (type === 'trash') setTrashFiles(data);
+    } catch (e) {
+      Alert.alert("Error", "Failed to fetch files");
+    }
+  };
+
+  const handleMenuAction = (action) => {
+    //setSideMenuVisible(false);
+    if (action === 'recent') {
+      setRecentVisible(true);
+      fetchFiles('recent');
+    } else if (action === 'trash') {
+      setTrashVisible(true);
+      fetchFiles('trash');
+    }
+  };
+
+  const handleLogout = async () => {
+    await AsyncStorage.removeItem('token');
+    setProfileVisible(false);
+    router.replace('/LoginPage');
+  };
+
+  return (
+    <View style={[styles.container, { paddingTop: insets.top, backgroundColor: colors.background }]}>
+      
+      <TopBar 
+        //onMenuPress={() => setSideMenuVisible(true)}
+        onProfilePress={() => setProfileVisible(true)}
+        userAvatar={user?.image || currentUser?.image}
+      />
+
+      <ThemeToggle floating={false} />
+
+      {/* Folder Header */}
+      <View style={{ paddingHorizontal: 20, paddingVertical: 10 }}>
+        {currentFolder ? (
+          <TouchableOpacity onPress={navigateUp} style={{ flexDirection: 'row', alignItems: 'center' }}>
+            <Ionicons name="arrow-back" size={28} color={colors.textTitle} />
+            <Text style={{ fontSize: 24, fontWeight: 'bold', marginLeft: 10, color: colors.textTitle }}>
+              {currentFolder.name}
+            </Text>
+          </TouchableOpacity>
+        ) : (
+          <Text style={{ fontSize: 24, fontWeight: 'bold', color: colors.textTitle }}>
+            My Drive
+          </Text>
+        )}
+      </View>
+
+      {/* Main File List */}
+      <View style={{ flex: 1 }}>
+        <FileList />
+      </View>
+
+      {/* FAB */}
+      <FabMenu 
+        currentFolder={currentFolder || { id: null }} 
+        onUpdate={refresh}
+      />
+
+      {/* Modals 
+      <SideMenu 
+        visible={sideMenuVisible}
+        onClose={() => setSideMenuVisible(false)}
+        onMenuItemPress={handleMenuAction}
+        topPadding={insets.top}
+      />
+
+      <FileListModal
+        visible={recentVisible}
+        onClose={() => setRecentVisible(false)}
+        title="Recent Files"
+        files={recentFiles}
+      />
+
+      <FileListModal
+        visible={trashVisible}
+        onClose={() => setTrashVisible(false)}
+        title="Trash"
+        files={trashFiles}
+        isTrash={true}
+        onRestore={(id) => console.log("Restore", id)}
+        onDelete={(id) => console.log("Delete", id)}
+      />
+*/}
+      
+      <ProfileModal
+        visible={profileVisible}
+        onClose={() => setProfileVisible(false)}
+        user={user || currentUser}
+        onLogout={handleLogout}
+      />
+
+      {/* Context-driven Modals */}
+      <FileViewerModal />
+      <FileActionMenu />
+      <RenameModal />
+      <MoveFileModal/>
+    </View>
+  );
+}

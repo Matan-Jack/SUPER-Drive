@@ -10,12 +10,11 @@ import {
   View,
   Image,
   ScrollView,
+  Text,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useRouter } from 'expo-router';
-
-import { ThemedText } from '@/components/themed-text';
 import { getLoginStyles } from '../styles/LoginPage.styles';
 import { API_BASE } from '@/config/api';
 import { useTheme } from '../context/ThemeContext';
@@ -106,11 +105,11 @@ export default function LoginScreen() {
                 />
               </View>
 
-              <ThemedText type="title" style={[styles.title, { color: colors.primary }]}>
+              <Text style={[styles.title, { color: colors.primary }]}>
                 Sign in to SUPER Drive
-              </ThemedText>
+              </Text>
 
-              <ThemedText style={[styles.label, { color: colors.textLabel }]}>Username</ThemedText>
+              <Text style={[styles.label, { color: colors.textLabel }]}>Username</Text>
               <TextInput
                 style={styles.input}
                 placeholder="Enter username"
@@ -120,7 +119,7 @@ export default function LoginScreen() {
                 autoCapitalize="none"
               />
 
-              <ThemedText style={[styles.label, { color: colors.textLabel }]}>Password</ThemedText>
+              <Text style={[styles.label, { color: colors.textLabel }]}>Password</Text>
               <TextInput
                 style={styles.input}
                 placeholder="Enter password"
@@ -131,16 +130,16 @@ export default function LoginScreen() {
               />
 
               <TouchableOpacity style={styles.button} onPress={handleLogin}>
-                <ThemedText style={styles.buttonText}>Sign in</ThemedText>
+                <Text style={styles.buttonText}>Sign in</Text>
               </TouchableOpacity>
 
               <TouchableOpacity
                 style={styles.linkButton}
                 onPress={handleRegister}
               >
-                <ThemedText style={{ color: colors.textSecondary }}>
-                  Don't have an account? <ThemedText style={{ color: colors.primary, fontWeight: 'bold' }}>Register here</ThemedText>
-                </ThemedText>
+                <Text style={{ color: colors.textLink }}>
+                  Don't have an account? <Text style={{ color: colors.primary, fontWeight: 'bold' }}>Register here</Text>
+                </Text>
               </TouchableOpacity>
             </ScrollView>
           </TouchableWithoutFeedback>

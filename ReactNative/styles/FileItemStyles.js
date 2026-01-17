@@ -16,4 +16,11 @@ export const getFileItemStyles = (colors) => StyleSheet.create({
   actionButton: {
     padding: 8,
   },
+  fileName: {
+    fontSize: 16,
+    fontWeight: '600',
+  },
+  fileType: {
+    fontSize: 12,
+  },
 });

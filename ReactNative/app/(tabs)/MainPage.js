@@ -1,14 +1,16 @@
 import React from 'react';
-import { ThemedView } from '@/components/themed-view';
+import { View } from 'react-native';
 import { DashboardProvider } from '@/context/DashboardContext';
 import Dashboard from '@/components/dashboard/Dashboard';
+import { useTheme } from '@/context/ThemeContext';
 
 export default function MainPage() {
+  const { colors } = useTheme();
   return (
-    <ThemedView style={{ flex: 1 }}>
+    <View style={{ flex: 1, backgroundColor: colors.background }}>
       <DashboardProvider>
         <Dashboard />
       </DashboardProvider>
-    </ThemedView>
+    </View>
   );
 }

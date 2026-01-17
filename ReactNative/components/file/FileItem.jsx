@@ -1,7 +1,6 @@
 import React, { useMemo } from 'react';
-import { TouchableOpacity, View } from 'react-native';
+import { TouchableOpacity, View, Text } from 'react-native';
 import { IconSymbol } from '@/components/ui/icon-symbol';
-import { ThemedText } from '@/components/themed-text';
 import { useTheme } from '@/context/ThemeContext';
 import { getFileItemStyles } from '../../styles/FileItemStyles';
 
@@ -20,10 +19,10 @@ export function FileItem({ name, type, onPress, onActionPress }) {
         color={type === 'folder' ? colors.primary : colors.textSecondary}
       />
       <View style={styles.textContainer}>
-        <ThemedText type="defaultSemiBold" style={{ color: colors.textTitle }}>{name}</ThemedText>
-        <ThemedText type="default" style={{ fontSize: 12, color: colors.textSecondary }}>
+        <Text style={[styles.fileName, { color: colors.textTitle }]}>{name}</Text>
+        <Text style={[styles.fileType, { color: colors.textSecondary }]}>
           {type === 'folder' ? 'Folder' : 'File'}
-        </ThemedText>
+        </Text>
       </View>
       <TouchableOpacity onPress={onActionPress} style={styles.actionButton}>
         <IconSymbol size={20} name="ellipsis" color={colors.textSecondary} />

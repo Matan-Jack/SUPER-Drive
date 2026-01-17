@@ -1,8 +1,7 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import { Modal, View, TextInput, TouchableOpacity, KeyboardAvoidingView, Platform, Alert } from 'react-native';
+import { Modal, View, TextInput, TouchableOpacity, KeyboardAvoidingView, Platform, Alert, Text } from 'react-native';
 import { useDashboard } from '../../context/DashboardContext';
 import { useTheme } from '../../context/ThemeContext';
-import { ThemedText } from '../themed-text';
 import { getRenameModalStyles } from '../../styles/RenameModalStyles';
 
 export default function RenameModal() {
@@ -38,7 +37,7 @@ export default function RenameModal() {
     <Modal transparent visible={isRenaming} animationType="fade" onRequestClose={() => setIsRenaming(false)}>
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={styles.overlay}>
         <View style={styles.container}>
-          <ThemedText type="subtitle" style={styles.title}>Rename</ThemedText>
+          <Text style={styles.title}>Rename</Text>
           
           <TextInput
             style={styles.input}
@@ -51,10 +50,10 @@ export default function RenameModal() {
 
           <View style={styles.buttons}>
             <TouchableOpacity onPress={() => setIsRenaming(false)} style={styles.button}>
-              <ThemedText style={{ color: colors.textSecondary }}>Cancel</ThemedText>
+              <Text style={{ color: colors.textSecondary }}>Cancel</Text>
             </TouchableOpacity>
             <TouchableOpacity onPress={handleRename} style={[styles.button, styles.confirmButton]}>
-              <ThemedText style={{ color: colors.white, fontWeight: 'bold' }}>Rename</ThemedText>
+              <Text style={{ color: colors.white, fontWeight: 'bold' }}>Rename</Text>
             </TouchableOpacity>
           </View>
         </View>

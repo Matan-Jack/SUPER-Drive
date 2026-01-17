@@ -1,9 +1,8 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import { Modal, View, TextInput, TouchableOpacity, ScrollView, Image, ActivityIndicator, Alert, KeyboardAvoidingView, Platform } from 'react-native';
+import { Modal, View, TextInput, TouchableOpacity, ScrollView, Image, ActivityIndicator, Alert, KeyboardAvoidingView, Platform, Text } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useDashboard } from '../../context/DashboardContext';
 import { useTheme } from '../../context/ThemeContext';
-import { ThemedText } from '../themed-text';
 import { IconSymbol } from '../ui/icon-symbol';
 import { getFileViewerModalStyles } from '../../styles/FileViewerModalStyles';
 
@@ -57,12 +56,12 @@ export default function FileViewerModal() {
         {/* Header */}
         <View style={styles.header}>
           <TouchableOpacity onPress={closeFile} style={styles.headerBtn}>
-            <ThemedText style={{ color: colors.primary }}>Close</ThemedText>
+            <Text style={{ color: colors.primary }}>Close</Text>
           </TouchableOpacity>
           
-          <ThemedText type="defaultSemiBold" style={styles.title} numberOfLines={1}>
+          <Text style={[styles.title, { color: colors.textTitle }]} numberOfLines={1}>
             {selectedFile.name}
-          </ThemedText>
+          </Text>
 
           {!isImage && !isFileLoading && (
             <TouchableOpacity 
@@ -73,9 +72,9 @@ export default function FileViewerModal() {
               {saving ? (
                 <ActivityIndicator size="small" color={colors.primary} />
               ) : (
-                <ThemedText style={{ color: colors.primary, fontWeight: 'bold' }}>
+                <Text style={{ color: colors.primary, fontWeight: 'bold' }}>
                   {isEditing ? 'Save' : 'Edit'}
-                </ThemedText>
+                </Text>
               )}
             </TouchableOpacity>
           )}
@@ -111,9 +110,9 @@ export default function FileViewerModal() {
             </KeyboardAvoidingView>
           ) : (
             <ScrollView contentContainerStyle={styles.scrollContent}>
-              <ThemedText style={styles.textInput}>
+              <Text style={styles.textInput}>
                 {content || "File content is empty"}
-              </ThemedText>
+              </Text>
             </ScrollView>
           )}
         </View>

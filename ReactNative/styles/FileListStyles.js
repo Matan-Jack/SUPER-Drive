@@ -10,4 +10,7 @@ export const getFileListStyles = () => StyleSheet.create({
     alignItems: 'center',
     marginTop: 50,
   },
+  emptyText: {
+    fontSize: 16,
+  },
 });

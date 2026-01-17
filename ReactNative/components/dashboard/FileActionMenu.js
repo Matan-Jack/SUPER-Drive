@@ -1,8 +1,7 @@
 import React, { useMemo } from 'react';
-import { Modal, View, TouchableOpacity, TouchableWithoutFeedback, Alert } from 'react-native';
+import { Modal, View, TouchableOpacity, TouchableWithoutFeedback, Alert, Text } from 'react-native';
 import { useDashboard } from '../../context/DashboardContext';
 import { useTheme } from '../../context/ThemeContext';
-import { ThemedText } from '../themed-text';
 import { IconSymbol } from '../ui/icon-symbol';
 import { getFileActionMenuStyles } from '../../styles/FileActionMenuStyles';
 
@@ -55,7 +54,7 @@ export default function FileActionMenu() {
   const MenuOption = ({ icon, label, onPress, color }) => (
     <TouchableOpacity style={styles.option} onPress={onPress}>
       <IconSymbol size={24} name={icon} color={color || colors.textTitle} />
-      <ThemedText style={[styles.optionText, color && { color }]}>{label}</ThemedText>
+      <Text style={[styles.optionText, color && { color }]}>{label}</Text>
     </TouchableOpacity>
   );
 
@@ -70,9 +69,9 @@ export default function FileActionMenu() {
           <TouchableWithoutFeedback>
             <View style={styles.menuContainer}>
               <View style={styles.header}>
-                <ThemedText type="defaultSemiBold" numberOfLines={1} style={styles.title}>
+                <Text numberOfLines={1} style={styles.title}>
                   {actionFile.name}
-                </ThemedText>
+                </Text>
               </View>
 
               {isFolder && (
@@ -101,9 +100,9 @@ export default function FileActionMenu() {
               
               {!canEdit && (
                  <View style={{ padding: 15 }}>
-                    <ThemedText style={{ color: colors.textSecondary, textAlign: 'center' }}>
+                    <Text style={{ color: colors.textSecondary, textAlign: 'center' }}>
                        Read Only
-                    </ThemedText>
+                    </Text>
                  </View>
               )}
             </View>

@@ -23,6 +23,7 @@ export const getFileActionMenuStyles = (colors) => StyleSheet.create({
   title: {
     fontSize: 16,
     color: colors.textSecondary,
+    fontWeight: '600',
   },
   option: {
     flexDirection: 'row',

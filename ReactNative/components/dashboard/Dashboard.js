@@ -1,7 +1,6 @@
 import React, { useMemo } from 'react';
-import { View, TouchableOpacity } from 'react-native';
+import { View, TouchableOpacity, Text } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { ThemedText } from '../themed-text';
 import ThemeToggle from '../ThemeToggle';
 import FileList from '../file/FileList';
 import { useDashboard } from '../../context/DashboardContext';
@@ -26,10 +25,10 @@ export default function Dashboard() {
         {currentFolder ? (
           <TouchableOpacity onPress={navigateUp} style={styles.backButton}>
              <IconSymbol size={28} name="chevron.left" color={colors.textTitle} />
-             <ThemedText type="title" style={styles.title}>{currentFolder.name}</ThemedText>
+             <Text style={[styles.title, { color: colors.textTitle }]}>{currentFolder.name}</Text>
           </TouchableOpacity>
         ) : (
-          <ThemedText type="title" style={styles.title}>My Drive</ThemedText>
+          <Text style={[styles.title, { color: colors.textTitle }]}>My Drive</Text>
         )}
       </View>
 

@@ -21,6 +21,8 @@ export const getFileViewerModalStyles = (colors) => StyleSheet.create({
     flex: 1,
     textAlign: 'center',
     marginHorizontal: 10,
+    fontSize: 16,
+    fontWeight: '600',
   },
   content: {
     flex: 1,

@@ -18,6 +18,8 @@ export const getRenameModalStyles = (colors) => StyleSheet.create({
     textAlign: 'center',
     marginBottom: 20,
     color: colors.textTitle,
+    fontSize: 20,
+    fontWeight: 'bold',
   },
   input: {
     borderWidth: 1,

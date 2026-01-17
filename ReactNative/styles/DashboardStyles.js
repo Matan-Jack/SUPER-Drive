@@ -14,4 +14,8 @@ export const getDashboardStyles = () => StyleSheet.create({
     alignItems: 'center',
     gap: 10,
   },
+  title: {
+    fontSize: 32,
+    fontWeight: 'bold',
+  },
 });

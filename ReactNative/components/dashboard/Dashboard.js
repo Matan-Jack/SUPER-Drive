@@ -3,7 +3,7 @@ import { View, TouchableOpacity } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ThemedText } from '../themed-text';
 import ThemeToggle from '../ThemeToggle';
-import FileList from './FileList';
+import FileList from '../file/FileList';
 import { useDashboard } from '../../context/DashboardContext';
 import { IconSymbol } from '../ui/icon-symbol';
 import { useTheme } from '../../context/ThemeContext';

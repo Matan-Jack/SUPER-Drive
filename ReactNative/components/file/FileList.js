@@ -1,7 +1,7 @@
 import React, { useMemo } from 'react';
 import { FlatList, View, ActivityIndicator } from 'react-native';
 import { useDashboard } from '../../context/DashboardContext';
-import { FileItem } from '../file/FileItem';
+import { FileItem } from './FileItem';
 import { ThemedText } from '../themed-text';
 import { useTheme } from '../../context/ThemeContext';
 import { getFileListStyles } from '../../styles/FileListStyles';

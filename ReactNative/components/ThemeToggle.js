@@ -4,7 +4,7 @@ import { useTheme } from '../context/ThemeContext';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { getThemeToggleStyles } from '../styles/ThemeToggleStyles';
 
-export default function ThemeToggle() {
+export default function ThemeToggle({ style, floating = true }) {
   const { theme, toggleTheme, colors } = useTheme();
   const insets = useSafeAreaInsets();
   const styles = useMemo(() => getThemeToggleStyles(colors), [colors]);
@@ -13,7 +13,8 @@ export default function ThemeToggle() {
     <TouchableOpacity
       style={[
         styles.button, 
-        { top: insets.top + 10 }
+        floating ? { top: insets.top + 10 } : { position: 'relative', right: 'auto', alignSelf: 'flex-end', marginRight: 20, marginTop: 10 },
+        style
       ]}
       onPress={toggleTheme}
     >

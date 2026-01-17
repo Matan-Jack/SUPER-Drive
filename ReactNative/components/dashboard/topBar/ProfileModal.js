@@ -1,10 +1,13 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { View, Text, Modal, TouchableOpacity, Image } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { colors } from '../../../styles/colors';
-import { styles } from '../../../styles/ProfileModalStyles';
+import { useTheme } from '../../../context/ThemeContext';
+import { getProfileModalStyles } from '../../../styles/ProfileModalStyles';
 
 export default function ProfileModal({ visible, onClose, user, onLogout }) {
+  const { colors } = useTheme();
+  const styles = useMemo(() => getProfileModalStyles(colors), [colors]);
+
   return (
     <Modal
       visible={visible}

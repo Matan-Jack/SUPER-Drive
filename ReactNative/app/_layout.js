@@ -10,7 +10,7 @@ export default function Layout() {
           <Stack.Screen name="LoginPage" options={{ headerShown: false }} />
           <Stack.Screen name="RegisterPage" options={{ headerShown: false }} />
           <Stack.Screen name="NotFoundPage" options={{ headerShown: false }} />
-          <Stack.Screen name="MainPage" options={{ headerShown: false }} />
+          <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
         </Stack>
       </ThemeProvider>
     </SafeAreaProvider>

@@ -1,7 +1,6 @@
 import { StyleSheet } from 'react-native';
-import { colors } from './colors';
 
-export const styles = StyleSheet.create({
+export const getProfileModalStyles = (colors) => StyleSheet.create({
   overlay: {
     flex: 1,
     backgroundColor: 'rgba(0,0,0,0.5)',

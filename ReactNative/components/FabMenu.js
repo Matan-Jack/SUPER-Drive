@@ -1,13 +1,19 @@
-import React, { useState } from 'react';
-import { View, TouchableOpacity, Modal, Text, TextInput, Alert } from 'react-native';
+import React, { useState, useEffect } from 'react';
+import { View, TouchableOpacity, Modal, Text, TextInput, Alert, Platform } from 'react-native';
+import { useRouter } from 'expo-router';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Ionicons } from '@expo/vector-icons';
 import * as ImagePicker from 'expo-image-picker';
 import { styles } from '../styles/FabStyles';
 import { useTheme } from '../context/ThemeContext';
+import { API_BASE } from '@/config/api';
 
-export default function FabMenu({ currentFolder, onAction }) {
+export default function FabMenu({ currentFolder, onUpdate }) {
   const { colors } = useTheme();
+  const router = useRouter();
   const [isFabOpen, setIsFabOpen] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [token, setToken] = useState(null);
   
   // Folder State
   const [createFolderVisible, setCreateFolderVisible] = useState(false);
@@ -17,6 +23,47 @@ export default function FabMenu({ currentFolder, onAction }) {
   const [createFileVisible, setCreateFileVisible] = useState(false);
   const [newFileName, setNewFileName] = useState('');
   const [newFileContent, setNewFileContent] = useState('');
+
+  useEffect(() => {
+    const checkAuth = async () => {
+      const storedToken = await AsyncStorage.getItem('token');
+      if (!storedToken) {
+        router.replace('/LoginPage');
+      } else {
+        setToken(storedToken);
+      }
+    };
+    checkAuth();
+  }, []);
+
+  const uploadFileToBackend = async (payload) => {
+    if (!token) return false;
+    setLoading(true);
+    try {
+      const res = await fetch(`${API_BASE}/api/files`, {
+        method: 'POST',
+        headers: { 
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`
+        },
+        body: JSON.stringify(payload)
+      });
+      if (res.ok) {
+        Alert.alert("Success", "Item created successfully");
+        if (onUpdate) onUpdate();
+        return true;
+      } else {
+        const errorData = await res.json().catch(() => ({}));
+        Alert.alert("Error", errorData.error || "Operation failed");
+        return false;
+      }
+    } catch (e) {
+      Alert.alert("Error", "Network error");
+      return false;
+    } finally {
+      setLoading(false);
+    }
+  };
 
   const handleImageUpload = async () => {
     setIsFabOpen(false);
@@ -34,11 +81,11 @@ export default function FabMenu({ currentFolder, onAction }) {
         parentId: currentFolder.id,
         content: `data:${asset.mimeType};base64,${asset.base64}`
       };
-      onAction(payload);
+      await uploadFileToBackend(payload);
     }
   };
 
-  const handleCreateFile = () => {
+  const handleCreateFile = async () => {
     if (!newFileName.trim()) {
       Alert.alert("Error", "File name is required");
       return;
@@ -51,13 +98,15 @@ export default function FabMenu({ currentFolder, onAction }) {
       content: newFileContent
     };
     
-    onAction(payload);
-    setCreateFileVisible(false);
-    setNewFileName('');
-    setNewFileContent('');
+    const success = await uploadFileToBackend(payload);
+    if (success) {
+      setCreateFileVisible(false);
+      setNewFileName('');
+      setNewFileContent('');
+    }
   };
 
-  const handleCreateFolder = () => {
+  const handleCreateFolder = async () => {
     if (!newFolderName.trim()) return;
     
     const payload = {
@@ -67,9 +116,11 @@ export default function FabMenu({ currentFolder, onAction }) {
       content: '' 
     };
 
-    onAction(payload);
-    setCreateFolderVisible(false);
-    setNewFolderName('');
+    const success = await uploadFileToBackend(payload);
+    if (success) {
+      setCreateFolderVisible(false);
+      setNewFolderName('');
+    }
   };
 
   if (currentFolder.isShared) return null;

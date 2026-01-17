@@ -64,4 +64,5 @@ export const getMoveFileModalStyles = (colors) => StyleSheet.create({
     color: colors.primary,
     fontWeight: 'bold',
   },
+
 });

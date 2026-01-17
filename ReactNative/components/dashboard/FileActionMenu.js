@@ -10,21 +10,15 @@ export default function FileActionMenu() {
   // actionFile: The file object currently selected for action (clicked on '...'). If null, menu is hidden.
   // currentFolder: The folder we are currently viewing (used to check if it's shared).
   const { actionFile, closeActionMenu, currentUser, enterFolder, openFile, toggleFavorite, moveToTrash, refresh, setRenamingFile, setMovingFile, currentFolder } = useDashboard();
+
   const { colors } = useTheme();
   const styles = useMemo(() => getFileActionMenuStyles(colors), [colors]);
 
   // If no file is selected, do not render the modal.
   if (!actionFile) return null;
 
-  // --- Permissions Logic ---
-  
-  // Check if we are currently inside a "Shared with me" folder.
-  const isSharedFolder = currentFolder?.isShared;
-
-  // Determine if the user has permission to edit/delete.
-  // Rule: We can perform actions if we are NOT inside a read-only shared folder.
-  // (We allow deleting/removing shared folders themselves when viewing them from the root).
-  const canEdit = !isSharedFolder; 
+  const isOwner = currentUser && (actionFile.ownerId === currentUser.id || actionFile.userId === currentUser.id);
+  const canEdit = isOwner;
 
   const handleAction = async (action) => {
     // Close the menu immediately when an action is selected

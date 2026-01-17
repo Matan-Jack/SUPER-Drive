@@ -11,6 +11,7 @@ export default function FileList() {
   const styles = useMemo(() => getFileListStyles(), []);
 
   const handlePress = (item) => {
+    console.log('Item pressed:', item.name, 'Type:', item.type);
     if (item.type === 'dir' || item.type === 'folder') {
       enterFolder(item);
     } else {
@@ -32,6 +33,7 @@ export default function FileList() {
       keyExtractor={(item) => item.id || item._id || item.name}
       renderItem={({ item }) => (
         <FileItem
+          id={item.id || item._id}
           name={item.name}
           type={item.type}
           onPress={() => handlePress(item)}

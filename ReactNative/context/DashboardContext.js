@@ -1,10 +1,9 @@
 import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { Alert } from 'react-native';
+import { Alert, DeviceEventEmitter } from 'react-native';
 import { API_BASE } from '@/config/api';
 import { useRouter } from 'expo-router';
-import { jwtDecode } from "jwt-decode";
-
+import { jwtDecode } from 'jwt-decode';
 const DashboardContext = createContext(null);
 
 export const useDashboard = () => useContext(DashboardContext);
@@ -12,14 +11,15 @@ export const useDashboard = () => useContext(DashboardContext);
 export const DashboardProvider = ({ children }) => {
   const [files, setFiles] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [currentFolder, setCurrentFolder] = useState(null); // null = root
-  const [path, setPath] = useState([]); // Breadcrumbs stack
+  const [currentFolder, setCurrentFolder] = useState(null); 
+  const [path, setPath] = useState([]); 
   const [selectedFile, setSelectedFile] = useState(null);
   const [isFileLoading, setIsFileLoading] = useState(false);
-  const [actionFile, setActionFile] = useState(null); // The file currently being acted upon
+  const [actionFile, setActionFile] = useState(null); 
   const [currentUser, setCurrentUser] = useState(null);
   const [renamingFile, setRenamingFile] = useState(null);
-  const [movingFile, setMovingFile] = useState(null);
+  const [movingFile, setMovingFile ] = useState(null);
+
   const router = useRouter();
 
   const fetchFiles = useCallback(async (folderId = null) => {
@@ -31,11 +31,13 @@ export const DashboardProvider = ({ children }) => {
         return;
       }
 
-
-      let url = `${API_BASE}/api/files`;
+      let url;
       if (folderId) {
-        url += `?parentId=${folderId}`;
+        url = `${API_BASE}/api/files/${folderId}`;
+      } else {
+        url = `${API_BASE}/api/files?view=home`;
       }
+      console.log('Fetching files from:', url);
 
       const response = await fetch(url, {
         method: 'GET',
@@ -56,7 +58,13 @@ export const DashboardProvider = ({ children }) => {
       }
 
       const data = await response.json();
-      setFiles(data);
+      
+      if (folderId) {
+        setFiles(data.children || (Array.isArray(data) ? data : []));
+      } else {
+        setFiles(Array.isArray(data) ? data : []);
+      }
+      console.log('Files loaded');
     } catch (error) {
       console.error(error);
       Alert.alert('Error', 'Could not load files');
@@ -70,14 +78,15 @@ export const DashboardProvider = ({ children }) => {
       const token = await AsyncStorage.getItem('token');
       if (!token) return;
       // Use jwt-decode to get userId directly from token (more reliable)
+
       const decoded = jwtDecode(token);
       const response = await fetch(`${API_BASE}/api/users/${decoded.userId}`, {
         headers: { Authorization: `Bearer ${token}` }
       });
 
       if (response.ok) {
-        const userData = await response.json();
-        setCurrentUser(userData);
+        const userdata = await response.json();
+        setCurrentUser(userdata);
       }
     } catch (error) {
       console.error("Failed to fetch user", error);
@@ -86,8 +95,18 @@ export const DashboardProvider = ({ children }) => {
 
   // Reload whenever the folder changes
   useEffect(() => {
+    const subscription = DeviceEventEmitter.addListener('resetDashboard', () => {
+      setCurrentFolder(null);
+      setPath([]);
+    });
+    return () => subscription.remove();
+  }, []);
+
+  useEffect(() => {
     fetchFiles(currentFolder?.id || currentFolder?._id);
-    fetchCurrentUser();
+    if (!currentUser) {
+      fetchCurrentUser();
+    }
   }, [currentFolder, fetchFiles]);
 
   const enterFolder = (folder) => {
@@ -98,7 +117,7 @@ export const DashboardProvider = ({ children }) => {
   const navigateUp = () => {
     if (path.length === 0) return;
     const newPath = [...path];
-    newPath.pop(); // Remove the last folder
+    newPath.pop(); 
     setPath(newPath);
     setCurrentFolder(newPath.length > 0 ? newPath[newPath.length - 1] : null);
   };
@@ -122,7 +141,8 @@ export const DashboardProvider = ({ children }) => {
 
       if (response.ok) {
         const data = await response.json();
-        setSelectedFile(data);
+        // Merge with existing data to preserve properties like 'type' if missing in detail response
+        setSelectedFile(prev => ({ ...prev, ...data }));
       } else {
         Alert.alert('Error', 'Failed to open file');
         setSelectedFile(null);
@@ -226,7 +246,7 @@ export const DashboardProvider = ({ children }) => {
       moveToTrash,
       renamingFile,
       setRenamingFile,
-      createFile,
+      createFile, 
       moveFile,
       movingFile,
       setMovingFile

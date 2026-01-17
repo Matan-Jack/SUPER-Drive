@@ -44,6 +44,7 @@ export default function MoveFileModal() {
       
       if (res.ok) {
         const data = await res.json();
+
         if (Array.isArray(data)) {
           const movingId = String(movingFile.id || movingFile._id);
           const folderList = data.filter(f => {
@@ -63,10 +64,9 @@ export default function MoveFileModal() {
 
   const handleMove = async () => {
     try {
-      const destId = selectedFolderId 
+        const destId = selectedFolderId 
         ? selectedFolderId 
-        : (currentFolder ? (currentFolder.id || currentFolder._id) : null);
-      
+        : (currentFolder ? (currentFolder.id || currentFolder._id) : null);      
       const res = await moveFile(movingFile.id || movingFile._id, destId);
       if (res.ok) {
         refresh();
@@ -83,7 +83,7 @@ export default function MoveFileModal() {
   const enterFolder = (folder) => {
     setPath([...path, folder]);
     setCurrentFolder(folder);
-    setSelectedFolderId(null);
+    setSelectedFolderId(null)
     fetchFolders(folder.id || folder._id);
   };
 
@@ -93,7 +93,7 @@ export default function MoveFileModal() {
     newPath.pop();
     setPath(newPath);
     const parent = newPath.length > 0 ? newPath[newPath.length - 1] : null;
-    setSelectedFolderId(null);
+    setSelectedFolderId(null)
     setCurrentFolder(parent);
     fetchFolders(parent ? (parent.id || parent._id) : null);
   };
@@ -129,7 +129,7 @@ export default function MoveFileModal() {
               <FlatList
                  data={folders}
                  keyExtractor={item => item.id || item._id}
-                 renderItem={({item}) => {
+                    renderItem={({item}) => {
                     const itemId = item.id || item._id;
                     const isSelected = itemId === selectedFolderId;
                     return (
@@ -147,7 +147,7 @@ export default function MoveFileModal() {
                        <Text style={[styles.folderName, isSelected && styles.selectedFolderText]}>{item.name}</Text>
                     </TouchableOpacity>
                  )}}
-                 ListEmptyComponent={
+                    ListEmptyComponent={
                     <View style={{ padding: 20, alignItems: 'center' }}>
                        <Text style={{ color: colors.textSecondary }}>No folders found</Text>
                     </View>

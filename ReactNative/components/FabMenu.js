@@ -1,8 +1,6 @@
 import React, { useState, useEffect } from 'react';
 // Core React Native UI components
-import { View, TouchableOpacity, Modal, Text, TextInput, Alert } from 'react-native';
-
-// Navigation (Expo Router)
+import { View, TouchableOpacity, Modal, Text, TextInput, Alert, Platform, KeyboardAvoidingView } from 'react-native';
 import { useRouter } from 'expo-router';
 
 // Local storage for saving auth token
@@ -111,13 +109,12 @@ export default function FabMenu({ currentFolder, onUpdate }) {
     // If user selected an image
     if (!result.canceled && result.assets[0]) {
       const asset = result.assets[0];
-
-      // Payload sent to backend
+      const mimeType = asset.mimeType || 'image/jpeg'; // Fallback if mimeType is missing
       const payload = {
         name: asset.fileName || `upload_${Date.now()}.jpg`,
         type: 'image',
-        parentId: currentFolder.id || currentFolder._id || null,
-        content: `data:${asset.mimeType};base64,${asset.base64}`
+        parentId: currentFolder.id,
+        content: `data:${mimeType};base64,${asset.base64}`
       };
 
       await uploadFileToBackend(payload);
@@ -153,7 +150,7 @@ export default function FabMenu({ currentFolder, onUpdate }) {
     const payload = {
       name: newFolderName,
       type: 'dir',
-      parentId: currentFolder.id || currentFolder._id || null,
+      parentId: currentFolder.id,
       content: '' 
     };
 
@@ -222,7 +219,10 @@ export default function FabMenu({ currentFolder, onUpdate }) {
         animationType="fade"
         onRequestClose={() => setCreateFolderVisible(false)}
       >
-        <View style={styles.modalOverlay}>
+        <KeyboardAvoidingView 
+          behavior={Platform.OS === "ios" ? "padding" : "height"}
+          style={styles.modalOverlay}
+        >
           <View style={styles.modalContent}>
             <Text style={styles.modalTitle}>New Folder</Text>
 
@@ -252,7 +252,7 @@ export default function FabMenu({ currentFolder, onUpdate }) {
               </TouchableOpacity>
             </View>
           </View>
-        </View>
+        </KeyboardAvoidingView>
       </Modal>
 
       {/* ===== Create File Modal ===== */}
@@ -262,7 +262,10 @@ export default function FabMenu({ currentFolder, onUpdate }) {
         animationType="fade"
         onRequestClose={() => setCreateFileVisible(false)}
       >
-        <View style={styles.modalOverlay}>
+        <KeyboardAvoidingView 
+          behavior={Platform.OS === "ios" ? "padding" : "height"}
+          style={styles.modalOverlay}
+        >
           <View style={styles.modalContent}>
             <Text style={styles.modalTitle}>New File</Text>
 
@@ -299,7 +302,7 @@ export default function FabMenu({ currentFolder, onUpdate }) {
               </TouchableOpacity>
             </View>
           </View>
-        </View>
+        </KeyboardAvoidingView>
       </Modal>
     </>
   );

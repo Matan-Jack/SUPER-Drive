@@ -3,6 +3,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Alert } from 'react-native';
 import { API_BASE } from '@/config/api';
 import { useRouter } from 'expo-router';
+import { jwtDecode } from "jwt-decode";
 
 const DashboardContext = createContext(null);
 
@@ -15,9 +16,10 @@ export const DashboardProvider = ({ children }) => {
   const [path, setPath] = useState([]); // Breadcrumbs stack
   const [selectedFile, setSelectedFile] = useState(null);
   const [isFileLoading, setIsFileLoading] = useState(false);
-  const [actionFile, setActionFile] = useState(null); // הקובץ שעליו מתבצעת הפעולה
+  const [actionFile, setActionFile] = useState(null); // The file currently being acted upon
   const [currentUser, setCurrentUser] = useState(null);
-  const [isRenaming, setIsRenaming] = useState(false);
+  const [renamingFile, setRenamingFile] = useState(null);
+  const [movingFile, setMovingFile] = useState(null);
   const router = useRouter();
 
   const fetchFiles = useCallback(async (folderId = null) => {
@@ -67,19 +69,22 @@ export const DashboardProvider = ({ children }) => {
     try {
       const token = await AsyncStorage.getItem('token');
       if (!token) return;
-      const response = await fetch(`${API_BASE}/auth/check`, {
-        headers: { 'Authorization': `Bearer ${token}` }
+      // Use jwt-decode to get userId directly from token (more reliable)
+      const decoded = jwtDecode(token);
+      const response = await fetch(`${API_BASE}/api/users/${decoded.userId}`, {
+        headers: { Authorization: `Bearer ${token}` }
       });
+
       if (response.ok) {
-        const data = await response.json();
-        setCurrentUser(data.user);
+        const userData = await response.json();
+        setCurrentUser(userData);
       }
     } catch (error) {
       console.error("Failed to fetch user", error);
     }
   }, []);
 
-  // טעינה מחדש בכל פעם שהתיקייה משתנה
+  // Reload whenever the folder changes
   useEffect(() => {
     fetchFiles(currentFolder?.id || currentFolder?._id);
     fetchCurrentUser();
@@ -93,7 +98,7 @@ export const DashboardProvider = ({ children }) => {
   const navigateUp = () => {
     if (path.length === 0) return;
     const newPath = [...path];
-    newPath.pop(); // הסרת התיקייה האחרונה
+    newPath.pop(); // Remove the last folder
     setPath(newPath);
     setCurrentFolder(newPath.length > 0 ? newPath[newPath.length - 1] : null);
   };
@@ -180,6 +185,15 @@ export const DashboardProvider = ({ children }) => {
     });
   };
 
+  const moveFile = async (fileId, destinationId) => {
+    const token = await AsyncStorage.getItem('token');
+    return fetch(`${API_BASE}/api/files/${fileId}`, {
+      method: 'PATCH',
+      headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ parentId: destinationId }),
+    });
+  };
+
   const createFile = async (payload) => {
     const token = await AsyncStorage.getItem('token');
     return fetch(`${API_BASE}/api/files`, {
@@ -210,9 +224,12 @@ export const DashboardProvider = ({ children }) => {
       renameFile,
       toggleFavorite,
       moveToTrash,
-      isRenaming,
-      setIsRenaming,
-      createFile
+      renamingFile,
+      setRenamingFile,
+      createFile,
+      moveFile,
+      movingFile,
+      setMovingFile
     }}>
       {children}
     </DashboardContext.Provider>

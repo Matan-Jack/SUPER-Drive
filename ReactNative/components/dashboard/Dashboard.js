@@ -4,6 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { jwtDecode } from "jwt-decode";
 import { useRouter } from 'expo-router';
+import * as ImagePicker from 'expo-image-picker';
 
 import { styles } from '../../styles/MainPageStyles';
 import { API_BASE } from '@/config/api';
@@ -20,6 +21,7 @@ import FileList from '../file/FileList';
 import FileViewerModal from '../file/FileViewerModal';
 import FileActionMenu from './FileActionMenu';
 import RenameModal from './RenameModal';
+import MoveFileModal from './MoveFileModal';
 
 // Contexts
 import { useDashboard } from '../../context/DashboardContext';
@@ -89,8 +91,8 @@ export default function Dashboard() {
   const [recentFiles, setRecentFiles] = useState([]);
   const [trashFiles, setTrashFiles] = useState([]);
 
-  // Fetch Recent/Trash
-  const fetchFiles = async (type) => {
+  // Fetch Recent/Trash for Modals (Separate from main context files)
+  const fetchModalFiles = async (type) => {
     const token = await AsyncStorage.getItem('token');
     if (!token) return;
     try {
@@ -105,14 +107,102 @@ export default function Dashboard() {
     }
   };
 
+  // --- Trash Actions ---
+  const handleRestore = async (id) => {
+    const token = await AsyncStorage.getItem('token');
+    if (!token) return;
+    try {
+      const res = await fetch(`${API_BASE}/api/files/${id}`, {
+        method: 'PATCH',
+        headers: { 
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}` 
+        },
+        body: JSON.stringify({ trashed: false })
+      });
+      if (res.ok) {
+        fetchModalFiles('trash'); // Refresh trash list
+        refresh(); // Refresh main list
+      }
+    } catch (e) {
+      console.log("Restore failed", e);
+    }
+  };
+
+  const handleDeleteForever = async (id) => {
+    const token = await AsyncStorage.getItem('token');
+    if (!token) return;
+    try {
+      const res = await fetch(`${API_BASE}/api/files/${id}`, {
+        method: 'DELETE',
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      if (res.ok) {
+        fetchModalFiles('trash');
+      }
+    } catch (e) {
+      console.log("Delete forever failed", e);
+    }
+  };
+
+  const handleEmptyTrash = async () => {
+    Alert.alert("Empty Trash", "Are you sure you want to delete all items forever?", [
+      { text: "Cancel", style: "cancel" },
+      { text: "Delete", style: "destructive", onPress: async () => {
+          const token = await AsyncStorage.getItem('token');
+          if (!token) return;
+          // Assuming backend has an endpoint or we loop. 
+          // Safe approach: Loop delete visible trash items
+          for (const file of trashFiles) {
+             try {
+               await fetch(`${API_BASE}/api/files/${file.id || file._id}`, {
+                  method: 'DELETE',
+                  headers: { Authorization: `Bearer ${token}` }
+               });
+             } catch(e) {}
+          }
+          fetchModalFiles('trash');
+      }}
+    ]);
+  };
+
+  // --- Side Menu Actions ---
   const handleMenuAction = (action) => {
     setSideMenuVisible(false);
     if (action === 'recent') {
       setRecentVisible(true);
-      fetchFiles('recent');
+      fetchModalFiles('recent');
     } else if (action === 'trash') {
       setTrashVisible(true);
-      fetchFiles('trash');
+      fetchModalFiles('trash');
+    } else if (action === 'upload') {
+      handleImageUpload();
+    }
+  };
+
+  const handleImageUpload = async () => {
+    const result = await ImagePicker.launchImageLibraryAsync({
+      mediaTypes: ImagePicker.MediaTypeOptions.Images,
+      quality: 0.5,
+      base64: true,
+    });
+
+    if (!result.canceled && result.assets[0]) {
+      const asset = result.assets[0];
+      const token = await AsyncStorage.getItem('token');
+      const payload = {
+        name: asset.fileName || `upload_${Date.now()}.jpg`,
+        type: 'image',
+        parentId: currentFolder.id || currentFolder._id || null,
+        content: `data:${asset.mimeType};base64,${asset.base64}`
+      };
+      
+      await fetch(`${API_BASE}/api/files`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+        body: JSON.stringify(payload)
+      });
+      refresh();
     }
   };
 
@@ -170,14 +260,16 @@ export default function Dashboard() {
         title="Trash"
         files={trashFiles}
         isTrash={true}
-        onRestore={(id) => console.log("Restore", id)}
-        onDelete={(id) => console.log("Delete", id)}
+        onRestore={handleRestore}
+        onDelete={handleDeleteForever}
+        onEmptyTrash={handleEmptyTrash}
       />
 
       {/* Context-driven Modals */}
       <FileViewerModal />
       <FileActionMenu />
       <RenameModal />
+      <MoveFileModal />
 
     </View>
   );

@@ -5,36 +5,38 @@ import { useTheme } from '../../context/ThemeContext';
 import { getRenameModalStyles } from '../../styles/RenameModalStyles';
 
 export default function RenameModal() {
-  const { actionFile, isRenaming, setIsRenaming, renameFile, refresh } = useDashboard();
+  const { renamingFile, setRenamingFile, renameFile, refresh } = useDashboard();
   const { colors } = useTheme();
   const styles = useMemo(() => getRenameModalStyles(colors), [colors]);
   const [newName, setNewName] = useState('');
 
   useEffect(() => {
-    if (actionFile) {
-      setNewName(actionFile.name);
+    if (renamingFile) {
+      setNewName(renamingFile.name);
     }
-  }, [actionFile]);
+  }, [renamingFile]);
 
   const handleRename = async () => {
     if (!newName.trim()) return;
     try {
-      const response = await renameFile(actionFile.id || actionFile._id, newName);
+      const response = await renameFile(renamingFile.id || renamingFile._id, newName);
       if (response.ok) {
         refresh();
-        setIsRenaming(false);
+        setRenamingFile(null);
       } else {
-        Alert.alert('Error', 'Failed to rename');
+        const errorData = await response.json().catch(() => ({}));
+        Alert.alert('Error', errorData.error || 'Failed to rename');
       }
     } catch (error) {
+      console.log("Rename error:", error);
       Alert.alert('Error', 'Failed to rename');
     }
   };
 
-  if (!isRenaming) return null;
+  if (!renamingFile) return null;
 
   return (
-    <Modal transparent visible={isRenaming} animationType="fade" onRequestClose={() => setIsRenaming(false)}>
+    <Modal transparent visible={!!renamingFile} animationType="fade" onRequestClose={() => setRenamingFile(null)}>
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={styles.overlay}>
         <View style={styles.container}>
           <Text style={styles.title}>Rename</Text>
@@ -49,7 +51,7 @@ export default function RenameModal() {
           />
 
           <View style={styles.buttons}>
-            <TouchableOpacity onPress={() => setIsRenaming(false)} style={styles.button}>
+            <TouchableOpacity onPress={() => setRenamingFile(null)} style={styles.button}>
               <Text style={{ color: colors.textSecondary }}>Cancel</Text>
             </TouchableOpacity>
             <TouchableOpacity onPress={handleRename} style={[styles.button, styles.confirmButton]}>

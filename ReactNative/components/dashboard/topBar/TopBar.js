@@ -8,10 +8,10 @@ import { View, TextInput, TouchableOpacity, Image } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 
 // Import styles for the main page layout
-import { styles } from '../../../styles/MainPageStyles';
+import { styles } from '../../../styles/TopBarStyle';
 
 // Import centralized color definitions
-import { colors } from '../../../styles/colors';
+import { lightColors as colors } from '../../../styles/colors';
 
 // TopBar component receives callback functions and user avatar as props
 export default function TopBar({ onMenuPress, onProfilePress, userAvatar }) {

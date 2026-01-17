@@ -1,0 +1,105 @@
+import { StyleSheet } from 'react-native';
+import { lightColors as colors } from './colors';
+
+export const styles = StyleSheet.create({
+  // --- FAB Styles ---
+  fab: {
+    position: 'absolute',
+    right: 20,
+    bottom: 72, // Default position
+    width: 56,
+    height: 56,
+    borderRadius: 28,
+    backgroundColor: colors.primary,
+    justifyContent: 'center',
+    alignItems: 'center',
+    elevation: 6,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 3 },
+    shadowOpacity: 0.3,
+    shadowRadius: 4.65,
+    zIndex: 100,
+  },
+  fabOption: {
+    backgroundColor: colors.card,
+    width: 48,
+    height: 48,
+    borderRadius: 24,
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginBottom: 16,
+    elevation: 5,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.25,
+    shadowRadius: 3.84,
+  },
+  fabContainer: {
+    position: 'absolute', 
+    bottom: 144, 
+    right: 20, 
+    alignItems: 'center', 
+    zIndex: 10,
+  },
+
+  // --- Modal Styles ---
+  modalOverlay: {
+    flex: 1,
+    backgroundColor: 'rgba(0,0,0,0.5)',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  modalContent: {
+    width: '85%',
+    backgroundColor: colors.card,
+    borderRadius: 16,
+    padding: 24,
+    elevation: 10,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.3,
+    shadowRadius: 4.65,
+  },
+  modalTitle: {
+    fontSize: 20,
+    fontWeight: 'bold',
+    marginBottom: 20,
+    color: colors.textTitle,
+  },
+  input: {
+    borderBottomWidth: 2,
+    borderBottomColor: colors.primary,
+    marginBottom: 30,
+    paddingVertical: 8,
+    fontSize: 16,
+    color: colors.textTitle,
+  },
+  textArea: {
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: 8,
+    padding: 12,
+    height: 120,
+    marginBottom: 20,
+    fontSize: 16,
+    color: colors.textTitle,
+    backgroundColor: colors.inputBackground,
+    textAlignVertical: 'top',
+  },
+  modalButtons: {
+    flexDirection: 'row',
+    justifyContent: 'flex-end',
+    alignItems: 'center',
+  },
+  cancelBtn: {
+    marginRight: 20,
+    paddingVertical: 10,
+    paddingHorizontal: 12,
+  },
+  createBtn: {
+    backgroundColor: colors.primary,
+    paddingVertical: 10,
+    paddingHorizontal: 24,
+    borderRadius: 24,
+  },
+});

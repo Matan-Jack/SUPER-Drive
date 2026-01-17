@@ -285,7 +285,11 @@ export default function Dashboard() {
           </TouchableOpacity>
         ) : (
           <Text style={{ fontSize: 24, fontWeight: 'bold', color: colors.textTitle }}>
-            {viewType === 'favorite' ? 'Favorites' : 'My Drive'}
+            {viewType === 'favorite'
+              ? 'Favorites'
+              : viewType === 'shared'
+              ? 'Shared With Me'
+              : 'My Drive'}
           </Text>
         )}
       </View>

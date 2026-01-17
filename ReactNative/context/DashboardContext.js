@@ -306,6 +306,70 @@ export const DashboardProvider = ({ children, initialUser, viewType = 'home' }) 
     });
   };
 
+  const resolveUserIdByUsername = async (username) => {
+    const token = await AsyncStorage.getItem('token');
+    if (!token) throw new Error('Unauthorized');
+
+    const userRes = await fetch(`${API_BASE}/api/users/username/${encodeURIComponent(username)}`, {
+      headers: { Authorization: `Bearer ${token}` }
+    });
+    if (!userRes.ok) {
+      const errorData = await userRes.json().catch(() => ({}));
+      throw new Error(errorData.error || 'User not found');
+    }
+    const { id: pId } = await userRes.json();
+    return pId;
+  };
+
+  const shareFile = async (fileId, username, permissions) => {
+    const token = await AsyncStorage.getItem('token');
+    if (!token) throw new Error('Unauthorized');
+
+    const pId = await resolveUserIdByUsername(username);
+    const payload = { pId, permissions };
+
+    const res = await fetch(`${API_BASE}/api/files/${fileId}/permissions`, {
+      method: 'POST',
+      headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+
+    if (res.ok) return res;
+
+    const errorData = await res.json().catch(() => ({}));
+    if (res.status === 400 && errorData.error && errorData.error.includes('already exists')) {
+      const patchRes = await fetch(`${API_BASE}/api/files/${fileId}/permissions/${pId}`, {
+        method: 'PATCH',
+        headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ permissions }),
+      });
+      if (!patchRes.ok) {
+        const patchError = await patchRes.json().catch(() => ({}));
+        throw new Error(patchError.error || 'Failed to update permissions');
+      }
+      return patchRes;
+    }
+
+    throw new Error(errorData.error || 'Failed to share file');
+  };
+
+  const removeShare = async (fileId, username) => {
+    const token = await AsyncStorage.getItem('token');
+    if (!token) throw new Error('Unauthorized');
+
+    const pId = await resolveUserIdByUsername(username);
+    const res = await fetch(`${API_BASE}/api/files/${fileId}/permissions/${pId}`, {
+      method: 'DELETE',
+      headers: { 'Authorization': `Bearer ${token}` }
+    });
+
+    if (!res.ok) {
+      const errorData = await res.json().catch(() => ({}));
+      throw new Error(errorData.error || 'Failed to remove permissions');
+    }
+    return res;
+  };
+
   const searchFiles = async (query) => {
     const token = await AsyncStorage.getItem('token');
     if (!token) return [];
@@ -350,6 +414,8 @@ export const DashboardProvider = ({ children, initialUser, viewType = 'home' }) 
       moveFile,
       movingFile,
       setMovingFile,
+      shareFile,
+      removeShare,
       searchFiles,
       viewType
     }}>

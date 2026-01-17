@@ -226,6 +226,23 @@ export const DashboardProvider = ({ children }) => {
     });
   };
 
+  const searchFiles = async (query) => {
+    const token = await AsyncStorage.getItem('token');
+    if (!token) return [];
+    try {
+      const response = await fetch(`${API_BASE}/api/search/${encodeURIComponent(query)}`, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      if (response.ok) {
+        return await response.json();
+      }
+      return [];
+    } catch (e) {
+      console.error(e);
+      return [];
+    }
+  };
+
   return (
     <DashboardContext.Provider value={{
       files,
@@ -252,7 +269,8 @@ export const DashboardProvider = ({ children }) => {
       createFile, 
       moveFile,
       movingFile,
-      setMovingFile
+      setMovingFile,
+      searchFiles
     }}>
       {children}
     </DashboardContext.Provider>

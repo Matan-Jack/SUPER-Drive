@@ -7,7 +7,7 @@ import { IconSymbol } from '../ui/icon-symbol';
 import { getFileViewerModalStyles } from '../../styles/FileViewerModalStyles';
 
 export default function FileViewerModal() {
-  const { selectedFile, closeFile, updateFile, isFileLoading, refresh } = useDashboard();
+  const { selectedFile, closeFile, updateFile, isFileLoading, refresh, currentUser } = useDashboard();
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
   const styles = useMemo(() => getFileViewerModalStyles(colors), [colors]);
@@ -35,6 +35,15 @@ export default function FileViewerModal() {
 
     return false;
   }, [selectedFile]);
+
+  // Permission check: Owner OR has 'write' permission
+  const canEdit = useMemo(() => {
+    if (!selectedFile || !currentUser) return false;
+    const isOwner = selectedFile.ownerId === currentUser.id;
+    const hasWritePermission = selectedFile.permissions && selectedFile.permissions.includes('write');
+    // Note: Backend usually handles the 'permissions' array logic for shared files
+    return isOwner || hasWritePermission;
+  }, [selectedFile, currentUser]);
 
   useEffect(() => {
     if (selectedFile) {
@@ -100,7 +109,7 @@ export default function FileViewerModal() {
           <Text style={[styles.title, { color: colors.textTitle }]} numberOfLines={1}>
             {selectedFile.name}
           </Text>
-          {!isImage && !isFileLoading && (
+          {!isImage && !isFileLoading && canEdit && (
             <TouchableOpacity 
               onPress={isEditing ? handleSave : () => setIsEditing(true)} 
               style={styles.headerBtn}

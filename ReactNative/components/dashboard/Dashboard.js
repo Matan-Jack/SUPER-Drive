@@ -35,7 +35,7 @@ export default function Dashboard() {
   const { colors } = useTheme();
   
   // Context Data
-  const { currentFolder, refresh, currentUser, navigateUp, enterFolder, openFile } = useDashboard();
+  const { currentFolder, refresh, currentUser, navigateUp, enterFolder, openFile, searchFiles } = useDashboard();
 
   // Local User State (fallback if context doesn't provide it)
   const [user, setUser] = useState(null);
@@ -88,10 +88,12 @@ export default function Dashboard() {
   const [profileVisible, setProfileVisible] = useState(false);
   const [recentVisible, setRecentVisible] = useState(false);
   const [trashVisible, setTrashVisible] = useState(false);
+  const [searchVisible, setSearchVisible] = useState(false);
 
   // Local State for Recent/Trash Data
   const [recentFiles, setRecentFiles] = useState([]);
   const [trashFiles, setTrashFiles] = useState([]);
+  const [searchResults, setSearchResults] = useState([]);
 
   // Fetch Recent/Trash for Modals (Separate from main context files)
   const fetchModalFiles = async (type) => {
@@ -125,12 +127,21 @@ export default function Dashboard() {
 
     setRecentVisible(false);
     setTrashVisible(false);
+    setSearchVisible(false);
     
     if (file.type === 'dir' || file.type === 'folder') {
       enterFolder(file);
     } else {
       openFile(file);
     }
+  };
+
+  const handleSearchSubmit = async (query) => {
+    if (!query.trim()) return;
+    const data = await searchFiles(query);
+    const validResults = Array.isArray(data) ? data.filter(f => !f.trashed && !f.isDeleted) : [];
+    setSearchResults(validResults);
+    setSearchVisible(true);
   };
 
   // --- Trash Actions ---
@@ -201,33 +212,47 @@ export default function Dashboard() {
       setTrashVisible(true);
       fetchModalFiles('trash');
     } else if (action === 'upload') {
-      handleImageUpload();
+      // Add delay to allow modal to close before opening picker
+      setTimeout(() => {
+        handleImageUpload();
+      }, 600);
     }
   };
 
   const handleImageUpload = async () => {
-    const result = await ImagePicker.launchImageLibraryAsync({
-      mediaTypes: ImagePicker.MediaTypeOptions.Images,
-      quality: 0.5,
-      base64: true,
-    });
-
-    if (!result.canceled && result.assets[0]) {
-      const asset = result.assets[0];
-      const token = await AsyncStorage.getItem('token');
-      const payload = {
-        name: asset.fileName || `upload_${Date.now()}.jpg`,
-        type: 'image',
-        parentId: currentFolder ? (currentFolder.id || currentFolder._id) : null,
-        content: `data:${asset.mimeType};base64,${asset.base64}`
-      };
-      
-      await fetch(`${API_BASE}/api/files`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-        body: JSON.stringify(payload)
+    try {
+      const result = await ImagePicker.launchImageLibraryAsync({
+        mediaTypes: ImagePicker.MediaTypeOptions.Images,
+        quality: 0.5,
+        base64: true,
       });
-      refresh();
+
+      if (!result.canceled && result.assets[0]) {
+        const asset = result.assets[0];
+        const token = await AsyncStorage.getItem('token');
+        const mimeType = asset.mimeType || 'image/jpeg';
+        const payload = {
+          name: asset.fileName || `upload_${Date.now()}.jpg`,
+          type: 'image',
+          parentId: currentFolder ? (currentFolder.id || currentFolder._id) : null,
+          content: `data:${mimeType};base64,${asset.base64}`
+        };
+        
+        const res = await fetch(`${API_BASE}/api/files`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+          body: JSON.stringify(payload)
+        });
+        if (res.ok) {
+          refresh();
+          Alert.alert("Success", "Image uploaded successfully");
+        } else {
+          Alert.alert("Error", "Failed to upload image");
+        }
+      }
+    } catch (error) {
+      console.log("Upload error:", error);
+      Alert.alert("Error", "Failed to pick image");
     }
   };
 
@@ -245,6 +270,7 @@ export default function Dashboard() {
 
         onProfilePress={() => setProfileVisible(true)}
         userAvatar={user?.image || currentUser?.image}
+        onSearchSubmit={handleSearchSubmit}
       />
 
       <ThemeToggle floating={false} />
@@ -309,6 +335,14 @@ export default function Dashboard() {
         onRestore={handleRestore}
         onDelete={handleDeleteForever}
         onEmptyTrash={handleEmptyTrash}
+        onFilePress={handleModalFilePress}
+      />
+
+      <FileListModal
+        visible={searchVisible}
+        onClose={() => setSearchVisible(false)}
+        title="Search Results"
+        files={searchResults}
         onFilePress={handleModalFilePress}
       />
 

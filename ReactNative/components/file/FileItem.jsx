@@ -12,7 +12,6 @@ export function FileItem({ id, name, type, onPress, onActionPress }) {
   const [imageUrl, setImageUrl] = useState(null);
   const [imageLoadError, setImageLoadError] = useState(false);
 
-  // זיהוי סוג הקובץ
   const isFolder = type === 'folder' || type === 'dir';
   const isImage = type === 'image' || (name && /\.(jpg|jpeg|png|gif|webp|bmp|heic)$/i.test(name));
 
@@ -30,7 +29,6 @@ export function FileItem({ id, name, type, onPress, onActionPress }) {
     iconColor = colors.primary;
   }
 
-  // טעינת תמונה אם הקובץ הוא מסוג תמונה
   useEffect(() => {
     setImageUrl(null);
     setImageLoadError(false);

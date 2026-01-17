@@ -1,0 +1,176 @@
+import React, { useState } from 'react';
+import { View, TouchableOpacity, Modal, Text, TextInput, Alert } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
+import * as ImagePicker from 'expo-image-picker';
+import { styles } from '../styles/FabStyles';
+import { useTheme } from '../context/ThemeContext';
+
+export default function FabMenu({ currentFolder, onAction }) {
+  const { colors } = useTheme();
+  const [isFabOpen, setIsFabOpen] = useState(false);
+  
+  // Folder State
+  const [createFolderVisible, setCreateFolderVisible] = useState(false);
+  const [newFolderName, setNewFolderName] = useState('');
+  
+  // File State
+  const [createFileVisible, setCreateFileVisible] = useState(false);
+  const [newFileName, setNewFileName] = useState('');
+  const [newFileContent, setNewFileContent] = useState('');
+
+  const handleImageUpload = async () => {
+    setIsFabOpen(false);
+    const result = await ImagePicker.launchImageLibraryAsync({
+      mediaTypes: ImagePicker.MediaTypeOptions.Images,
+      quality: 0.5,
+      base64: true,
+    });
+
+    if (!result.canceled && result.assets[0]) {
+      const asset = result.assets[0];
+      const payload = {
+        name: asset.fileName || `upload_${Date.now()}.jpg`,
+        type: 'image',
+        parentId: currentFolder.id,
+        content: `data:${asset.mimeType};base64,${asset.base64}`
+      };
+      onAction(payload);
+    }
+  };
+
+  const handleCreateFile = () => {
+    if (!newFileName.trim()) {
+      Alert.alert("Error", "File name is required");
+      return;
+    }
+    
+    const payload = {
+      name: newFileName,
+      type: 'file', 
+      parentId: currentFolder.id,
+      content: newFileContent
+    };
+    
+    onAction(payload);
+    setCreateFileVisible(false);
+    setNewFileName('');
+    setNewFileContent('');
+  };
+
+  const handleCreateFolder = () => {
+    if (!newFolderName.trim()) return;
+    
+    const payload = {
+      name: newFolderName,
+      type: 'folder',
+      parentId: currentFolder.id,
+      content: '' 
+    };
+
+    onAction(payload);
+    setCreateFolderVisible(false);
+    setNewFolderName('');
+  };
+
+  if (currentFolder.isShared) return null;
+
+  return (
+    <>
+      {isFabOpen && (
+        <View style={styles.fabContainer}>
+          {/* Add Folder */}
+          <TouchableOpacity 
+            style={styles.fabOption}
+            onPress={() => { setIsFabOpen(false); setNewFolderName('New Folder'); setCreateFolderVisible(true); }}
+          >
+            <Ionicons name="folder-open-outline" size={24} color={colors.primary} />
+          </TouchableOpacity>
+          
+          {/* Create File */}
+          <TouchableOpacity 
+            style={styles.fabOption}
+            onPress={() => { setIsFabOpen(false); setNewFileName('New-file.txt'); setCreateFileVisible(true); }}
+          >
+            <Ionicons name="document-text-outline" size={24} color={colors.primary} />
+          </TouchableOpacity>
+
+          {/* Upload Image */}
+          <TouchableOpacity 
+            style={styles.fabOption}
+            onPress={handleImageUpload}
+          >
+            <Ionicons name="image-outline" size={24} color={colors.primary} />
+          </TouchableOpacity>
+        </View>
+      )}
+
+      <TouchableOpacity style={styles.fab} onPress={() => setIsFabOpen(!isFabOpen)}>
+        <Ionicons name={isFabOpen ? "close" : "add"} size={30} color="#fff" />
+      </TouchableOpacity>
+
+      {/* Create Folder Modal */}
+      <Modal
+        visible={createFolderVisible}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setCreateFolderVisible(false)}
+      >
+        <View style={styles.modalOverlay}>
+          <View style={styles.modalContent}>
+            <Text style={styles.modalTitle}>New Folder</Text>
+            <TextInput
+              style={styles.input}
+              placeholder="Folder Name"
+              value={newFolderName}
+              onChangeText={setNewFolderName}
+              autoFocus
+            />
+            <View style={styles.modalButtons}>
+              <TouchableOpacity onPress={() => setCreateFolderVisible(false)} style={styles.cancelBtn}>
+                <Text style={{ color: colors.textSecondary }}>Cancel</Text>
+              </TouchableOpacity>
+              <TouchableOpacity onPress={handleCreateFolder} style={styles.createBtn}>
+                <Text style={{ color: colors.white, fontWeight: 'bold' }}>Create</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+        </View>
+      </Modal>
+
+      {/* Create File Modal */}
+      <Modal
+        visible={createFileVisible}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setCreateFileVisible(false)}
+      >
+        <View style={styles.modalOverlay}>
+          <View style={styles.modalContent}>
+            <Text style={styles.modalTitle}>New File</Text>
+            <TextInput
+              style={styles.input}
+              placeholder="File Name"
+              value={newFileName}
+              onChangeText={setNewFileName}
+            />
+            <TextInput
+              style={styles.textArea}
+              placeholder="File Content..."
+              value={newFileContent}
+              onChangeText={setNewFileContent}
+              multiline
+            />
+            <View style={styles.modalButtons}>
+              <TouchableOpacity onPress={() => setCreateFileVisible(false)} style={styles.cancelBtn}>
+                <Text style={{ color: colors.textSecondary }}>Cancel</Text>
+              </TouchableOpacity>
+              <TouchableOpacity onPress={handleCreateFile} style={styles.createBtn}>
+                <Text style={{ color: colors.white, fontWeight: 'bold' }}>Create</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+        </View>
+      </Modal>
+    </>
+  );
+}

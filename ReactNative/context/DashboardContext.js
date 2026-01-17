@@ -180,6 +180,15 @@ export const DashboardProvider = ({ children }) => {
     });
   };
 
+  const createFile = async (payload) => {
+    const token = await AsyncStorage.getItem('token');
+    return fetch(`${API_BASE}/api/files`, {
+      method: 'POST',
+      headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+  };
+
   return (
     <DashboardContext.Provider value={{
       files,
@@ -202,7 +211,8 @@ export const DashboardProvider = ({ children }) => {
       toggleFavorite,
       moveToTrash,
       isRenaming,
-      setIsRenaming
+      setIsRenaming,
+      createFile
     }}>
       {children}
     </DashboardContext.Provider>

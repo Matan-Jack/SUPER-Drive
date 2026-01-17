@@ -1,5 +1,5 @@
 import React, { useMemo } from 'react';
-import { View, TouchableOpacity, Text } from 'react-native';
+import { View, TouchableOpacity, Text, Alert } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import ThemeToggle from '../ThemeToggle';
 import FileList from '../file/FileList';
@@ -10,12 +10,26 @@ import FileViewerModal from '../file/FileViewerModal';
 import { getDashboardStyles } from '../../styles/DashboardStyles';
 import FileActionMenu from './FileActionMenu';
 import RenameModal from './RenameModal';
+import FabMenu from '../../components/FabMenu';
 
 export default function Dashboard() {
   const insets = useSafeAreaInsets();
-  const { currentFolder, navigateUp } = useDashboard();
+  const { currentFolder, navigateUp, createFile, refresh } = useDashboard();
   const { colors } = useTheme();
   const styles = useMemo(() => getDashboardStyles(), []);
+
+  const handleCreate = async (payload) => {
+    try {
+      const res = await createFile(payload);
+      if (res.ok) {
+        refresh();
+      } else {
+        Alert.alert("Error", "Operation failed");
+      }
+    } catch (e) {
+      Alert.alert("Error", "Network error");
+    }
+  };
 
   return (
     <View style={[styles.container, { paddingTop: insets.top }]}>
@@ -36,6 +50,7 @@ export default function Dashboard() {
       <FileViewerModal />
       <FileActionMenu />
       <RenameModal />
+      <FabMenu currentFolder={currentFolder || { id: null }} onAction={handleCreate} />
     </View>
   );
 }

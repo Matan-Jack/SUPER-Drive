@@ -4,16 +4,17 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { IconSymbol } from '@/components/ui/icon-symbol';
 import { useTheme } from '@/context/ThemeContext';
 import { getFileItemStyles } from '../../styles/FileItemStyles';
-import { API_BASE } from '@/config/api';
+import { API_BASE } from '../../config/api';
 
 export function FileItem({ id, name, type, onPress, onActionPress }) {
   const { colors } = useTheme();
   const styles = useMemo(() => getFileItemStyles(colors), [colors]);
   const [imageUrl, setImageUrl] = useState(null);
+  const [imageLoadError, setImageLoadError] = useState(false);
 
   // זיהוי סוג הקובץ
   const isFolder = type === 'folder' || type === 'dir';
-  const isImage = type === 'image';
+  const isImage = type === 'image' || (name && /\.(jpg|jpeg|png|gif|webp|bmp|heic)$/i.test(name));
 
   let iconName = 'doc.fill';
   let typeLabel = 'File';
@@ -31,6 +32,9 @@ export function FileItem({ id, name, type, onPress, onActionPress }) {
 
   // טעינת תמונה אם הקובץ הוא מסוג תמונה
   useEffect(() => {
+    setImageUrl(null);
+    setImageLoadError(false);
+    
     let isMounted = true;
     if (isImage && id) {
       const fetchImage = async () => {
@@ -41,13 +45,18 @@ export function FileItem({ id, name, type, onPress, onActionPress }) {
           });
           if (response.ok) {
             const data = await response.json();
-            // ה-API מחזיר את התוכן בפורמט Data URL (למשל data:image/png;base64,...)
             if (isMounted && data.content) {
-              setImageUrl(data.content);
+              if (data.content.startsWith('data:')) {
+                setImageUrl(data.content);
+              } else {
+                const mime = data.mimeType || 'image/jpeg';
+                setImageUrl(`data:${mime};base64,${data.content}`);
+              }
             }
           }
         } catch (e) {
           console.error("Failed to fetch image thumbnail", e);
+          if (isMounted) setImageLoadError(true);
         }
       };
       fetchImage();
@@ -60,12 +69,13 @@ export function FileItem({ id, name, type, onPress, onActionPress }) {
       style={styles.container} 
       onPress={onPress}
     >
-      {isImage && imageUrl ? (
+      {isImage && imageUrl && !imageLoadError ? (
         <Image 
           source={{ uri: imageUrl }} 
           style={{ width: 40, height: 40, borderRadius: 4 }} 
           resizeMode="cover" 
           pointerEvents="none"
+          onError={() => setImageLoadError(true)}
         />
       ) : (
         <IconSymbol

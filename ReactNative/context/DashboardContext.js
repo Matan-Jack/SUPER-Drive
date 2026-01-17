@@ -117,7 +117,8 @@ export const DashboardProvider = ({ children }) => {
 
       if (response.ok) {
         const data = await response.json();
-        setSelectedFile(data);
+        // Merge with existing data to preserve properties like 'type' if missing in detail response
+        setSelectedFile(prev => ({ ...prev, ...data }));
       } else {
         Alert.alert('Error', 'Failed to open file');
         setSelectedFile(null);

@@ -75,11 +75,12 @@ export default function FabMenu({ currentFolder, onUpdate }) {
 
     if (!result.canceled && result.assets[0]) {
       const asset = result.assets[0];
+      const mimeType = asset.mimeType || 'image/jpeg'; // Fallback if mimeType is missing
       const payload = {
         name: asset.fileName || `upload_${Date.now()}.jpg`,
         type: 'image',
         parentId: currentFolder.id,
-        content: `data:${asset.mimeType};base64,${asset.base64}`
+        content: `data:${mimeType};base64,${asset.base64}`
       };
       await uploadFileToBackend(payload);
     }
@@ -111,7 +112,7 @@ export default function FabMenu({ currentFolder, onUpdate }) {
     
     const payload = {
       name: newFolderName,
-      type: 'folder',
+      type: 'dir',
       parentId: currentFolder.id,
       content: '' 
     };

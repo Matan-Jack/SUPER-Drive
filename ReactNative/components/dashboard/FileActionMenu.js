@@ -12,10 +12,8 @@ export default function FileActionMenu() {
 
   if (!actionFile) return null;
 
-  // בדיקת הרשאות בסיסית: אם אני הבעלים או שיש לי הרשאות (בהנחה שהשרת מחזיר ownerId)
-  // אם אין מידע, נניח שיש הרשאה והשרת יחסום אם צריך
   const isOwner = currentUser && (actionFile.ownerId === currentUser.id || actionFile.userId === currentUser.id);
-  const canEdit = isOwner; // אפשר להרחיב לבדיקת הרשאות שיתוף
+  const canEdit = isOwner;
 
   const handleAction = async (action) => {
     closeActionMenu();

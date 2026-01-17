@@ -15,17 +15,53 @@ export default function FileViewerModal() {
   const [content, setContent] = useState('');
   const [isEditing, setIsEditing] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [imageError, setImageError] = useState(false);
+
+  // זיהוי חכם יותר של תמונה: בודק סוג, סיומת, mimeType, ותוכן
+  const isImage = useMemo(() => {
+    if (!selectedFile) return false;
+    
+    // 1. בדיקה לפי סוג מוגדר (כמו בריאקט)
+    if (selectedFile.type === 'image') return true;
+
+    // 2. בדיקה לפי סיומת קובץ
+    if (selectedFile.name && /\.(jpg|jpeg|png|gif|webp|bmp|heic|heif)$/i.test(selectedFile.name)) return true;
+
+    // 3. בדיקה לפי mimeType
+    if (selectedFile.mimeType && selectedFile.mimeType.startsWith('image/')) return true;
+
+    // 4. בדיקה לפי תוכן (אם כבר נטען)
+    if (selectedFile.content && typeof selectedFile.content === 'string' && selectedFile.content.startsWith('data:image')) return true;
+
+    return false;
+  }, [selectedFile]);
 
   useEffect(() => {
     if (selectedFile) {
-      setContent(selectedFile.content || '');
+      let fileContent = selectedFile.content || '';
+      
+      // אם זו תמונה והתוכן הוא Base64 נקי (ללא קידומת), נוסיף אותה (כמו בריאקט)
+      if (isImage && fileContent && !fileContent.startsWith('data:')) {
+        let mime = selectedFile.mimeType || 'image/jpeg';
+        
+        // ננסה לנחש mime לפי סיומת אם חסר
+        if (!selectedFile.mimeType && selectedFile.name) {
+           const name = selectedFile.name.toLowerCase();
+           if (name.endsWith('.png')) mime = 'image/png';
+           else if (name.endsWith('.gif')) mime = 'image/gif';
+           else if (name.endsWith('.webp')) mime = 'image/webp';
+        }
+        
+        fileContent = `data:${mime};base64,${fileContent}`;
+      }
+
+      setContent(fileContent);
       setIsEditing(false);
+      setImageError(false);
     }
-  }, [selectedFile]);
+  }, [selectedFile, isImage]);
 
   if (!selectedFile) return null;
-
-  const isImage = selectedFile.type === 'image' || (selectedFile.content && selectedFile.content.startsWith('data:image'));
 
   const handleSave = async () => {
     setSaving(true);
@@ -44,6 +80,9 @@ export default function FileViewerModal() {
       setSaving(false);
     }
   };
+
+  // מנגנון בטיחות: האם התוכן בטוח להצגה כטקסט?
+  const isContentSafeAsText = !isImage && content.length < 5000;
 
   return (
     <Modal
@@ -85,13 +124,23 @@ export default function FileViewerModal() {
         <View style={styles.content}>
           {isFileLoading ? (
             <ActivityIndicator size="large" color={colors.primary} style={{ marginTop: 50 }} />
-          ) : isImage ? (
+          ) : (isImage || content.startsWith('data:image')) ? (
             <View style={styles.imageContainer}>
-              <Image 
-                source={{ uri: selectedFile.content }} 
-                style={styles.image} 
-                resizeMode="contain" 
-              />
+              {content && !imageError ? (
+                <Image 
+                  source={{ uri: content }} 
+                  style={[styles.image, { width: '100%', height: '100%' }]} 
+                  resizeMode="contain"
+                  onError={(e) => {
+                     console.log("Image load error:", e.nativeEvent.error);
+                     setImageError(true);
+                  }}
+                />
+              ) : (
+                <Text style={{ color: colors.textSecondary }}>
+                  {imageError ? "Failed to load image" : "Loading image..."}
+                </Text>
+              )}
             </View>
           ) : isEditing ? (
             <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={{ flex: 1 }}>
@@ -104,14 +153,16 @@ export default function FileViewerModal() {
                   autoFocus={true}
                   placeholder="File content is empty"
                   placeholderTextColor={colors.placeholder}
-                  scrollEnabled={false} // ScrollView handles scrolling
+                  scrollEnabled={false}
                 />
               </ScrollView>
             </KeyboardAvoidingView>
           ) : (
             <ScrollView contentContainerStyle={styles.scrollContent}>
               <Text style={styles.textInput}>
-                {content || "File content is empty"}
+                {isContentSafeAsText
+                  ? (content || "File content is empty") 
+                  : "File content is too large or binary to display as text."}
               </Text>
             </ScrollView>
           )}

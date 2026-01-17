@@ -1,5 +1,5 @@
 // Import React to enable JSX
-import React from 'react';
+import React, { useMemo } from 'react';
 
 // Import core React Native UI components
 import { View, Text, TouchableOpacity, Modal } from 'react-native';
@@ -7,11 +7,11 @@ import { View, Text, TouchableOpacity, Modal } from 'react-native';
 // Import Ionicons icon set from Expo
 import { Ionicons } from '@expo/vector-icons';
 
-// Import shared styles for the main page
-import { styles } from '../../../styles/MainPageStyles';
+// Import theme context
+import { useTheme } from '../../../context/ThemeContext';
 
-// Import centralized color definitions
-import { colors } from '../../../styles/colors';
+// Import specific styles
+import { getSideMenuStyles } from '../../../styles/SideMenuStyles';
 
 // SideMenu component definition
 // Props:
@@ -20,6 +20,9 @@ import { colors } from '../../../styles/colors';
 // - onMenuItemPress: callback when a menu item is selected
 // - topPadding: padding value for safe area (status bar)
 export default function SideMenu({ visible, onClose, onMenuItemPress, topPadding }) {
+  const { colors } = useTheme();
+  const styles = useMemo(() => getSideMenuStyles(colors), [colors]);
+
   return (
     // Modal component used to display the side menu
     <Modal
@@ -47,7 +50,8 @@ export default function SideMenu({ visible, onClose, onMenuItemPress, topPadding
               fontSize: 22,
               fontWeight: 'bold',
               marginBottom: 20,
-              marginLeft: 15
+              marginLeft: 15,
+              color: colors.textTitle
             }}
           >
             Menu

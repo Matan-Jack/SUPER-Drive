@@ -1,0 +1,31 @@
+import { Tabs } from 'expo-router';
+import React from 'react';
+
+import { IconSymbol } from '@/components/ui/icon-symbol';
+import { useTheme } from '@/context/ThemeContext';
+
+export default function TabLayout() {
+  const { colors } = useTheme();
+
+  return (
+    <Tabs
+      screenOptions={{
+        tabBarActiveTintColor: colors.primary,
+        tabBarInactiveTintColor: colors.textSecondary,
+        headerShown: false,
+        tabBarStyle: {
+          backgroundColor: colors.card,
+          borderTopColor: colors.border,
+        },
+      }}>
+
+      <Tabs.Screen
+        name="MainPage"
+        options={{
+          title: 'My Drive',
+          tabBarIcon: ({ color }) => <IconSymbol size={28} name="folder.fill" color={color} />,
+        }}
+      />
+    </Tabs>
+  );
+}

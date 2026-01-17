@@ -32,6 +32,7 @@ export default function FileList() {
       keyExtractor={(item) => item.id || item._id || item.name}
       renderItem={({ item }) => (
         <FileItem
+          id={item.id || item._id}
           name={item.name}
           type={item.type}
           onPress={() => handlePress(item)}

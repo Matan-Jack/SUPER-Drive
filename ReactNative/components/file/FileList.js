@@ -1,8 +1,7 @@
 import React, { useMemo } from 'react';
-import { FlatList, View, ActivityIndicator } from 'react-native';
+import { FlatList, View, ActivityIndicator, Text } from 'react-native';
 import { useDashboard } from '../../context/DashboardContext';
 import { FileItem } from './FileItem';
-import { ThemedText } from '../themed-text';
 import { useTheme } from '../../context/ThemeContext';
 import { getFileListStyles } from '../../styles/FileListStyles';
 
@@ -44,7 +43,7 @@ export default function FileList() {
       onRefresh={refresh}
       ListEmptyComponent={
         <View style={styles.center}>
-          <ThemedText>No files found</ThemedText>
+          <Text style={[styles.emptyText, { color: colors.textSecondary }]}>No files found</Text>
         </View>
       }
     />

@@ -5,11 +5,11 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Ionicons } from '@expo/vector-icons';
 import * as ImagePicker from 'expo-image-picker';
 import { styles } from '../styles/FabStyles';
-import { colors } from '../styles/colors';
-
-const API_URL = Platform.OS === 'web' ? 'http://localhost:3000' : 'http://10.0.2.2:3000';
+import { useTheme } from '../context/ThemeContext';
+import { API_BASE } from '@/config/api';
 
 export default function FabMenu({ currentFolder, onUpdate }) {
+  const { colors } = useTheme();
   const router = useRouter();
   const [isFabOpen, setIsFabOpen] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -40,7 +40,8 @@ export default function FabMenu({ currentFolder, onUpdate }) {
     if (!token) return false;
     setLoading(true);
     try {
-      const res = await fetch(`${API_URL}/api/files`, {
+
+      const res = await fetch(`${API_BASE}/api/files`, {
         method: 'POST',
         headers: { 
           'Content-Type': 'application/json',

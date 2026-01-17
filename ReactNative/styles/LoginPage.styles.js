@@ -18,6 +18,8 @@ export const getLoginStyles = (colors = lightColors) => StyleSheet.create({
   title: {
     textAlign: 'center',
     marginBottom: 30,
+    fontSize: 32,
+    fontWeight: 'bold',
   },
   label: {
     marginBottom: 5,

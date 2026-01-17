@@ -1,23 +1,18 @@
-// Import React to enable JSX and component definition
-import React from 'react';
-
-// Import basic React Native UI components
+import React, { useMemo } from 'react';
 import { View, TextInput, TouchableOpacity, Image } from 'react-native';
-
-// Import Ionicons icon set from Expo
 import { Ionicons } from '@expo/vector-icons';
-
-// Import styles for the main page layout
-import { styles } from '../../../styles/TopBarStyle';
-
-// Import centralized color definitions
-import { lightColors as colors } from '../../../styles/colors';
-
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useTheme } from '../../../context/ThemeContext';
+import { getTopBarStyles } from '../../../styles/TopBarStyles';
 // TopBar component receives callback functions and user avatar as props
 export default function TopBar({ onMenuPress, onProfilePress, userAvatar }) {
+  const insets = useSafeAreaInsets();
+  const { colors } = useTheme();
+  const styles = useMemo(() => getTopBarStyles(colors), [colors]);
+
   return (
     // Main container for the top navigation bar
-    <View style={styles.topBar}>
+    <View style={[styles.topBar, { paddingTop: insets.top + 10 }]}>
 
       {/* Menu button (hamburger icon) */}
       <TouchableOpacity onPress={onMenuPress} style={styles.menuBtn}>
@@ -40,7 +35,7 @@ export default function TopBar({ onMenuPress, onProfilePress, userAvatar }) {
         <TextInput 
           style={styles.searchInput} 
           placeholder="Search in SUPER drive" 
-          placeholderTextColor={colors.textSecondary}
+          placeholderTextColor={colors.placeholder}
         />
       </View>
 
@@ -51,7 +46,7 @@ export default function TopBar({ onMenuPress, onProfilePress, userAvatar }) {
         {userAvatar ? (
           <Image 
             source={{ uri: userAvatar }} // Remote image source
-            style={[styles.avatar, { borderRadius: 50 }]} // Ensure it is round
+            style={styles.avatar} // Ensure it is round
           />
         ) : (
           // Fallback icon if no avatar is provided

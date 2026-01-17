@@ -29,11 +29,15 @@ export const DashboardProvider = ({ children }) => {
         return;
       }
 
-
-      let url = `${API_BASE}/api/files`;
+      let url;
       if (folderId) {
-        url += `?parentId=${folderId}`;
+        // התאמה ללוגיקה של React: קבלת תיקייה ספציפית
+        url = `${API_BASE}/api/files/${folderId}`;
+      } else {
+        // התאמה ללוגיקה של React: קבלת קבצי Root
+        url = `${API_BASE}/api/files?view=home`;
       }
+      console.log('Fetching files from:', url);
 
       const response = await fetch(url, {
         method: 'GET',
@@ -54,7 +58,14 @@ export const DashboardProvider = ({ children }) => {
       }
 
       const data = await response.json();
-      setFiles(data);
+      
+      if (folderId) {
+        // אם זו תיקייה, הקבצים נמצאים בתוך children
+        setFiles(data.children || (Array.isArray(data) ? data : []));
+      } else {
+        setFiles(Array.isArray(data) ? data : []);
+      }
+      console.log('Files loaded');
     } catch (error) {
       console.error(error);
       Alert.alert('Error', 'Could not load files');
@@ -82,10 +93,14 @@ export const DashboardProvider = ({ children }) => {
   // טעינה מחדש בכל פעם שהתיקייה משתנה
   useEffect(() => {
     fetchFiles(currentFolder?.id || currentFolder?._id);
-    fetchCurrentUser();
+    if (!currentUser) {
+      fetchCurrentUser();
+    }
   }, [currentFolder, fetchFiles]);
 
   const enterFolder = (folder) => {
+    console.log('Entering folder:', folder.name);
+    console.log('Entering folder:', folder.name);
     setPath((prev) => [...prev, folder]);
     setCurrentFolder(folder);
   };

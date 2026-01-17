@@ -11,6 +11,7 @@ export default function FileList() {
   const styles = useMemo(() => getFileListStyles(), []);
 
   const handlePress = (item) => {
+    console.log('Item pressed:', item.name, 'Type:', item.type);
     if (item.type === 'dir' || item.type === 'folder') {
       enterFolder(item);
     } else {

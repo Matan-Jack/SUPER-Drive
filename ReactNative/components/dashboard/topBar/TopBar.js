@@ -8,15 +8,16 @@ import { useDashboard } from '../../../context/DashboardContext';
 import SearchBar from './SearchBar';
 
 // TopBar component receives callback functions and user avatar as props
-export default function TopBar({ onMenuPress, onProfilePress, userAvatar, onSearchSubmit }) {
+export default function TopBar({ onMenuPress, onProfilePress, userAvatar, onSearchSubmit, topInset }) {
   const insets = useSafeAreaInsets();
   const { colors } = useTheme();
   const styles = useMemo(() => getTopBarStyles(colors), [colors]);
   const { searchFiles, openFile, enterFolder } = useDashboard();
+  const topPadding = typeof topInset === 'number' ? topInset : insets.top + 10;
 
   return (
     // Main container for the top navigation bar
-    <View style={[styles.topBar, { paddingTop: insets.top + 10, zIndex: 100 }]}>
+    <View style={[styles.topBar, { paddingTop: topPadding, zIndex: 100 }]}>
 
       {/* Menu button (hamburger icon) */}
       <TouchableOpacity onPress={onMenuPress} style={styles.menuBtn}>

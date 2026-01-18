@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { View, Text, Alert, TouchableOpacity } from 'react-native';
+import { View, Text, Alert, TouchableOpacity, Image, DeviceEventEmitter } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -32,10 +32,12 @@ import { useTheme } from '../../context/ThemeContext';
 export default function Dashboard() {
   const insets = useSafeAreaInsets();
   const router = useRouter();
-  const { colors } = useTheme();
+  const { colors, theme } = useTheme();
+  const logoLight = require('../../assets/images/logo-light.png');
+  const logoDark = require('../../assets/images/logo-dark.png');
   
   // Context Data
-  const { currentFolder, refresh, currentUser, navigateUp, enterFolder, openFile, viewType, searchFiles } = useDashboard();
+  const { currentFolder, refresh, currentUser, navigateUp, enterFolder, openFile, viewType, searchFiles, openActionMenu } = useDashboard();
 
   // Local User State (fallback if context doesn't provide it)
   const [user, setUser] = useState(null);
@@ -261,18 +263,37 @@ export default function Dashboard() {
     router.replace('/LoginPage');
   };
 
+  const handleLogoPress = () => {
+    DeviceEventEmitter.emit('resetDashboard');
+    router.replace('/(tabs)/MainPage');
+  };
+
   return (
-    <View style={[styles.container, { paddingTop: insets.top, backgroundColor: colors.background }]}>
-      
+    <View style={[styles.container, { paddingTop: 0, backgroundColor: colors.background }]}>
+      <View style={{ paddingHorizontal: 20, paddingTop: insets.top + 6, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+        <TouchableOpacity onPress={handleLogoPress} activeOpacity={0.8} style={{ marginLeft: -16 }}>
+          <View style={{ width: 140, height: 34 }}>
+            <Image
+              source={logoDark}
+              style={{ position: 'absolute', width: 140, height: 34, resizeMode: 'contain', opacity: theme === 'dark' ? 1 : 0 }}
+            />
+            <Image
+              source={logoLight}
+              style={{ position: 'absolute', width: 140, height: 34, resizeMode: 'contain', opacity: theme === 'light' ? 1 : 0 }}
+            />
+          </View>
+        </TouchableOpacity>
+        <ThemeToggle floating={false} style={{ marginTop: 0, marginRight: 0 }} />
+      </View>
+
       <TopBar 
         onMenuPress={() => setSideMenuVisible(true)}
 
         onProfilePress={() => setProfileVisible(true)}
         userAvatar={user?.image || currentUser?.image}
         onSearchSubmit={handleSearchSubmit}
+        topInset={8}
       />
-
-      <ThemeToggle floating={false} />
 
       {/* Folder Header */}
       <View style={{ paddingHorizontal: 20, paddingVertical: 10 }}>
@@ -327,6 +348,10 @@ export default function Dashboard() {
         title="Recent Files"
         files={recentFiles}
         onFilePress={handleModalFilePress}
+        onActionPress={(item) => {
+          setRecentVisible(false);
+          openActionMenu(item);
+        }}
       />
 
       <FileListModal
@@ -347,6 +372,10 @@ export default function Dashboard() {
         title="Search Results"
         files={searchResults}
         onFilePress={handleModalFilePress}
+        onActionPress={(item) => {
+          setSearchVisible(false);
+          openActionMenu(item);
+        }}
       />
 
       {/* Context-driven Modals */}

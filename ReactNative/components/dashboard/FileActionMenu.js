@@ -29,8 +29,9 @@ export default function FileActionMenu() {
   const canWrite = file
     ? Boolean((currentUserId && file.ownerId === currentUserId) || file.canWrite)
     : false;
+  const canMove = Boolean(file && currentUserId && file.ownerId === currentUserId);
   const canFavoriteOrTrash = Boolean(currentUserId);
-  const canTrash = canFavoriteOrTrash && !currentFolder?.isShared;
+  const canTrash = canFavoriteOrTrash && !(currentFolder?.isShared && file && file.ownerId !== currentUserId);
 
   // Calculate isFavorited based on favoritedBy array
   const isFavorited = file
@@ -163,7 +164,9 @@ export default function FileActionMenu() {
                     <>
                       <MenuOption icon="square.and.arrow.up" label="Share" onPress={() => handleAction('share')} />
                       <MenuOption icon="pencil.line" label="Rename" onPress={() => handleAction('rename')} />
-                      <MenuOption icon="folder" label="Move" onPress={() => handleAction('move')} />
+                      {canMove && (
+                        <MenuOption icon="folder" label="Move" onPress={() => handleAction('move')} />
+                      )}
                     </>
                   )}
                   {canTrash && (

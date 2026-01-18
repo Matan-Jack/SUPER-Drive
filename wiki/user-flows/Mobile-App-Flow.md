@@ -73,6 +73,22 @@ The operation include editing, moving, sharing, and more...
 
 <img src="../../image/ui-mobile-menu.png" alt="Screenshot of the mobile file menu." width="350">
 
+### Sharing With Others
+
+You can share your files and folders with other users.
+
+1.  Tap on the item you want to share and select **"Share"**.
+2.  In the share window, enter the username of the person you want to share with.
+3.  Choose a permission level:
+    -   **Viewer:** Lets the user see the file.
+    -   **Editor:** Lets the user see and edit the file.
+    -   **Remove:** Takes away access from a user.
+4.  Click **"Share"** to finish.
+
+<img src="../../image/ui-mobile-share.png" alt="Screenshot of the mobile file menu." width="350">
+
+The other User will see the files in his shared files
+
 ---
 
 ## 4. Using the Side Menu & Tabs

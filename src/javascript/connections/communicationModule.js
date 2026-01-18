@@ -120,9 +120,5 @@ function sendCommandAndReceiveRaw(command) {
     socket.connect(fileServerPort, fileServerIp);
   });
 }
-/*
-our function is an auxiliary model and it only exists within this file.
-No other file "sees" it, so in order for a web server to be able to use it,
-we must export it (i.e. "These are the things I agree that other files will use from me")
-*/
+
 module.exports = { sendCommandAndReceiveRaw, configure };

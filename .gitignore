@@ -1,4 +1,4 @@
-build/*
+build/
 node_modules/
 **/node_models
 .vscode/
@@ -10,3 +10,5 @@ src/test_*
 *.pdf
 src/javascript/node_modules/
 drive_data/
+mongo_data/
+local_tests/

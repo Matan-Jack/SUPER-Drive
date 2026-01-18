@@ -43,18 +43,18 @@ This method builds and runs the entire application stack (C++ Server, Node.js Se
     docker-compose build
     ```
     *This command may take several minutes, especially on the first run. Docker needs to download the base images for Node.js, C++, and Nginx, and initialize the MongoDB data volume.*
-    ![Terminal output of the docker-compose build command](./image/terminal-docker-build-all.png)
+    ![Terminal output of the docker-compose build command../../image/terminal-docker-build-all.png)
 
 2.  **Start all services:**
     ```bash
     docker-compose up
     ```
     *You will see logs from all the running services in your terminal.*
-    ![Terminal output of the docker-compose up command](./image/terminal-docker-up-all.png)
+    ![Terminal output of the docker-compose up command../../image/terminal-docker-up-all.png)
 
 3.  **Access the application:**
     Open your web browser and navigate to: **http://localhost:8081**
-    ![Screenshot of the web application running in a browser](./image/ui-web-welcome-page.png)
+    ![Screenshot of the web application running in a browser../../image/ui-web-welcome-page.png)
 
 ---
 
@@ -68,7 +68,7 @@ This method runs the backend services (C++, Node.js, MongoDB) in Docker, but lea
     docker-compose up -d web-server server
     ```
     *The `-d` flag runs the containers in detached mode. After running this, it's important to wait a moment for the backend to be ready. You can check the logs with `docker-compose logs -f web-server` and wait for a message indicating a successful connection to the MongoDB service before proceeding.*
-    ![Terminal output for starting backend services with docker-compose](./image/terminal-docker-up-backend.png)
+    ![Terminal output for starting backend services with docker-compose../../image/terminal-docker-up-backend.png)
 
 2.  **Navigate to the React directory:**
     ```bash
@@ -84,7 +84,7 @@ This method runs the backend services (C++, Node.js, MongoDB) in Docker, but lea
     npm start
     ```
     *The application will automatically open in your browser. Since the backend is using port 3000, the development server will likely ask if you want to run the app on another port. Type `y` and press Enter to use the next available port (usually 3001).*
-    ![Terminal output for npm start showing the local address](./image/terminal-npm-start-react.png)
+    ![Terminal output for npm start showing the local address../../image/terminal-npm-start-react.png)
 
 5.  **Access the application:**
     The app will be available at **http://localhost:3001**.
@@ -129,10 +129,10 @@ The mobile client runs directly on your machine (or a connected device) and conn
     npx expo start
     ```
     *This will open the Metro Bundler in your browser. You can then scan the QR code with the Expo Go app on your mobile device to run the application.*
-    ![Screenshot of the Expo Metro Bundler running in the terminal with the QR code](./image/terminal-expo-start.png)
+    ![Screenshot of the Expo Metro Bundler running in the terminal with the QR code../../image/terminal-expo-start.png)
 
     Then you can export the app to your favorite device. press 'a' to export it to your android emulator or 'w' to export it to ypur web browser. You can also scan the barcode and use expo applications to see it on your mobile device. You can export it in any way you like.
 
     You will see the Welcome screen of the up after it will finish to build the app on your device.
 
-    ![Screenshot of the mobile application running in mobile](./image/ui-mobile-welcome-page.png)
+    ![Screenshot of the mobile application running in mobile../../image/ui-mobile-welcome-page.png)

@@ -55,7 +55,7 @@ docker run --name mongo-manual --network drive-net -d mongo
 # Start C++ Server Container (from cpp-server-setup.md)
 docker run --name cpp-server-manual --network drive-net -d drive-cpp-server
 ```
-![Terminal output showing docker network create and docker run commands](./image/terminal-docker-run-deps-js.png)
+![Terminal output showing docker network create and docker run commands](../../image/terminal-docker-run-deps-js.png)
 
 ### Step 3: Build the Node.js Server Image
 
@@ -77,7 +77,7 @@ docker run -p 3000:3000 \
 ```
 *Note: The `-v` command mounts your local `.env` file directly into the container. The `MDB_CONN` in this file should point to the mongo container: `mongodb://mongo-manual:27017/drive`.*
 
-![Terminal output of the docker run command for the JS server](./image/terminal-docker-run-js.png)
+![Terminal output of the docker run command for the JS server](../../image/terminal-docker-run-js.png)
 
 ---
 
@@ -99,7 +99,7 @@ Navigate to the `src/javascript` directory and run `npm install`.
 cd src/javascript
 npm install
 ```
-![Terminal output of npm install for the JS server](./image/terminal-npm-install-js.png)
+![Terminal output of npm install for the JS server](../../image/terminal-npm-install-js.png)
 
 ### Step 3: Run the Server
 
@@ -109,7 +109,7 @@ From the `src/javascript` directory, run the `server.js` file with the required 
 node server.js 3000 8080 127.0.0.1
 ```
 *The server is now running and listening on port 3000. It will connect to the C++ server at `127.0.0.1:8080` and the MongoDB instance specified in your `.env` file.*
-![Terminal output of running the Node.js server locally](./image/terminal-run-js-local.png)
+![Terminal output of running the Node.js server locally](../../image/terminal-run-js-local.png)
 
 ---
 

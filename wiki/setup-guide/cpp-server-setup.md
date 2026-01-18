@@ -15,7 +15,7 @@ Build the image using the `Dockerfile.program`. We will tag it as `drive-cpp-ser
 ```bash
 docker build -t drive-cpp-server -f Dockerfile.program .
 ```
-![Terminal output of the docker build command for the C++ server](./image/terminal-docker-build-cpp.png)
+![Terminal output of the docker build command for the C++ server](../../image/terminal-docker-build-cpp.png)
 
 ### Step 2: Run the Docker Container
 
@@ -27,7 +27,7 @@ Run the image you just built. This command does two important things:
 docker run -p 8080:8080 -v ./drive_data:/app/data --name drive-server-manual drive-cpp-server
 ```
 *The server is now running and listening on port 8080.*
-![Terminal output of the docker run command for the C++ server](./image/terminal-docker-run-cpp.png)
+![Terminal output of the docker run command for the C++ server](../../image/terminal-docker-run-cpp.png)
 
 ---
 
@@ -46,7 +46,7 @@ Navigate to the project's root directory and run the following command. This wil
 ```bash
 g++ -std=c++17 -Isrc/cpp -pthread -o DriveServer src/cpp/*.cpp
 ```
-![Terminal output of the g++ compilation command](./image/terminal-gpp-compile.png)
+![Terminal output of the g++ compilation command](../../image/terminal-gpp-compile.png)
 
 ### Step 3: Run the Server
 
@@ -66,7 +66,7 @@ mkdir %DRIVE%
 .\DriveServer.exe 8080
 ```
 *The server is now running, listening on port 8080, and will store all its data in the `drive_data` directory.*
-![Terminal output of running the compiled C++ server locally](./image/terminal-run-cpp-local.png)
+![Terminal output of running the compiled C++ server locally](../../image/terminal-run-cpp-local.png)
 
 ---
 

@@ -14,7 +14,7 @@ First, you'll need to create an account to get started.
 2.  Fill out the form with your details, including a username, password, display name, and a profile picture. You can choose a picture from your gallery or take a new one with your camera.
 3.  Tap **"Register"**. After a success animation, you will be taken to the login screen.
 
-![Screenshot of the mobile registration form.](../../image/ui-mobile-register-form.png)
+![Screenshot of the mobile registration form.](../../image/ui-mobile-register.png)
 
 ### Signing In
 
@@ -64,58 +64,18 @@ Here’s how to perform common actions on the go.
 
 ![Screenshot of the expanded FAB menu for creating items.](../../image/ui-mobile-fab-menu.png)
 
-### How to View and Edit Files
+### How to View and And operate actions on files
 
 -   **To view a file:** Tap on it. A full-screen viewer will open, displaying the file's contents.
--   **To edit a text file:** While viewing it, tap the **"Edit"** button. You can now change the file's content.
+-   **To operate on a file:** Tap on the three dots in the side and menu will open
 
-![Screenshot of the mobile file editor.](../../image/ui-mobile-file-editor.png)
+The operation include editing, moving, sharing, and more...
 
-### How to Rename and Move
-
--   **To access actions:** Tap the three-dots icon next to any file or folder.
--   **To rename:** From the action menu, select **"Rename"**. A popup will appear where you can enter the new name.
--   **To move:** From the action menu, select **"Move"**. A folder picker will open, allowing you to choose a new location for the item.
-
-![Screenshot of the file action menu and the move modal.](../../image/ui-mobile-move-file-modal.png)
+![Screenshot of the mobile file menu.](../../image/ui-mobile-menu.png)
 
 ---
 
-## 4. Sharing with Others
-
-You can share files and folders directly from your phone.
-
-1.  Tap the three-dots icon on the item you want to share and select **"Share"**.
-2.  In the share window, enter the username of the person you're sharing with.
-3.  Choose a permission level: **Viewer** (can see) or **Editor** (can see and edit).
-4.  You can also choose **Remove** to revoke access for a user.
-5.  Tap **"Share"** to confirm.
-
-![Screenshot of the mobile share window.](../../image/ui-mobile-share-modal.png)
-
----
-
-## 5. Special Features
-
-Use these features to keep your drive organized.
-
-### Favorites
-
--   **To add a favorite:** Tap the three-dots icon on an item and select **"Favorite"**.
--   **To see your favorites:** Tap the **"Favorites"** icon in the bottom tab bar.
-
-![Screenshot of the 'Favorite' option in the action menu.](../../image/ui-mobile-favorite-action.png)
-
-### Trash
-
--   **To trash an item:** Tap the three-dots icon and select **"Move to Trash"**.
--   **To manage trash:** Open the **Side Menu** and select **"Trash"**. Here you can **Restore** items or **Delete** them forever.
-
-![Screenshot of the 'Move to Trash' option.](../../image/ui-mobile-trash-action.png)
-
----
-
-## 6. Using the Side Menu & Tabs
+## 4. Using the Side Menu & Tabs
 
 Your files are sorted into several views for quick access.
 
@@ -132,6 +92,8 @@ Your files are sorted into several views for quick access.
 
 Open the **Side Menu** from the Top Bar to access additional views.
 
+![Screenshot of the mobile side menu.](../../image/ui-mobile-side-menu.png)
+
 -   **Recent:** Shows files you've recently opened.
     ![Screenshot of the 'Recent' view modal.](../../image/ui-mobile-view-recent.png)
 -   **Trash:** Shows your deleted items. You can also **"Empty Trash"** here to permanently delete everything.
@@ -139,7 +101,7 @@ Open the **Side Menu** from the Top Bar to access additional views.
 
 ---
 
-## 7. Searching Your Drive
+## 5. Searching Your Drive
 
 You can easily find any file or folder.
 

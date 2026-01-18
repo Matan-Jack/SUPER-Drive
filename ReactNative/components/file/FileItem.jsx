@@ -1,36 +1,43 @@
 import React, { useMemo, useState, useEffect } from 'react';
 import { TouchableOpacity, View, Text, Image } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { IconSymbol } from '@/components/ui/icon-symbol';
+import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '@/context/ThemeContext';
+import { useDashboard } from '../../context/DashboardContext';
 import { getFileItemStyles } from '../../styles/FileItemStyles';
-import { API_BASE } from '../../config/api';
+import { API_BASE } from '../../config/api.js';
 
-export function FileItem({ id, name, type, onPress, onActionPress }) {
+export function FileItem({ id, name, type, favorited, favoritedBy, onPress, onActionPress }) {
   const { colors } = useTheme();
+  const { currentUser } = useDashboard();
   const styles = useMemo(() => getFileItemStyles(colors), [colors]);
   const [imageUrl, setImageUrl] = useState(null);
   const [imageLoadError, setImageLoadError] = useState(false);
 
-  // זיהוי סוג הקובץ
   const isFolder = type === 'folder' || type === 'dir';
   const isImage = type === 'image' || (name && /\.(jpg|jpeg|png|gif|webp|bmp|heic)$/i.test(name));
 
-  let iconName = 'doc.fill';
+  let iconName = 'document';
   let typeLabel = 'File';
   let iconColor = colors.textSecondary;
 
   if (isFolder) {
-    iconName = 'folder.fill';
+    iconName = 'folder';
     typeLabel = 'Folder';
     iconColor = colors.primary;
   } else if (isImage) {
-    iconName = 'photo.fill';
+    iconName = 'image';
     typeLabel = 'Image';
     iconColor = colors.primary;
   }
 
-  // טעינת תמונה אם הקובץ הוא מסוג תמונה
+  const isFavorited = useMemo(() => {
+    if (favoritedBy && currentUser && Array.isArray(favoritedBy)) {
+      return favoritedBy.includes(currentUser.id);
+    }
+    return Boolean(favorited);
+  }, [favoritedBy, currentUser, favorited]);
+
   useEffect(() => {
     setImageUrl(null);
     setImageLoadError(false);
@@ -78,20 +85,25 @@ export function FileItem({ id, name, type, onPress, onActionPress }) {
           onError={() => setImageLoadError(true)}
         />
       ) : (
-        <IconSymbol
+        <Ionicons
           size={40}
           name={iconName}
           color={iconColor}
         />
       )}
       <View style={styles.textContainer}>
-        <Text style={[styles.fileName, { color: colors.textTitle }]}>{name}</Text>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+          <Text style={[styles.fileName, { color: colors.textTitle }]}>{name}</Text>
+          {isFavorited && (
+            <Ionicons size={14} name="star" color={colors.primary} />
+          )}
+        </View>
         <Text style={[styles.fileType, { color: colors.textSecondary }]}>
           {typeLabel}
         </Text>
       </View>
       <TouchableOpacity onPress={onActionPress} style={styles.actionButton}>
-        <IconSymbol size={20} name="ellipsis" color={colors.textSecondary} />
+        <Ionicons size={20} name="ellipsis-horizontal" color={colors.textSecondary} />
       </TouchableOpacity>
     </TouchableOpacity>
   );

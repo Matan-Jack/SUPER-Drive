@@ -1,10 +1,10 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { Modal, View, Text, TouchableOpacity, FlatList, Alert, ActivityIndicator } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { Ionicons } from '@expo/vector-icons';
 import { useDashboard } from '../../context/DashboardContext';
 import { useTheme } from '../../context/ThemeContext';
 import { API_BASE } from '@/config/api';
-import { IconSymbol } from '../ui/icon-symbol';
 import { getMoveFileModalStyles } from '../../styles/MoveFileModalStyles';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -19,7 +19,6 @@ export default function MoveFileModal() {
   const [loading, setLoading] = useState(false);
   const [path, setPath] = useState([]);
   const [selectedFolderId, setSelectedFolderId] = useState(null);
-
 
   useEffect(() => {
     if (movingFile) {
@@ -45,8 +44,7 @@ export default function MoveFileModal() {
       
       if (res.ok) {
         const data = await res.json();
-        // Filter only folders and exclude the file being moved (if it's a folder)
-        
+
         if (Array.isArray(data)) {
           const movingId = String(movingFile.id || movingFile._id);
           const folderList = data.filter(f => {
@@ -118,7 +116,7 @@ export default function MoveFileModal() {
            <View style={styles.breadcrumbs}>
               {path.length > 0 && (
                  <TouchableOpacity onPress={goUp} style={styles.backButton}>
-                    <IconSymbol name="chevron.left" size={24} color={colors.textTitle} />
+                    <Ionicons name="chevron-back" size={24} color={colors.textTitle} />
                     <Text style={{color: colors.textTitle}}>Back</Text>
                  </TouchableOpacity>
               )}
@@ -131,7 +129,6 @@ export default function MoveFileModal() {
               <FlatList
                  data={folders}
                  keyExtractor={item => item.id || item._id}
-            
                     renderItem={({item}) => {
                     const itemId = item.id || item._id;
                     const isSelected = itemId === selectedFolderId;
@@ -146,7 +143,7 @@ export default function MoveFileModal() {
                             }
                         }}
                     >
-                       <IconSymbol name={isSelected ? "folder.fill" : "folder"} size={30} color={colors.primary} />
+                       <Ionicons name={isSelected ? "folder" : "folder-outline"} size={30} color={colors.primary} />
                        <Text style={[styles.folderName, isSelected && styles.selectedFolderText]}>{item.name}</Text>
                     </TouchableOpacity>
                  )}}

@@ -29,15 +29,19 @@ export default function ProfileModal({ visible, onClose, user, onLogout }) {
           {/* Profile Image */}
           <View style={styles.avatarContainer}>
             {user?.image ? (
-              <Image source={{ uri: user.image }} style={styles.avatar} />
+              <Image 
+                source={{ uri: user.image }} 
+                style={styles.avatar} 
+                onError={(e) => console.log("ProfileModal Avatar Error:", e.nativeEvent.error)}
+              />
             ) : (
               <Ionicons name="person-circle" size={100} color={colors.textSecondary} />
             )}
           </View>
 
           {/* User Info */}
-          <Text style={styles.name}>{user?.name || 'User Name'}</Text>
-          <Text style={styles.username}>{user?.username || 'username'}</Text>
+          <Text style={styles.name}>{user?.name}</Text>
+          <Text style={styles.username}>{user?.username}</Text>
 
           {/* Logout Button */}
           <TouchableOpacity style={styles.logoutBtn} onPress={onLogout}>

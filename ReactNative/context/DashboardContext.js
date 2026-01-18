@@ -8,7 +8,7 @@ const DashboardContext = createContext(null);
 
 export const useDashboard = () => useContext(DashboardContext);
 
-export const DashboardProvider = ({ children }) => {
+export const DashboardProvider = ({ children, initialUser, viewType = 'home' }) => {
   const [files, setFiles] = useState([]);
   const [loading, setLoading] = useState(true);
   const [currentFolder, setCurrentFolder] = useState(null); 
@@ -16,14 +16,14 @@ export const DashboardProvider = ({ children }) => {
   const [selectedFile, setSelectedFile] = useState(null);
   const [isFileLoading, setIsFileLoading] = useState(false);
   const [actionFile, setActionFile] = useState(null); 
-  const [currentUser, setCurrentUser] = useState(null);
+  const [currentUser, setCurrentUser] = useState(initialUser || null);
   const [renamingFile, setRenamingFile] = useState(null);
   const [movingFile, setMovingFile ] = useState(null);
 
   const router = useRouter();
 
-  const fetchFiles = useCallback(async (folderId = null) => {
-    setLoading(true);
+  const fetchFiles = useCallback(async (folderId = null, showLoader = true) => {
+    if (showLoader) setLoading(true);
     try {
       const token = await AsyncStorage.getItem('token');
       if (!token) {
@@ -35,7 +35,7 @@ export const DashboardProvider = ({ children }) => {
       if (folderId) {
         url = `${API_BASE}/api/files/${folderId}`;
       } else {
-        url = `${API_BASE}/api/files?view=home`;
+        url = `${API_BASE}/api/files?view=${viewType}`;
       }
       console.log('Fetching files from:', url);
 
@@ -59,28 +59,34 @@ export const DashboardProvider = ({ children }) => {
 
       const data = await response.json();
       
+      let fetchedFiles = [];
       if (folderId) {
-        setFiles(data.children || (Array.isArray(data) ? data : []));
+        fetchedFiles = data.children || (Array.isArray(data) ? data : []);
       } else {
-        setFiles(Array.isArray(data) ? data : []);
+        fetchedFiles = Array.isArray(data) ? data : [];
       }
+      // Filter out trashed or deleted files so they don't appear in Home, Shared, or Starred views
+      setFiles(fetchedFiles.filter(f => !f.trashed && !f.isDeleted));
       console.log('Files loaded');
     } catch (error) {
       console.error(error);
       Alert.alert('Error', 'Could not load files');
     } finally {
-      setLoading(false);
+      if (showLoader) setLoading(false);
     }
-  }, [router]);
+  }, [router, viewType]);
 
   const fetchCurrentUser = useCallback(async () => {
     try {
       const token = await AsyncStorage.getItem('token');
       if (!token) return;
+      // Use jwt-decode to get userId directly from token (more reliable)
+
       const decoded = jwtDecode(token);
       const response = await fetch(`${API_BASE}/api/users/${decoded.userId}`, {
         headers: { Authorization: `Bearer ${token}` }
       });
+
       if (response.ok) {
         const userdata = await response.json();
         setCurrentUser(userdata);
@@ -90,6 +96,7 @@ export const DashboardProvider = ({ children }) => {
     }
   }, []);
 
+  // Reload whenever the folder changes
   useEffect(() => {
     const subscription = DeviceEventEmitter.addListener('resetDashboard', () => {
       setCurrentFolder(null);
@@ -106,8 +113,10 @@ export const DashboardProvider = ({ children }) => {
   }, [currentFolder, fetchFiles]);
 
   const enterFolder = (folder) => {
-    setPath((prev) => [...prev, folder]);
-    setCurrentFolder(folder);
+    const isShared = viewType === 'shared' || currentFolder?.isShared || folder?.isShared || folder?.isExplicitlyShared;
+    const nextFolder = isShared ? { ...folder, isShared: true } : folder;
+    setPath((prev) => [...prev, nextFolder]);
+    setCurrentFolder(nextFolder);
   };
 
   const navigateUp = () => {
@@ -118,13 +127,13 @@ export const DashboardProvider = ({ children }) => {
     setCurrentFolder(newPath.length > 0 ? newPath[newPath.length - 1] : null);
   };
 
-  const refresh = () => {
-    fetchFiles(currentFolder?.id || currentFolder?._id);
+  const refresh = (showLoader = true) => {
+    fetchFiles(currentFolder?.id || currentFolder?._id, showLoader);
   };
 
   const openFile = async (file) => {
     setIsFileLoading(true);
-    setSelectedFile(file);
+    setSelectedFile(null);
 
     try {
       const token = await AsyncStorage.getItem('token');
@@ -137,8 +146,14 @@ export const DashboardProvider = ({ children }) => {
 
       if (response.ok) {
         const data = await response.json();
-        // Merge with existing data to preserve properties like 'type' if missing in detail response
-        setSelectedFile(prev => ({ ...prev, ...data }));
+        if (data && data.metadata) {
+          setSelectedFile({
+            ...data.metadata,
+            content: data.content
+          });
+        } else {
+          setSelectedFile({ ...file, ...data });
+        }
       } else {
         Alert.alert('Error', 'Failed to open file');
         setSelectedFile(null);
@@ -175,30 +190,102 @@ export const DashboardProvider = ({ children }) => {
   };
 
   const renameFile = async (fileId, newName) => {
-    const token = await AsyncStorage.getItem('token');
-    return fetch(`${API_BASE}/api/files/${fileId}`, {
-      method: 'PATCH',
-      headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ name: newName }),
-    });
+    // Optimistic update
+    setFiles(prev => prev.map(f => {
+      const currentId = String(f.id || f._id);
+      const targetId = String(fileId);
+      if (currentId === targetId) return { ...f, name: newName };
+      return f;
+    }));
+
+    try {
+      const token = await AsyncStorage.getItem('token');
+      const response = await fetch(`${API_BASE}/api/files/${fileId}`, {
+        method: 'PATCH',
+        headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name: newName }),
+      });
+      if (!response.ok) refresh(); // Revert on error
+      return response;
+    } catch (error) {
+      refresh();
+      throw error;
+    }
   };
 
-  const toggleFavorite = async (fileId, status) => {
-    const token = await AsyncStorage.getItem('token');
-    return fetch(`${API_BASE}/api/files/${fileId}`, {
-      method: 'PATCH',
-      headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ favorited: status }),
+  const toggleFavorite = async (fileId) => {
+    const file = files.find(f => String(f.id || f._id) === String(fileId));
+    if (!file) return;
+
+    const currentUserId = currentUser?.id || currentUser?.userId || currentUser?._id;
+    if (!currentUserId) return;
+
+    const isFavorited = file.favoritedBy && file.favoritedBy.includes(currentUserId);
+    const newStatus = !isFavorited;
+    console.log(`Toggling favorite for ${fileId}. New status: ${newStatus}`);
+    
+    // Optimistic update - Combined logic
+    setFiles(prev => {
+      // If we are in the favorites view and unfavoriting, remove it immediately
+      if (viewType === 'favorite' && !newStatus) {
+        return prev.filter(f => String(f.id || f._id) !== String(fileId));
+      }
+      
+      // Otherwise, update the status in the list
+      return prev.map(f => {
+        const currentId = String(f.id || f._id);
+        const targetId = String(fileId);
+        if (currentId === targetId) {
+          let newFavoritedBy = f.favoritedBy ? [...f.favoritedBy] : [];
+          if (newStatus) {
+            if (!newFavoritedBy.includes(currentUserId)) newFavoritedBy.push(currentUserId);
+          } else {
+            newFavoritedBy = newFavoritedBy.filter(id => id !== currentUserId);
+          }
+          return { ...f, favoritedBy: newFavoritedBy, favorited: newStatus };
+        }
+        return f;
+      });
     });
+
+    try {
+      const token = await AsyncStorage.getItem('token');
+      const response = await fetch(`${API_BASE}/api/files/${fileId}`, {
+        method: 'PATCH',
+        headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ favorited: newStatus }),
+      });
+      
+      if (!response.ok) {
+        console.error("Server returned error for toggleFavorite");
+        refresh(); // Revert on error
+      }
+      return response;
+    } catch (error) {
+      console.error("Network error in toggleFavorite", error);
+      refresh();
+      throw error;
+    }
   };
 
   const moveToTrash = async (fileId) => {
-    const token = await AsyncStorage.getItem('token');
-    return fetch(`${API_BASE}/api/files/${fileId}`, {
-      method: 'PATCH',
-      headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ trashed: true }),
-    });
+    // Optimistic update: remove from list immediately
+    setFiles(prev => prev.filter(f => String(f.id || f._id) !== String(fileId)));
+
+    try {
+      const token = await AsyncStorage.getItem('token');
+      const response = await fetch(`${API_BASE}/api/files/${fileId}`, {
+        method: 'PATCH',
+        headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ trashed: true }),
+      });
+
+      if (!response.ok) refresh(); // Revert on error
+      return response;
+    } catch (error) {
+      refresh();
+      throw error;
+    }
   };
 
   const moveFile = async (fileId, destinationId) => {
@@ -217,6 +304,87 @@ export const DashboardProvider = ({ children }) => {
       headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' },
       body: JSON.stringify(payload),
     });
+  };
+
+  const resolveUserIdByUsername = async (username) => {
+    const token = await AsyncStorage.getItem('token');
+    if (!token) throw new Error('Unauthorized');
+
+    const userRes = await fetch(`${API_BASE}/api/users/username/${encodeURIComponent(username)}`, {
+      headers: { Authorization: `Bearer ${token}` }
+    });
+    if (!userRes.ok) {
+      const errorData = await userRes.json().catch(() => ({}));
+      throw new Error(errorData.error || 'User not found');
+    }
+    const { id: pId } = await userRes.json();
+    return pId;
+  };
+
+  const shareFile = async (fileId, username, permissions) => {
+    const token = await AsyncStorage.getItem('token');
+    if (!token) throw new Error('Unauthorized');
+
+    const pId = await resolveUserIdByUsername(username);
+    const payload = { pId, permissions };
+
+    const res = await fetch(`${API_BASE}/api/files/${fileId}/permissions`, {
+      method: 'POST',
+      headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+
+    if (res.ok) return res;
+
+    const errorData = await res.json().catch(() => ({}));
+    if (res.status === 400 && errorData.error && errorData.error.includes('already exists')) {
+      const patchRes = await fetch(`${API_BASE}/api/files/${fileId}/permissions/${pId}`, {
+        method: 'PATCH',
+        headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ permissions }),
+      });
+      if (!patchRes.ok) {
+        const patchError = await patchRes.json().catch(() => ({}));
+        throw new Error(patchError.error || 'Failed to update permissions');
+      }
+      return patchRes;
+    }
+
+    throw new Error(errorData.error || 'Failed to share file');
+  };
+
+  const removeShare = async (fileId, username) => {
+    const token = await AsyncStorage.getItem('token');
+    if (!token) throw new Error('Unauthorized');
+
+    const pId = await resolveUserIdByUsername(username);
+    const res = await fetch(`${API_BASE}/api/files/${fileId}/permissions/${pId}`, {
+      method: 'DELETE',
+      headers: { 'Authorization': `Bearer ${token}` }
+    });
+
+    if (!res.ok) {
+      const errorData = await res.json().catch(() => ({}));
+      throw new Error(errorData.error || 'Failed to remove permissions');
+    }
+    return res;
+  };
+
+  const searchFiles = async (query) => {
+    const token = await AsyncStorage.getItem('token');
+    if (!token) return [];
+    try {
+      const response = await fetch(`${API_BASE}/api/search/${encodeURIComponent(query)}`, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      if (response.ok) {
+        return await response.json();
+      }
+      return [];
+    } catch (e) {
+      console.error(e);
+      return [];
+    }
   };
 
   return (
@@ -245,7 +413,11 @@ export const DashboardProvider = ({ children }) => {
       createFile, 
       moveFile,
       movingFile,
-      setMovingFile
+      setMovingFile,
+      shareFile,
+      removeShare,
+      searchFiles,
+      viewType
     }}>
       {children}
     </DashboardContext.Provider>

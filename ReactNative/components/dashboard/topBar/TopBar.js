@@ -1,19 +1,23 @@
 import React, { useMemo } from 'react';
-import { View, TextInput, TouchableOpacity, Image } from 'react-native';
+import { View, TouchableOpacity, Image } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '../../../context/ThemeContext';
 import { getTopBarStyles } from '../../../styles/TopBarStyles';
+import { useDashboard } from '../../../context/DashboardContext';
+import SearchBar from './SearchBar';
 
 // TopBar component receives callback functions and user avatar as props
-export default function TopBar({ onMenuPress, onProfilePress, userAvatar }) {
+export default function TopBar({ onMenuPress, onProfilePress, userAvatar, onSearchSubmit, topInset }) {
   const insets = useSafeAreaInsets();
   const { colors } = useTheme();
   const styles = useMemo(() => getTopBarStyles(colors), [colors]);
+  const { searchFiles, openFile, enterFolder } = useDashboard();
+  const topPadding = typeof topInset === 'number' ? topInset : insets.top + 10;
 
   return (
     // Main container for the top navigation bar
-    <View style={[styles.topBar, { paddingTop: insets.top + 10 }]}>
+    <View style={[styles.topBar, { paddingTop: topPadding, zIndex: 100 }]}>
 
       {/* Menu button (hamburger icon) */}
       <TouchableOpacity onPress={onMenuPress} style={styles.menuBtn}>
@@ -24,21 +28,14 @@ export default function TopBar({ onMenuPress, onProfilePress, userAvatar }) {
         />
       </TouchableOpacity>
       
-      {/* Search input container */}
-      <View style={styles.searchContainer}>
-        <Ionicons 
-          name="search" 
-          size={20} 
-          color={colors.textSecondary} // Secondary (muted) color
-        />
-
-        {/* Search text input */}
-        <TextInput 
-          style={styles.searchInput} 
-          placeholder="Search in SUPER drive" 
-          placeholderTextColor={colors.placeholder}
-        />
-      </View>
+      {/* Search input */}
+      <SearchBar
+        searchFiles={searchFiles}
+        onSelectResult={(item) => {
+          item.type === 'dir' || item.type === 'folder' ? enterFolder(item) : openFile(item);
+        }}
+        onSubmitQuery={onSearchSubmit}
+      />
 
       {/* Profile / avatar button */}
       <TouchableOpacity onPress={onProfilePress} style={styles.avatarBtn}>
@@ -48,6 +45,7 @@ export default function TopBar({ onMenuPress, onProfilePress, userAvatar }) {
           <Image 
             source={{ uri: userAvatar }} // Remote image source
             style={styles.avatar} // Ensure it is round
+            onError={(e) => console.log("TopBar Avatar Error:", e.nativeEvent.error)}
           />
         ) : (
           // Fallback icon if no avatar is provided

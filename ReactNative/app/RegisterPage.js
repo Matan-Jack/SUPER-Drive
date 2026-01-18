@@ -130,25 +130,7 @@ export default function RegisterPage() {
   // Handlers
   // ===========================
   
-  const pickImage = async () => {
-    setImageErr("");
-    setServerErr("");
-
-    // Request permissions
-    const permissionResult = await ImagePicker.requestMediaLibraryPermissionsAsync();
-    if (permissionResult.granted === false) {
-      Alert.alert("Permission Required", "You need to allow access to photos to upload an avatar.");
-      return;
-    }
-
-    const result = await ImagePicker.launchImageLibraryAsync({
-      mediaTypes: 'images',
-      allowsEditing: true,
-      aspect: [1, 1], // Avatar usually square
-      quality: 0.5,   // Compress to avoid hitting 2MB limit
-      base64: true,   // We need the base64 for the backend
-    });
-
+  const processImageResult = (result) => {
     if (!result.canceled && result.assets && result.assets.length > 0) {
       const asset = result.assets[0];
       
@@ -173,6 +155,55 @@ export default function RegisterPage() {
       const uriParts = asset.uri.split('/');
       setImageFileName(uriParts[uriParts.length - 1]);
     }
+  };
+const openCamera = async () => {
+    const permissionResult = await ImagePicker.requestCameraPermissionsAsync();
+    if (permissionResult.granted === false) {
+      Alert.alert("Permission Required", "You need to allow access to the camera to take a photo.");
+      return;
+    }
+
+    const result = await ImagePicker.launchCameraAsync({
+      allowsEditing: true,
+      aspect: [1, 1],
+      quality: 0.5,
+      base64: true,
+    });
+
+    processImageResult(result);
+  };
+
+  const openGallery = async () => {
+    const permissionResult = await ImagePicker.requestMediaLibraryPermissionsAsync();
+    if (permissionResult.granted === false) {
+      Alert.alert("Permission Required", "You need to allow access to photos to upload an avatar.");
+      return;
+    }
+
+    const result = await ImagePicker.launchImageLibraryAsync({
+      mediaTypes: ImagePicker.MediaTypeOptions.Images,
+      allowsEditing: true,
+      aspect: [1, 1],
+      quality: 0.5,
+      base64: true,
+    });
+
+    processImageResult(result);
+  };
+
+  const pickImage = () => {
+    setImageErr("");
+    setServerErr("");
+
+    Alert.alert(
+      "Select Image",
+      "Choose source",
+      [
+        { text: "Camera", onPress: openCamera },
+        { text: "Gallery", onPress: openGallery },
+        { text: "Cancel", style: "cancel" }
+      ]
+    );
   };
 
   const onSubmit = async () => {

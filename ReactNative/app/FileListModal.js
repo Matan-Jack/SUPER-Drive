@@ -40,7 +40,7 @@ export default function FileListModal({
               { text: "Cancel", style: "cancel" }
             ]
           );
-        } else if (onActionPress) {
+        } else if (onActionPress && !item.isDeleted) {
           onActionPress(item);
         }
       }}

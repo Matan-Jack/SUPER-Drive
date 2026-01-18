@@ -109,7 +109,39 @@ export default function Dashboard() {
       
       // Recent: Show all history (even if deleted/inaccessible), as requested.
       if (type === 'recent') {
-        setRecentFiles(Array.isArray(data) ? data : []);
+        const recentList = Array.isArray(data) ? data : [];
+        const cacheKey = 'recent_cache';
+        const cachedRaw = await AsyncStorage.getItem(cacheKey);
+        const cached = cachedRaw ? JSON.parse(cachedRaw) : [];
+        const cachedMap = new Map(
+          cached.map((item) => [String(item.id || item._id), item])
+        );
+        const fetchedIds = new Set(
+          recentList.map((item) => String(item.id || item._id))
+        );
+
+        const merged = [...recentList];
+        cachedMap.forEach((item, id) => {
+          if (!fetchedIds.has(id)) {
+            merged.push({
+              ...item,
+              id,
+              isDeleted: true,
+              name: item.name || 'Deleted item',
+              type: item.type || 'file'
+            });
+          }
+        });
+
+        const cacheToSave = merged.map((item) => ({
+          id: String(item.id || item._id),
+          name: item.name || 'Deleted item',
+          type: item.type || 'file',
+          isDeleted: Boolean(item.isDeleted)
+        }));
+
+        await AsyncStorage.setItem(cacheKey, JSON.stringify(cacheToSave));
+        setRecentFiles(merged);
       }
       
       // Trash: Show only items currently in trash (backend handles logic).

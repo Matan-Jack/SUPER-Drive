@@ -5,7 +5,7 @@ import { IconSymbol } from '@/components/ui/icon-symbol';
 import { useTheme } from '@/context/ThemeContext';
 import { useDashboard } from '../../context/DashboardContext';
 import { getFileItemStyles } from '../../styles/FileItemStyles';
-import { API_BASE } from '../../config/api';
+import { API_BASE } from '../../config/api.js';
 
 export function FileItem({ id, name, type, favorited, favoritedBy, onPress, onActionPress }) {
   const { colors } = useTheme();

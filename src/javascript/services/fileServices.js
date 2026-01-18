@@ -341,4 +341,5 @@ module.exports = {
   setTrashed,
   searchPattern,
   parseFileToJson,
+  _findAllDescendantIds,
 };

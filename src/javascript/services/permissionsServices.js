@@ -1,6 +1,7 @@
 const userServices = require('./userServices');
 const File = require('../models/File');
 const mongoose = require('mongoose');
+const fileServices = require('./fileServices');
 
 /**
  * Retrieves the permissions map for a given file.
@@ -38,18 +39,58 @@ async function setPermissions(fileId, userId, newPermissions) {
 }
 
 /**
- * Deletes a user's permissions from a file and cleans up their related lists. (Two-Way Sync)
+ * After a user's permission is revoked from a directory, this function scans the
+ * directory's descendants. It finds any files the user has favorited and removes
+ * the favorite link if the user's access was only through inheritance.
+ * @private
+ */
+async function _cleanupDanglingFavorites(directoryId, userId) {
+    const [descendantIds, user] = await Promise.all([
+        fileServices._findAllDescendantIds(directoryId),
+        userServices.getFullUser(userId)
+    ]);
+
+    if (!descendantIds.length || !user.favorites.length) return;
+
+    const userFavoriteIds = new Set(user.favorites.map(id => id.toString()));
+
+    const cleanupPromises = descendantIds
+        .filter(descId => userFavoriteIds.has(descId.toString())) // Find which descendants are favorited
+        .map(async (favId) => { // Map them to a cleanup promise
+            const stillHasAccess = await checkPermissions(favId, userId, 'read');
+            if (!stillHasAccess) {
+                // If access is gone, remove the favorite link
+                await userServices.removeFavorite(userId, favId);
+            }
+        });
+
+    await Promise.all(cleanupPromises);
+}
+
+
+/**
+ * Deletes a user's permissions from a file. If the file is a directory, this function
+ * also cleans up dangling favorites for any descendant files to which the user loses access.
  */
 async function deletePermissions(fileId, userId) {
-  // Atomically update both the File and User documents
+  // Step 1: Get the node's type before doing anything else.
+  const node = await File.findById(fileId).select('type').lean();
+  if (!node) return; // Node doesn't exist, nothing to do.
+
+  // Step 2: Perform the original atomic permission removal on the target node.
   await Promise.all([
     File.findByIdAndUpdate(fileId, { 
-      $unset: { [`permissions.${userId}`]: "" }, // Remove from permissions map
-      $pull: { favoritedBy: userId } // Also remove from favorites list
+      $unset: { [`permissions.${userId}`]: "" },
+      $pull: { favoritedBy: userId }
     }), 
     userServices.removeShared(userId, fileId),
     userServices.removeFavorite(userId, fileId),
   ]);
+
+  // Step 3: If it's a directory, trigger the cleanup logic.
+  if (node.type === 'dir') {
+    await _cleanupDanglingFavorites(fileId, userId);
+  }
 }
 
 /**

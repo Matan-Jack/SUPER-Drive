@@ -133,7 +133,7 @@ export const DashboardProvider = ({ children, initialUser, viewType = 'home' }) 
 
   const openFile = async (file) => {
     setIsFileLoading(true);
-    setSelectedFile(file);
+    setSelectedFile(null);
 
     try {
       const token = await AsyncStorage.getItem('token');
@@ -147,14 +147,12 @@ export const DashboardProvider = ({ children, initialUser, viewType = 'home' }) 
       if (response.ok) {
         const data = await response.json();
         if (data && data.metadata) {
-          setSelectedFile(prev => ({
-            ...prev,
+          setSelectedFile({
             ...data.metadata,
             content: data.content
-          }));
+          });
         } else {
-          // Merge with existing data to preserve properties like 'type' if missing in detail response
-          setSelectedFile(prev => ({ ...prev, ...data }));
+          setSelectedFile({ ...file, ...data });
         }
       } else {
         Alert.alert('Error', 'Failed to open file');

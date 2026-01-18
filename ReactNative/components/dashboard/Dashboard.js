@@ -6,6 +6,8 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { jwtDecode } from "jwt-decode";
 import { useRouter } from 'expo-router';
 import * as ImagePicker from 'expo-image-picker';
+import * as DocumentPicker from 'expo-document-picker';
+import * as FileSystem from 'expo-file-system/legacy';
 
 import { styles } from '../../styles/MainPageStyles';
 import { API_BASE } from '@/config/api';
@@ -37,7 +39,7 @@ export default function Dashboard() {
   const logoDark = require('../../assets/images/logo-dark.png');
   
   // Context Data
-  const { currentFolder, refresh, currentUser, navigateUp, enterFolder, openFile, viewType, searchFiles, openActionMenu } = useDashboard();
+  const { currentFolder, refresh, currentUser, navigateUp, enterFolder, openFile, viewType, searchFiles, openActionMenu, createFile } = useDashboard();
 
   // Local User State (fallback if context doesn't provide it)
   const [user, setUser] = useState(null);
@@ -248,7 +250,7 @@ export default function Dashboard() {
     } else if (action === 'upload') {
       // Add delay to allow modal to close before opening picker
       setTimeout(() => {
-        handleImageUpload();
+        handleUploadChoice();
       }, 600);
     }
   };
@@ -288,6 +290,66 @@ export default function Dashboard() {
       console.log("Upload error:", error);
       Alert.alert("Error", "Failed to pick image");
     }
+  };
+
+  const handleDocumentUpload = async () => {
+    try {
+      const result = await DocumentPicker.getDocumentAsync({
+        type: [
+          'text/plain'
+        ],
+        copyToCacheDirectory: true,
+        multiple: false
+      });
+
+      if (!result.canceled && result.assets && result.assets[0]) {
+        const asset = result.assets[0];
+        const name = asset.name || `upload_${Date.now()}`;
+        const mimeType = asset.mimeType || '';
+        const isText = mimeType === 'text/plain' || name.toLowerCase().endsWith('.txt');
+        if (!isText) {
+          Alert.alert("Error", "Only .txt files are allowed");
+          return;
+        }
+
+        if (!FileSystem?.readAsStringAsync) {
+          Alert.alert("Error", "File system module not available");
+          return;
+        }
+
+        const textEncoding = FileSystem?.EncodingType?.UTF8 || 'utf8';
+        const fileUri = asset.fileCopyUri || asset.uri;
+        const content = await FileSystem.readAsStringAsync(fileUri, {
+          encoding: textEncoding
+        });
+
+        const payload = {
+          name,
+          type: 'file',
+          parentId: currentFolder ? (currentFolder.id || currentFolder._id) : null,
+          content: content
+        };
+
+        const res = await createFile(payload);
+        if (res.ok) {
+          refresh();
+          Alert.alert("Success", "File uploaded successfully");
+        } else {
+          Alert.alert("Error", "Failed to upload file");
+        }
+      }
+    } catch (error) {
+      console.log("Upload error:", error);
+      Alert.alert("Error", "Failed to pick file");
+    }
+  };
+
+  const handleUploadChoice = () => {
+    Alert.alert("Upload", "Choose a source", [
+      { text: "Gallery", onPress: handleImageUpload },
+      { text: "Files", onPress: handleDocumentUpload },
+      { text: "Cancel", style: "cancel" }
+    ]);
   };
   const handleLogout = async () => {
     await AsyncStorage.removeItem('token');

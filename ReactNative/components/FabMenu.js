@@ -11,6 +11,8 @@ import { Ionicons } from '@expo/vector-icons';
 
 // Image picker for uploading images
 import * as ImagePicker from 'expo-image-picker';
+import * as DocumentPicker from 'expo-document-picker';
+import * as FileSystem from 'expo-file-system/legacy';
 
 // Styles and theme
 import { styles } from '../styles/FabStyles';
@@ -121,6 +123,58 @@ export default function FabMenu({ currentFolder, onUpdate }) {
     }
   };
 
+  const handleDocumentUpload = async () => {
+    setIsFabOpen(false);
+
+    const result = await DocumentPicker.getDocumentAsync({
+      type: [
+        'text/plain'
+      ],
+      copyToCacheDirectory: true,
+      multiple: false
+    });
+
+    if (!result.canceled && result.assets && result.assets[0]) {
+      const asset = result.assets[0];
+      const name = asset.name || `upload_${Date.now()}`;
+      const mimeType = asset.mimeType || '';
+      const isText = mimeType === 'text/plain' || name.toLowerCase().endsWith('.txt');
+      if (!isText) {
+        Alert.alert("Error", "Only .txt files are allowed");
+        return;
+      }
+
+      if (!FileSystem?.readAsStringAsync) {
+        Alert.alert("Error", "File system module not available");
+        return;
+      }
+
+      const textEncoding = FileSystem?.EncodingType?.UTF8 || 'utf8';
+      const base64Encoding = FileSystem?.EncodingType?.Base64 || 'base64';
+      const fileUri = asset.fileCopyUri || asset.uri;
+      const content = await FileSystem.readAsStringAsync(fileUri, {
+        encoding: textEncoding
+      });
+
+      const payload = {
+        name,
+        type: 'file',
+        parentId: currentFolder.id || currentFolder._id || null,
+        content: content
+      };
+
+      await uploadFileToBackend(payload);
+    }
+  };
+
+  const handleUploadChoice = () => {
+    Alert.alert('Upload', 'Choose a source', [
+      { text: 'Gallery', onPress: handleImageUpload },
+      { text: 'Files', onPress: handleDocumentUpload },
+      { text: 'Cancel', style: 'cancel' }
+    ]);
+  };
+
   // ===== Create a new text file =====
   const handleCreateFile = async () => {
     if (!newFileName.trim()) {
@@ -196,7 +250,7 @@ export default function FabMenu({ currentFolder, onUpdate }) {
           {/* Upload image */}
           <TouchableOpacity 
             style={styles.fabOption}
-            onPress={handleImageUpload}
+            onPress={handleUploadChoice}
           >
             <Ionicons name="image-outline" size={24} color={colors.primary} />
           </TouchableOpacity>

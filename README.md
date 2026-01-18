@@ -1,6 +1,8 @@
 # Welcome to Super-Drive!
 
 This project is a full-stack, B2B file storage and management system, similar to Google Drive. It provides a robust platform for users to store, manage, and share their files and folders through both a web and a mobile interface.
+![The logo of Super-Drive.](../../image/logo-light.png)
+
 
 ## Technology Stack
 

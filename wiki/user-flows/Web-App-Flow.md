@@ -153,3 +153,26 @@ You can easily find any file or folder.
 2.  The file list will automatically update to show you the results.
 
 ![Screenshot of search results.](../../image/ui-web-search-results.png)
+
+---
+
+## 8. Feature Rules and Permissions
+
+To ensure a clear and predictable user experience, SUPER Drive operates under a specific set of rules for sharing, deleting, and uploading files.
+
+### A. Sharing and Permissions
+
+-   **Receiving Files:** When a file is shared with you, it will appear in your **"Shared With Me"** view. From there, you can favorite it (adding it to your **"Favorites"** view) or view it (which adds it to your **"Recent"** files).
+-   **Permission Removal:** If an owner revokes your permissions, the file will be removed from your "Shared With Me" and "Favorites" lists. However, it will remain in your "Recent" history as a record of a file you once had access to.
+-   **Permission to Share:** You must have **"Editor"** permissions on a file to be able to share it with other users.
+-   **Moving Files:** Only the **owner** of a file or folder has the permission to move it to a different location.
+
+### B. Trash and Deletion
+
+-   **Personal Trash:** When you move a file to the trash (whether it's one you own or one that was shared with you), it is moved to your personal **"Trash"** view. For a shared file, this action only removes it from your view; it does not affect the owner or other collaborators. Deleting the file from your trash simply removes your access permissions.
+-   **Owner's Trash:** If the **owner** of a file moves it to the trash, it is effectively trashed for **everyone** who has access. The file enters a "trashed" state and is not accessible to anyone until the owner restores it.
+
+### C. Uploading Files
+
+-   **File Type and Size Limits:** The system only accepts uploads of known image files (e.g., PNG, JPG) and text-based files. Additionally, all uploaded files are subject to a **2MB size limit**.
+-   **Upload Location:** Files are always uploaded to the folder you are currently viewing. If you are in a root-level view like "My Drive," the file will be added to the root directory.

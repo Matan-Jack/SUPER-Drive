@@ -10,14 +10,15 @@ skinparam {
     DefaultFontSize 16
     ArrowColor #333333
     ArrowThickness 2.5
-    BackgroundColor #f7fa94ff
+    BackgroundColor #7bd8fa
     nodesep 80
     ranksep 50
     pageMargin 20
 }
 
 ' Define components with stereotypes for coloring
-node "Client" as Client #OrangeRed
+node "Client" as Client #f424ca
+database "MongoDB" as MDB #f83b34
 
 package "Node.js Web Server" <<WebServer>> {
     component "Server" as Server #RoyalBlue 
@@ -34,11 +35,13 @@ skinparam package<<WebServer>> {
 }
 
 ' Relationships with details
+Client -[hidden]down- MDB
 Client <|-left-|> Server : "**HTTP**"
 Server -left-> Routes : "**Request**"
 Routes -down-> Controllers : "** Route Handling**"
 Controllers -down-> Services : "** Business Logic**"
 Controllers -up-> Server : "**Response**"
 Services -right-> Models : "** Data Access**"
+Models <|-right-|> MDB : "**NoSQL**"
 
 @enduml

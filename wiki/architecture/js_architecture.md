@@ -13,6 +13,8 @@ The server is built using a classic **Model-View-Controller (MVC)**-like pattern
 -   **Controllers**: The layer that processes incoming requests and formats outgoing responses. Controllers extract data from a request, call services to perform the required actions, and then construct the HTTP response to send back to the client. They act as a thin layer between the HTTP transport and the application's business logic.
 -   **Services**: This layer contains the core business logic. Services are responsible for querying the database (via Models), performing calculations, enforcing permissions, and communicating with the C++ storage server. They encapsulate the "how" of the application's functionality.
 
+![JS WEB Server Architecture](../../image/diagram-web-server.png)
+
 ---
 
 ## Core Technologies

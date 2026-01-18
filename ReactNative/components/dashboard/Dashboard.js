@@ -1,11 +1,13 @@
 import React, { useState, useEffect } from 'react';
-import { View, Text, Alert, TouchableOpacity } from 'react-native';
+import { View, Text, Alert, TouchableOpacity, Image, DeviceEventEmitter } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { jwtDecode } from "jwt-decode";
 import { useRouter } from 'expo-router';
 import * as ImagePicker from 'expo-image-picker';
+import * as DocumentPicker from 'expo-document-picker';
+import * as FileSystem from 'expo-file-system/legacy';
 
 import { styles } from '../../styles/MainPageStyles';
 import { API_BASE } from '@/config/api';
@@ -16,7 +18,7 @@ import TopBar from './topBar/TopBar';
 import SideMenu from './topBar/SideMenu';
 import ProfileModal from './topBar/ProfileModal';
 import FileListModal from '../../app/FileListModal';
-import ThemeToggle from '../../ThemeToggle';
+import ThemeToggle from '../ThemeToggle';
 
 // Dashboard Context Components
 import FileList from '../file/FileList';
@@ -32,10 +34,12 @@ import { useTheme } from '../../context/ThemeContext';
 export default function Dashboard() {
   const insets = useSafeAreaInsets();
   const router = useRouter();
-  const { colors } = useTheme();
+  const { colors, theme } = useTheme();
+  const logoLight = require('../../assets/images/logo-light.png');
+  const logoDark = require('../../assets/images/logo-dark.png');
   
   // Context Data
-  const { currentFolder, refresh, currentUser, navigateUp, enterFolder, openFile, searchFiles } = useDashboard();
+  const { currentFolder, refresh, currentUser, navigateUp, enterFolder, openFile, viewType, searchFiles, openActionMenu, createFile } = useDashboard();
 
   // Local User State (fallback if context doesn't provide it)
   const [user, setUser] = useState(null);
@@ -107,7 +111,39 @@ export default function Dashboard() {
       
       // Recent: Show all history (even if deleted/inaccessible), as requested.
       if (type === 'recent') {
-        setRecentFiles(Array.isArray(data) ? data : []);
+        const recentList = Array.isArray(data) ? data : [];
+        const cacheKey = 'recent_cache';
+        const cachedRaw = await AsyncStorage.getItem(cacheKey);
+        const cached = cachedRaw ? JSON.parse(cachedRaw) : [];
+        const cachedMap = new Map(
+          cached.map((item) => [String(item.id || item._id), item])
+        );
+        const fetchedIds = new Set(
+          recentList.map((item) => String(item.id || item._id))
+        );
+
+        const merged = [...recentList];
+        cachedMap.forEach((item, id) => {
+          if (!fetchedIds.has(id)) {
+            merged.push({
+              ...item,
+              id,
+              isDeleted: true,
+              name: item.name || 'Deleted item',
+              type: item.type || 'file'
+            });
+          }
+        });
+
+        const cacheToSave = merged.map((item) => ({
+          id: String(item.id || item._id),
+          name: item.name || 'Deleted item',
+          type: item.type || 'file',
+          isDeleted: Boolean(item.isDeleted)
+        }));
+
+        await AsyncStorage.setItem(cacheKey, JSON.stringify(cacheToSave));
+        setRecentFiles(merged);
       }
       
       // Trash: Show only items currently in trash (backend handles logic).
@@ -214,7 +250,7 @@ export default function Dashboard() {
     } else if (action === 'upload') {
       // Add delay to allow modal to close before opening picker
       setTimeout(() => {
-        handleImageUpload();
+        handleUploadChoice();
       }, 600);
     }
   };
@@ -256,24 +292,102 @@ export default function Dashboard() {
     }
   };
 
+  const handleDocumentUpload = async () => {
+    try {
+      const result = await DocumentPicker.getDocumentAsync({
+        type: [
+          'text/plain'
+        ],
+        copyToCacheDirectory: true,
+        multiple: false
+      });
+
+      if (!result.canceled && result.assets && result.assets[0]) {
+        const asset = result.assets[0];
+        const name = asset.name || `upload_${Date.now()}`;
+        const mimeType = asset.mimeType || '';
+        const isText = mimeType === 'text/plain' || name.toLowerCase().endsWith('.txt');
+        if (!isText) {
+          Alert.alert("Error", "Only .txt files are allowed");
+          return;
+        }
+
+        if (!FileSystem?.readAsStringAsync) {
+          Alert.alert("Error", "File system module not available");
+          return;
+        }
+
+        const textEncoding = FileSystem?.EncodingType?.UTF8 || 'utf8';
+        const fileUri = asset.fileCopyUri || asset.uri;
+        const content = await FileSystem.readAsStringAsync(fileUri, {
+          encoding: textEncoding
+        });
+
+        const payload = {
+          name,
+          type: 'file',
+          parentId: currentFolder ? (currentFolder.id || currentFolder._id) : null,
+          content: content
+        };
+
+        const res = await createFile(payload);
+        if (res.ok) {
+          refresh();
+          Alert.alert("Success", "File uploaded successfully");
+        } else {
+          Alert.alert("Error", "Failed to upload file");
+        }
+      }
+    } catch (error) {
+      console.log("Upload error:", error);
+      Alert.alert("Error", "Failed to pick file");
+    }
+  };
+
+  const handleUploadChoice = () => {
+    Alert.alert("Upload", "Choose a source", [
+      { text: "Gallery", onPress: handleImageUpload },
+      { text: "Files", onPress: handleDocumentUpload },
+      { text: "Cancel", style: "cancel" }
+    ]);
+  };
   const handleLogout = async () => {
     await AsyncStorage.removeItem('token');
     setProfileVisible(false);
     router.replace('/LoginPage');
   };
 
+  const handleLogoPress = () => {
+    DeviceEventEmitter.emit('resetDashboard');
+    router.replace('/(tabs)/MainPage');
+  };
+
   return (
-    <View style={[styles.container, { paddingTop: insets.top, backgroundColor: colors.background }]}>
-      
+    <View style={[styles.container, { paddingTop: 0, backgroundColor: colors.background }]}>
+      <View style={{ paddingHorizontal: 20, paddingTop: insets.top + 6, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+        <TouchableOpacity onPress={handleLogoPress} activeOpacity={0.8} style={{ marginLeft: -16 }}>
+          <View style={{ width: 140, height: 34 }}>
+            <Image
+              source={logoDark}
+              style={{ position: 'absolute', width: 140, height: 34, resizeMode: 'contain', opacity: theme === 'dark' ? 1 : 0 }}
+            />
+            <Image
+              source={logoLight}
+              style={{ position: 'absolute', width: 140, height: 34, resizeMode: 'contain', opacity: theme === 'light' ? 1 : 0 }}
+            />
+          </View>
+        </TouchableOpacity>
+        <ThemeToggle floating={false} style={{ marginTop: 0, marginRight: 0 }} />
+      </View>
+
       <TopBar 
         onMenuPress={() => setSideMenuVisible(true)}
 
         onProfilePress={() => setProfileVisible(true)}
         userAvatar={user?.image || currentUser?.image}
         onSearchSubmit={handleSearchSubmit}
+        topInset={8}
       />
-
-      <ThemeToggle floating={false} />
 
       {/* Folder Header */}
       <View style={{ paddingHorizontal: 20, paddingVertical: 10 }}>
@@ -286,7 +400,11 @@ export default function Dashboard() {
           </TouchableOpacity>
         ) : (
           <Text style={{ fontSize: 24, fontWeight: 'bold', color: colors.textTitle }}>
-            My Drive
+            {viewType === 'favorite'
+              ? 'Favorites'
+              : viewType === 'shared'
+              ? 'Shared With Me'
+              : 'My Drive'}
           </Text>
         )}
       </View>
@@ -324,6 +442,10 @@ export default function Dashboard() {
         title="Recent Files"
         files={recentFiles}
         onFilePress={handleModalFilePress}
+        onActionPress={(item) => {
+          setRecentVisible(false);
+          openActionMenu(item);
+        }}
       />
 
       <FileListModal
@@ -344,6 +466,10 @@ export default function Dashboard() {
         title="Search Results"
         files={searchResults}
         onFilePress={handleModalFilePress}
+        onActionPress={(item) => {
+          setSearchVisible(false);
+          openActionMenu(item);
+        }}
       />
 
       {/* Context-driven Modals */}

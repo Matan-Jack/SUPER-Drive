@@ -16,7 +16,8 @@ export default function FileListModal({
   onDelete,
   canDelete = true,
   onFilePress,
-  onEmptyTrash
+  onEmptyTrash,
+  onActionPress
 }) {
   const insets = useSafeAreaInsets();
   const { colors } = useTheme();
@@ -39,6 +40,8 @@ export default function FileListModal({
               { text: "Cancel", style: "cancel" }
             ]
           );
+        } else if (onActionPress && !item.isDeleted) {
+          onActionPress(item);
         }
       }}
     />

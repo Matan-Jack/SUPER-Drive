@@ -32,6 +32,30 @@ export default function TabLayout() {
           },
         }}
       />
+      <Tabs.Screen
+        name="Favorites"
+        options={{
+          title: 'Favorites',
+          tabBarIcon: ({ color }) => <IconSymbol size={28} name="star.fill" color={color} />,
+        }}
+        listeners={{
+          tabPress: () => {
+            DeviceEventEmitter.emit('resetDashboard');
+          },
+        }}
+      />
+      <Tabs.Screen
+        name="Shared"
+        options={{
+          title: 'Shared With Me',
+          tabBarIcon: ({ color }) => <IconSymbol size={28} name="person.2.fill" color={color} />,
+        }}
+        listeners={{
+          tabPress: () => {
+            DeviceEventEmitter.emit('resetDashboard');
+          },
+        }}
+      />
     </Tabs>
   );
 }

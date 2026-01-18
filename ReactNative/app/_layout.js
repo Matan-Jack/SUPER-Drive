@@ -6,7 +6,7 @@ export default function Layout() {
   return (
     <SafeAreaProvider>
       <ThemeProvider>
-        <Stack initialRouteName="LoginPage" screenOptions={{ headerShown: false, gestureEnabled: false }}>
+        <Stack initialRouteName="WelcomePage" screenOptions={{ headerShown: false, gestureEnabled: false }}>
           <Stack.Screen name="LoginPage" />
           <Stack.Screen name="RegisterPage" />
           <Stack.Screen name="NotFoundPage" />

@@ -1,7 +1,7 @@
 import React, { useMemo, useState, useEffect } from 'react';
 import { TouchableOpacity, View, Text, Image } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { IconSymbol } from '@/components/ui/icon-symbol';
+import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '@/context/ThemeContext';
 import { useDashboard } from '../../context/DashboardContext';
 import { getFileItemStyles } from '../../styles/FileItemStyles';
@@ -17,16 +17,16 @@ export function FileItem({ id, name, type, favorited, favoritedBy, onPress, onAc
   const isFolder = type === 'folder' || type === 'dir';
   const isImage = type === 'image' || (name && /\.(jpg|jpeg|png|gif|webp|bmp|heic)$/i.test(name));
 
-  let iconName = 'doc.fill';
+  let iconName = 'document';
   let typeLabel = 'File';
   let iconColor = colors.textSecondary;
 
   if (isFolder) {
-    iconName = 'folder.fill';
+    iconName = 'folder';
     typeLabel = 'Folder';
     iconColor = colors.primary;
   } else if (isImage) {
-    iconName = 'photo.fill';
+    iconName = 'image';
     typeLabel = 'Image';
     iconColor = colors.primary;
   }
@@ -85,7 +85,7 @@ export function FileItem({ id, name, type, favorited, favoritedBy, onPress, onAc
           onError={() => setImageLoadError(true)}
         />
       ) : (
-        <IconSymbol
+        <Ionicons
           size={40}
           name={iconName}
           color={iconColor}
@@ -95,7 +95,7 @@ export function FileItem({ id, name, type, favorited, favoritedBy, onPress, onAc
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
           <Text style={[styles.fileName, { color: colors.textTitle }]}>{name}</Text>
           {isFavorited && (
-            <IconSymbol size={14} name="star.fill" color={colors.primary} />
+            <Ionicons size={14} name="star" color={colors.primary} />
           )}
         </View>
         <Text style={[styles.fileType, { color: colors.textSecondary }]}>
@@ -103,7 +103,7 @@ export function FileItem({ id, name, type, favorited, favoritedBy, onPress, onAc
         </Text>
       </View>
       <TouchableOpacity onPress={onActionPress} style={styles.actionButton}>
-        <IconSymbol size={20} name="ellipsis" color={colors.textSecondary} />
+        <Ionicons size={20} name="ellipsis-horizontal" color={colors.textSecondary} />
       </TouchableOpacity>
     </TouchableOpacity>
   );

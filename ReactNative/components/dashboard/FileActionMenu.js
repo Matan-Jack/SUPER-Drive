@@ -1,8 +1,8 @@
 import React, { useMemo, useState } from 'react';
 import { Modal, View, TouchableOpacity, TouchableWithoutFeedback, Alert, Text } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
 import { useDashboard } from '../../context/DashboardContext';
 import { useTheme } from '../../context/ThemeContext';
-import { IconSymbol } from '../ui/icon-symbol';
 import { getFileActionMenuStyles } from '../../styles/FileActionMenuStyles';
 import ShareFileModal from './ShareFileModal';
 
@@ -116,7 +116,7 @@ export default function FileActionMenu() {
   // Helper component to render a single menu row
   const MenuOption = ({ icon, label, onPress, color }) => (
     <TouchableOpacity style={styles.option} onPress={onPress}>
-      <IconSymbol size={24} name={icon} color={color || colors.textTitle} />
+      <Ionicons size={24} name={icon} color={color || colors.textTitle} />
       <Text style={[styles.optionText, color && { color }]}>{label}</Text>
     </TouchableOpacity>
   );
@@ -144,17 +144,17 @@ export default function FileActionMenu() {
 
                   {/* Option: Enter Folder (only for directories) */}
                   {isFolder && (
-                    <MenuOption icon="folder.fill" label="Enter Folder" onPress={() => handleAction('enter')} />
+                    <MenuOption icon="folder-open" label="Enter Folder" onPress={() => handleAction('enter')} />
                   )}
 
                   {/* Option: Edit File (only for editable files and if permissions allow) */}
                   {isFile && canWrite && (
-                    <MenuOption icon="pencil" label="Edit" onPress={() => handleAction('edit')} />
+                    <MenuOption icon="create-outline" label="Edit" onPress={() => handleAction('edit')} />
                   )}
 
                   {canFavoriteOrTrash && (
                     <MenuOption 
-                      icon={isFavorited ? "star.fill" : "star"} 
+                      icon={isFavorited ? "star" : "star-outline"} 
                       label={isFavorited ? "Unfavorite" : "Favorite"} 
                       onPress={() => handleAction('favorite')} 
                       color={isFavorited ? colors.primary : undefined}
@@ -162,17 +162,17 @@ export default function FileActionMenu() {
                   )}
                   {canWrite && (
                     <>
-                      <MenuOption icon="square.and.arrow.up" label="Share" onPress={() => handleAction('share')} />
-                      <MenuOption icon="pencil.line" label="Rename" onPress={() => handleAction('rename')} />
+                      <MenuOption icon="share-social-outline" label="Share" onPress={() => handleAction('share')} />
+                      <MenuOption icon="pencil-outline" label="Rename" onPress={() => handleAction('rename')} />
                       {canMove && (
-                        <MenuOption icon="folder" label="Move" onPress={() => handleAction('move')} />
+                        <MenuOption icon="arrow-forward-circle-outline" label="Move" onPress={() => handleAction('move')} />
                       )}
                     </>
                   )}
                   {canTrash && (
                     <>
                       <View style={styles.divider} />
-                      <MenuOption icon="trash" label="Move to Trash" onPress={() => handleAction('trash')} color={colors.error} />
+                      <MenuOption icon="trash-outline" label="Move to Trash" onPress={() => handleAction('trash')} color={colors.error} />
                     </>
                   )}
                   

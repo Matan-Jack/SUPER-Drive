@@ -92,7 +92,7 @@ Your files are sorted into several views for quick access.
 
 Open the **Side Menu** from the Top Bar to access additional views.
 
-<img src="../../image/ui-mobile-side-menu.png" alt="Screenshot of the mobile side menu." width="35-0">
+<img src="../../image/ui-mobile-side-menu.png" alt="Screenshot of the mobile side menu." width="350">
 
 -   **Recent:** Shows files you've recently opened.
     <img src="../../image/ui-mobile-view-recent.png" alt="Screenshot of the 'Recent' view modal." width="350">

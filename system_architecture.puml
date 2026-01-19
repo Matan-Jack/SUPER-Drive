@@ -11,21 +11,23 @@ skinparam {
     DefaultFontSize 16
     ArrowColor #333333
     ArrowThickness 2.5
-    BackgroundColor #f7fa94ff
+    BackgroundColor #7bd8fa
     nodesep 80
     ranksep 50
     pageMargin 20
 }
 
 ' Define components with stereotypes for coloring
-node "Client Domain" #OrangeRed {
-    component Client #Orange
+node "Client Domain" #dfa5f8 {
+    component "Client" as Client #b329f4
+    component "UI" as UI #b329f4
 }
 
-package "Server Infrastructure" #eff467ff {
+package "Server Infrastructure" #ebf8ad {
 
     node "Web Server (Node.js)" as WebServer <<WebServer>> {
-        component "HTTP API" as API #LimeGreen
+        component "Controller" as Ctl #LimeGreen
+        component "Models" as Models #LimeGreen
     }
 
     node "File Server (C++)" as FileServer <<FileServer>> {
@@ -34,6 +36,8 @@ package "Server Infrastructure" #eff467ff {
     }
 
     database "Disk Storage" as Disk <<Disk>>
+
+    database "MongoDB" as MDB <<MDB>>
 
 }
 
@@ -51,10 +55,19 @@ skinparam database<<Disk>> {
     BorderColor #4b4b4bff
 }
 
+skinparam database<<MDB>> {
+    BackgroundColor #f80b0b
+    BorderColor #cc9004
+}
+
 ' Relationships with details
-Client <-left-> API : "**     HTTP **"
-WebServer <-left-> TCP : "**TCP**"
+Client -up-> UI : "** App **"
+UI <-left-> Ctl : "** HTTP **"
+Ctl <-left-> TCP : "**TCP**"
 TCP <-down-> LFM : "** Data**"
 LFM <-down-> Disk : "** File System I/O**"
+Models <-down-> MDB : "** NoSQL Queries**"
+Ctl -down-> Models
+LFM -[hidden]down- MDB
 
 @enduml

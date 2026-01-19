@@ -100,7 +100,7 @@ The mobile client runs directly on your machine (or a connected device) and conn
     Follow the steps in either **Method 1** or **Method 2** to get the backend services running. The `web-server` must be accessible from your local network.
 
 2.  **Find Your Local IP Address:**
-    The mobile app needs to know your computer's local network IP address to connect to the server. On Windows, you can find this by running `ipconfig` in the command prompt. Look for the "IPv4 Address".
+    The mobile app needs to know your computer's local network IP address to connect to the server. On Windows, you can find this by running `ipconfig` in the command prompt. Look for the "IPv4 Address" under the **wireless LAN adapter WiFi** title.
 
     ```bash
     ipconfig

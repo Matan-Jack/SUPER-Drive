@@ -132,7 +132,7 @@ The mobile client runs directly on your machine (or a connected device) and conn
     *This will open the Metro Bundler in your browser. You can then scan the QR code with the Expo Go app on your mobile device to run the application.*
     ![Screenshot of the Expo Metro Bundler running in the terminal with the QR code](../../image/terminal-expo-start.png)
 
-    Then you can export the app to your favorite device. press 'a' to export it to your android emulator or 'w' to export it to ypur web browser. You can also scan the barcode and use expo applications to see it on your mobile device. You can export it in any way you like.
+    Then you can export the app to your favorite device. press 'a' to export it to your android emulator. You can also scan the barcode and use expo applications to see it on your mobile device. You can export it in any way you like.
 
     You will see the Welcome screen of the up after it will finish to build the app on your device.
 

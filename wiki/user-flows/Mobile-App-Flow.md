@@ -98,11 +98,8 @@ Your files are sorted into several views for quick access.
 ### Bottom Tabs
 
 -   **My Drive:** The default view showing your root files and folders.
-    <img src="../../image/ui-mobile-tab-mydrive.png" alt="Screenshot of the 'My Drive' tab." width="350">
 -   **Shared:** Shows all items that other users have shared with you.
-    <img src="../../image/ui-mobile-tab-shared.png" alt="Screenshot of the 'Shared' tab." width="350">
 -   **Favorites:** Displays all your favorited items.
-    <img src="../../image/ui-mobile-tab-favorites.png" alt="Screenshot of the 'Favorites' tab." width="350">
 
 ### Side Menu Views
 

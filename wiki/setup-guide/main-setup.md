@@ -36,7 +36,7 @@ JWT_SECRET='your_super_secret_and_long_string_here'
 
 ## Method 1: Full Docker Deployment (Recommended for Beginners)
 
-This method builds and runs the entire application stack (C++ Server, Node.js Server, MongoDB, and React Client) in containers. It's the simplest way to get the system running.
+This method builds and runs the entire application stack other than React Native which we will dive into later (C++ Server, Node.js Server, MongoDB, and React Client) in containers. It's the simplest way to get the system running.
 
 1.  **Build all services:**
     ```bash

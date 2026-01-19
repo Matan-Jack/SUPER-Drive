@@ -125,7 +125,8 @@ Deleted files go to the Trash, so you can recover them if you make a mistake.
 
 -   **To trash an item:** Click on the trash icon.
 -   **To restore an item:** Go to the **"Trash"** view from the sidebar, and click on the restore icon.
--   **To Empty the trash:** Click **"Empty Trash"
+-   **To permenentaly delete an item:** Go to the **"Trash"** view from the sidebar, and click on the X icon.
+-   **To Empty the trash:** Click **"Empty Trash**"
 
 ![Screenshot of the 'Move to Trash' option.](../../image/ui-web-trash-action.png)
 

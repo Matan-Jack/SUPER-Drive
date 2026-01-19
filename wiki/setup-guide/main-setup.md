@@ -134,6 +134,6 @@ The mobile client runs directly on your machine (or a connected device) and conn
 
     Then you can export the app to your favorite device. press 'a' to export it to your android emulator. You can also scan the barcode and use expo applications to see it on your mobile device. You can export it in any way you like.
 
-    You will see the Welcome screen of the up after it will finish to build the app on your device.
+    You will see the Welcome screen of the app after it will finish to build the app on your device.
 
     ![Screenshot of the mobile application running in mobile](../../image/ui-mobile-welcome-page.png)

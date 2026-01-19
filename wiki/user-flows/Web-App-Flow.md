@@ -80,11 +80,11 @@ Here’s how to perform common file operations.
 
 ### How to Rename and Move
 
--   **To rename an item:** Right-click it and choose **"Rename"**. Type the new name and save.
+-   **To rename an item:** Click on the three dots on the right side of the item and choose **"Rename"**. Type the new name and save.
 
 ![Screenshot of the rename modal.](../../image/ui-web-rename-file.png)
 
--   **To move an item:** Right-click it and choose **"Move"**. A folder picker will appear, allowing you to select a new location for your file or folder.
+-   **To move an item:** Click on the three dots on the right side of the item and choose **"Move"**. A folder picker will appear, allowing you to select a new location for your file or folder.
 
 ![Screenshot of the folder picker for moving a file.](../../image/ui-web-move-file.png)
 

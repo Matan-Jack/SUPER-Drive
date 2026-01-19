@@ -68,25 +68,26 @@ This method runs the backend services (C++, Node.js, MongoDB) in Docker, but lea
     docker-compose up -d web-server server
     ```
     *The `-d` flag runs the containers in detached mode. After running this, it's important to wait a moment for the backend to be ready. You can check the logs with `docker-compose logs -f web-server` and wait for a message indicating a successful connection to the MongoDB service before proceeding.*
+    
     ![Terminal output for starting backend services with docker-compose](../../image/terminal-docker-up-backend.png)
 
-2.  **Navigate to the React directory:**
+3.  **Navigate to the React directory:**
     ```bash
     cd React
     ```
 
-3.  **Install frontend dependencies:**
+4.  **Install frontend dependencies:**
     ```bash
     npm install
     ```
-4.  **Start the React development server:**
+5.  **Start the React development server:**
     ```bash
     npm start
     ```
     *The application will automatically open in your browser. Since the backend is using port 3000, the development server will likely ask if you want to run the app on another port. Type `y` and press Enter to use the next available port (usually 3001).*
     ![Terminal output for npm start showing the local address](../../image/terminal-npm-start-react.png)
 
-5.  **Access the application:**
+6.  **Access the application:**
     The app will be available at **http://localhost:3001**.
 
 ---

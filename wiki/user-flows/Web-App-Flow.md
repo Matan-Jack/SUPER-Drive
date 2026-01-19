@@ -94,7 +94,7 @@ Here’s how to perform common file operations.
 
 You can share your files and folders with other users.
 
-1.  Click on the three dots on the right side of the item you want to share and select **"Share"**.
+1.  Click on the share icon or the three dots on the right side of the item you want to share and select **"Share"**.
 2.  In the share window, enter the username of the person you want to share with.
 3.  Choose a permission level:
     -   **Viewer:** Lets the user see the file.
